@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story - Amar & Mariam</title>
+
+    <link rel="stylesheet" href="css/undangan-ketiga.css">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story - Amar & Mariam</title>
+
+    <link rel="stylesheet" href="css/undangan-ketiga.css">
+
+    <!-- PENGUNCI HALAMAN 3 SEBELUM VALIDASI -->
+    <style>
+        body.menunggu-validasi main.cinematic,
+        body.menunggu-validasi .music-switcher {
+            display: none !important;
+        }
+    </style>
+
+</head>
+<body class="menunggu-validasi">
+
+    <main class="cinematic">
+
+        <!-- MAIN PHOTO -->
+        <div class="photo-container">
+            <img
+                src="assets/images/amar-mariam.jpg"
+                id="couplePhoto"
+                alt="Amar dan Mariam"
+            >
+            <div class="photo-overlay"></div>
+        </div>
+
+<!-- WORD FLOW ANIMATION -->
+<div id="lyricRain" class="lyric-rain"></div>
+
+<div id="coupleNames" class="couple-names">
+    <span class="name-amar">Amar</span>
+    <span class="name-and">&</span>
+    <span class="name-mariam">Mariam</span>
+</div>
+
+
+
+        <!-- MUSIC PANEL -->
+        <div class="music-panel">
+
+            <button id="playButton" aria-label="Putar musik">
+                ▶
+            </button>
+
+            <div class="timeline-area">
+                <div class="time-labels">
+                    <span id="currentTime">00:00</span>
+                    <span id="duration">00:00</span>
+                </div>
+
+                <input
+                    type="range"
+                    id="musicTimeline"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                >
+            </div>
+
+            <div class="volume-area">
+                <span>♪</span>
+                <input
+                    type="range"
+                    id="volumeControl"
+                    min="0"
+                    max="1"
+                    value="0.7"
+                    step="0.01"
+                >
+            </div>
+
+        </div>
+
+        <audio id="weddingAudio" preload="metadata">
+            <source
+                src="assets/music/musik-ketiga.mp3"
+                type="audio/mpeg"
+            >
+        </audio>
+
+    </main>
+<!-- MUSIC SWITCHER MENU -->
+<div class="music-switcher">
+    <button type="button"
+            class="cd-switch"
+            id="musicSwitcherToggle"
+            aria-label="Ganti musik"
+            aria-expanded="false"
+            title="Ganti Musik">
+
+        <svg class="cd-switch-text" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+                <path id="cdTextCircle2"
+                      d="M 50,50 m -39,0 a 39,39 0 1,1 78,0 a 39,39 0 1,1 -78,0" />
+            </defs>
+            <text>
+                <textPath href="#cdTextCircle2"
+                          startOffset="50%"
+                          text-anchor="middle">
+                    GANTIMUSIK
+                </textPath>
+            </text>
+        </svg>
+    </button>
+
+    <div class="music-switcher-menu">
+        <a href="index.html" class="music-page-link page-one">1</a>
+       <a href="undangan-kedua.html?buka=1" class="music-page-link page-two">2</a>
+        <a href="undangan-ketiga.html" class="music-page-link page-three">3</a>
+    </div>
+</div>
+<!-- POPUP VALIDASI BUKU TAMU -->
+<div class="ucapan-overlay" id="ucapanOverlay">
+
+    <div class="ucapan-popup">
+
+        <div class="ucapan-icon">♡</div>
+
+        <h2>Doa & Ucapan</h2>
+
+        <p>
+            Sebelum melihat cerita, berikan doa
+            dan ucapan terbaik untuk perjalanan baru kami.
+        </p>
+
+      <form id="formUcapan" autocomplete="off">
+<input
+    type="text"
+    id="namaUcapan"
+    name="nama_pengunjung"
+    placeholder="Nama Anda"
+    maxlength="60"
+    autocomplete="off"
+    autocorrect="off"
+    spellcheck="false"
+    required
+>
+
+            <select id="kehadiranUcapan" required>
+                <option value="">Konfirmasi Kehadiran</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak dapat hadir">
+                    Tidak dapat hadir
+                </option>
+                <option value="Masih belum pasti">
+                    Masih belum pasti
+                </option>
+            </select>
+
+            <textarea
+    id="isiUcapan"
+    name="isi_ucapan"
+    placeholder="Tuliskan doa dan ucapan terbaik Anda..."
+    maxlength="500"
+    autocomplete="off"
+    required
+></textarea>
+
+            <small id="pesanError"></small>
+
+            <button type="submit" id="kirimUcapan">
+                Kirim Doa & Ucapan
+            </button>
+
+        </form>
+
+        <div id="ucapanBerhasil" hidden>
+
+            <div class="check-icon">✓</div>
+
+            <h3>Terima Kasih🙂</h3>
+
+            <p>
+                Doa dan ucapan Anda berhasil disimpan.
+                Semoga kebarokahan menyertai kita semua.
+            </p>
+
+            <button type="button" id="bukaHalaman">
+                Buka Halaman 
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    
+<!-- JAVASCRIPT HALAMAN 3 -->
+<script src="js/undangan-ketiga.js"></script>
+
+<!-- MENU PERGANTIAN MUSIK -->
+<script src="js/music-switcher.js"></script>
+
+<!-- VALIDASI POPUP FIREBASE -->
+<script type="module" src="js/validasi-ucapan.js"></script>
+
+</body>
+</html>
