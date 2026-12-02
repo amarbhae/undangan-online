@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 link.rel = "noopener noreferrer";
 
-                link.textContent = invitationLink;
+                link.textContent = http;
 
 
                 // =====================================
