@@ -261,7 +261,9 @@ button:disabled {
     grid-template-columns: minmax(110px, 1fr) minmax(180px, 1.5fr) auto auto;
     align-items: center;
     gap: 10px;
-
+.guest-link {
+    margin-right: 4px;
+}
     min-width: 680px;
     padding: 9px 10px;
 
@@ -523,28 +525,29 @@ button:disabled {
 
 
 /* =====================================
-   TOMBOL AKSI BERBENTUK IKON
+   TOMBOL IKON KECIL DAN RAPAT
 ===================================== */
 
 .guest-actions {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: flex-start;
+    gap: 2px;
+    margin-top: 0px;
 }
 
 .icon-button {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    padding: 6px;
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    padding: 3px;
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
     border: none;
-    border-radius: 6px;
+    border-radius: 4px;
     background: transparent;
 
     cursor: pointer;
@@ -552,8 +555,8 @@ button:disabled {
 }
 
 .icon-button svg {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
 
     fill: none;
     stroke: currentColor;
