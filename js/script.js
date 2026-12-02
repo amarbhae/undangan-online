@@ -1,20 +1,27 @@
-
-
 const openInvitation = document.getElementById("openInvitation");
 const cover = document.getElementById("cover");
 const mainContent = document.getElementById("mainContent");
 const weddingMusic = document.getElementById("weddingMusic");
+const scrollHint = document.getElementById("scrollHint");
+
 /* ========================================
-   DATA DARI CONFIG
+   DATA FROM CONFIG
 ======================================== */
 
 const config = weddingConfig;
 
+
 /* ========================================
-   DATA MEMPELAI
+   ACTIVE PAGE
 ======================================== */
 
-// Nama di cover
+let currentPage = 0;
+
+/* ========================================
+   BRIDE AND GROOM DATA
+======================================== */
+
+// Names on the cover
 document.getElementById("coverGroom").textContent =
     config.pria.panggilan;
 
@@ -22,7 +29,7 @@ document.getElementById("coverBride").textContent =
     config.wanita.panggilan;
 
 
-// Nama di halaman utama
+// Names on the main page
 document.getElementById("heroGroom").textContent =
     config.pria.panggilan;
 
@@ -30,7 +37,7 @@ document.getElementById("heroBride").textContent =
     config.wanita.panggilan;
 
 
-// Nama lengkap
+// Full names
 document.getElementById("groomName").textContent =
     config.pria.nama;
 
@@ -38,7 +45,7 @@ document.getElementById("brideName").textContent =
     config.wanita.nama;
 
 
-// Orang tua
+// Parents
 document.getElementById("groomParents").innerHTML =
     "Putra dari<br>" +
     config.pria.orangTua;
@@ -46,10 +53,10 @@ document.getElementById("groomParents").innerHTML =
 document.getElementById("brideParents").innerHTML =
     "Putri dari<br>" +
     config.wanita.orangTua;
-    
 
-    /* ========================================
-   DATA AKAD NIKAH
+
+/* ========================================
+   WEDDING CEREMONY DATA
 ======================================== */
 
 document.getElementById("akadTanggal").textContent =
@@ -66,7 +73,7 @@ document.getElementById("akadAlamat").textContent =
 
 
 /* ========================================
-   DATA RESEPSI
+   RECEPTION DATA
 ======================================== */
 
 document.getElementById("resepsiTanggal").textContent =
@@ -82,9 +89,8 @@ document.getElementById("resepsiAlamat").textContent =
     config.resepsi.alamat;
 
 
-    
 /* ========================================
-   MENGISI DATA MEMPELAI
+   POPULATE BRIDE AND GROOM DATA
 ======================================== */
 
 const coupleNames = document.querySelectorAll(
@@ -93,36 +99,79 @@ const coupleNames = document.querySelectorAll(
 
 
 /* ========================================
-   TOMBOL BUKA UNDANGAN + MUSIK
+   OPEN INVITATION + MUSIC
 ======================================== */
 
-openInvitation.addEventListener("click", function () {
+function bukaHalamanUndangan() {
+    if (cover) {
+        cover.style.display = "none";
+    }
 
-    cover.style.display = "none";
+    const cdSwitch = document.getElementById("cdSwitch");
 
-    mainContent.style.display = "block";
+    if (cdSwitch) {
+        cdSwitch.style.display = "flex";
+    }
+
+    if (mainContent) {
+        mainContent.style.display = "block";
+    }
+
+    if (scrollHint) {
+        scrollHint.style.display = "flex";
+    }
 
     currentPage = 0;
     updateSlideAnimation();
 
     window.scrollTo({
         top: 0,
-        behavior: "smooth"
+        behavior: "auto"
     });
 
-    /* MUSIK */
-
     if (weddingMusic) {
-
         weddingMusic.volume = 0.5;
 
         weddingMusic.play().catch(function(error) {
             console.log("Musik tidak dapat diputar:", error);
         });
-
     }
+}
 
-});
+// Start music when the user interacts with the page
+function mulaiMusik() {
+    if (weddingMusic && weddingMusic.paused) {
+        weddingMusic.volume = 0.5;
+
+        weddingMusic.play().catch(function(error) {
+            console.log("Musik belum dapat diputar:", error);
+        });
+    }
+}
+
+/* Try to play music automatically when navigating to the second page */
+const paramsMusik = new URLSearchParams(window.location.search);
+
+if (paramsMusik.get("buka") === "1" && weddingMusic) {
+    weddingMusic.volume = 0.5;
+
+    weddingMusic.play().catch(function(error) {
+        console.log("Autoplay dibatasi browser:", error);
+    });
+}
+
+// Marker
+document.addEventListener("click", mulaiMusik, { once: true });
+document.addEventListener("touchstart", mulaiMusik, { once: true });
+
+// The Open Invitation button remains functional
+if (openInvitation) {
+    openInvitation.addEventListener("click", function() {
+        bukaHalamanUndangan();
+    });
+}
+
+
 /* ========================================
    COUNTDOWN
 ======================================== */
@@ -205,7 +254,7 @@ const countdown =
 
 
 /* ========================================
-   NAMA TAMU DARI URL
+   GUEST NAME FROM URL
 ======================================== */
 
 const urlParams =
@@ -222,18 +271,24 @@ if (guestName) {
 
     const guestElement =
         document.querySelector(".guest");
-
-
-    guestElement.innerHTML =
-        "Kepada Yth.<br>" +
-        "Bapak/Ibu/Saudara/i<br>" +
-        "<strong>" +
-        decodeURIComponent(guestName) +
-        "</strong>";
-
 }
+
+    if (guestName) {
+    const guestElement = document.querySelector(".guest");
+
+    if (guestElement) {
+        guestElement.innerHTML =
+            "Kepada Yth.<br>" +
+            "Bapak/Ibu/Saudara/i<br>" +
+            "<strong></strong>";
+
+        guestElement.querySelector("strong").textContent =
+            guestName.replace(/\+/g, " ");
+    }
+}
+
 /* ========================================
-   SISTEM SLIDE MENYAMBUNG
+   CONTINUOUS SLIDE SYSTEM
 ======================================== */
 
 const slidePages = document.querySelectorAll(
@@ -242,7 +297,7 @@ const slidePages = document.querySelectorAll(
 
 
 /* ========================================
-   TAMBAHKAN CLASS SLIDE
+   ADD SLIDE CLASS
 ======================================== */
 
 slidePages.forEach(function(page) {
@@ -251,16 +306,16 @@ slidePages.forEach(function(page) {
 
 });
 
+// If opened through the CD button, display the main page immediately
+const paramsBuka = new URLSearchParams(window.location.search);
+
+if (paramsBuka.get("buka") === "1") {
+    bukaHalamanUndangan();
+}
+
 
 /* ========================================
-   HALAMAN AKTIF
-======================================== */
-
-let currentPage = 0;
-
-
-/* ========================================
-   UPDATE EFEK SECTION
+   UPDATE SECTION EFFECTS
 ======================================== */
 
 function updateSlideAnimation() {
@@ -300,7 +355,7 @@ function updateSlideAnimation() {
 
 
 /* ========================================
-   DETEKSI SECTION YANG TERLIHAT
+   DETECT VISIBLE SECTION
 ======================================== */
 
 function cekHalamanAktif() {
@@ -343,17 +398,18 @@ function cekHalamanAktif() {
 
 
     if (halamanTerbaik !== currentPage) {
-
         currentPage = halamanTerbaik;
 
-        updateSlideAnimation();
+        closeDigitalCard(); // Close the card when changing pages
 
+        updateSlideAnimation();
     }
+
 }
 
 
 /* ========================================
-   SCROLL NORMAL
+   NORMAL SCROLL
 ======================================== */
 
 window.addEventListener(
@@ -361,9 +417,132 @@ window.addEventListener(
     cekHalamanAktif
 );
 
+/* ========================================
+   NORMAL SCROLL
+======================================== */
+
+window.addEventListener("scroll", function () {
+
+    if (!scrollHint) return;
+
+    if (window.scrollY <= 10 && currentPage === 0) {
+
+        scrollHint.style.display = "flex";
+
+    } else {
+
+        scrollHint.style.display = "none";
+
+    }
+
+});
+
 
 /* ========================================
-   POSISI AWAL
+   INITIAL POSITION
 ======================================== */
 
 updateSlideAnimation();
+
+
+/* Repeating digital letter animation on the button */
+
+const invitationButton = document.getElementById("openInvitation");
+
+if (invitationButton) {
+    const buttonText = "BUKA UNDANGAN";
+
+    invitationButton.innerHTML = [...buttonText]
+        .map((letter, index) => {
+            const character = letter === " " ? "&nbsp;" : letter;
+
+            return `<span class="digital-letter" style="animation-delay:${index * 0.12}s">${character}</span>`;
+        })
+        .join("");
+}
+
+
+/* ========================================
+   DIGITAL CARD BUTTON
+======================================== */
+
+const toggleDigitalCard = document.getElementById("toggleDigitalCard");
+const digitalCardContent = document.getElementById("digitalCardContent");
+const toggleDigitalCardText = document.getElementById("toggleDigitalCardText");
+const digitalCardArrow = document.getElementById("digitalCardArrow");
+
+// Function to close the digital card
+function closeDigitalCard() {
+    if (!toggleDigitalCard || !digitalCardContent) return;
+
+    digitalCardContent.hidden = true;
+    toggleDigitalCard.classList.remove("is-open");
+    toggleDigitalCard.setAttribute("aria-expanded", "false");
+
+    if (toggleDigitalCardText) {
+        toggleDigitalCardText.textContent = "BUKA KARTU DIGITAL";
+    }
+
+    if (digitalCardArrow) {
+        digitalCardArrow.textContent = "↓";
+    }
+}
+
+// Digital card open and close button
+if (toggleDigitalCard && digitalCardContent) {
+    toggleDigitalCard.addEventListener("click", function () {
+        const isOpening = digitalCardContent.hidden;
+
+        digitalCardContent.hidden = !isOpening;
+
+        toggleDigitalCard.classList.toggle("is-open", isOpening);
+        toggleDigitalCard.setAttribute(
+            "aria-expanded",
+            String(isOpening)
+        );
+
+        if (toggleDigitalCardText) {
+            toggleDigitalCardText.textContent = isOpening
+                ? "TUTUP KARTU DIGITAL"
+                : "BUKA KARTU DIGITAL";
+        }
+
+        if (digitalCardArrow) {
+            digitalCardArrow.textContent = isOpening ? "↑" : "↓";
+        }
+    });
+}
+
+
+/* ========================================
+   GOOGLE MAPS BUTTON
+======================================== */
+
+const mapsUrl = config.lokasi.googleMaps;
+
+const countdownMaps = document.getElementById("countdownMaps");
+const akadMaps = document.getElementById("akadMaps");
+const resepsiMaps = document.getElementById("resepsiMaps");
+
+if (countdownMaps) {
+    countdownMaps.href = mapsUrl;
+}
+
+if (akadMaps) {
+    akadMaps.href = mapsUrl;
+}
+
+if (resepsiMaps) {
+    resepsiMaps.href = mapsUrl;
+}
+
+// Show the music button after the cover is opened
+document.addEventListener("DOMContentLoaded", function () {
+    const openButton = document.getElementById("openInvitation");
+
+    if (!openButton) return;
+
+    openButton.addEventListener("click", function () {
+        document.body.classList.add("invitation-open");
+    });
+});

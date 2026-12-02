@@ -1,0 +1,90 @@
+/* ========================================
+   FUNGSI BUKU TAMU DAN UCAPAN
+======================================== */
+
+(function () {
+    const form = document.getElementById("guestbookForm");
+
+    if (!form) return;
+
+    const nameInput = document.getElementById("guestName");
+    const attendanceInput = document.getElementById("guestAttendance");
+    const messageInput = document.getElementById("guestMessage");
+    const notice = document.getElementById("guestbookNotice");
+    const list = document.getElementById("guestbookList");
+    const count = document.getElementById("guestbookCount");
+
+    const storageKey = "weddingGuestbook";
+
+    function getMessages() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            return Array.isArray(saved) ? saved : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function renderMessages() {
+        const messages = getMessages();
+
+        list.replaceChildren();
+
+        count.textContent = messages.length
+            ? `${messages.length} ucapan`
+            : "Belum ada ucapan.";
+
+        messages.slice().reverse().forEach((item) => {
+            const card = document.createElement("article");
+            card.className = "guestbook-card";
+
+            const name = document.createElement("h4");
+            name.textContent = item.name;
+
+            const attendance = document.createElement("span");
+            attendance.className = "guestbook-attendance";
+            attendance.textContent = item.attendance;
+
+            const message = document.createElement("p");
+            message.textContent = item.message;
+
+            card.append(name, attendance, message);
+            list.appendChild(card);
+        });
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const name = nameInput.value.trim();
+        const attendance = attendanceInput.value;
+        const message = messageInput.value.trim();
+
+        if (!name || !attendance || !message) {
+            notice.textContent = "Mohon lengkapi semua kolom.";
+            return;
+        }
+
+        const messages = getMessages();
+
+        messages.push({
+            name,
+            attendance,
+            message,
+            date: new Date().toISOString()
+        });
+
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(messages));
+        } catch (error) {
+            notice.textContent = "Ucapan gagal disimpan di browser ini.";
+            return;
+        }
+
+        form.reset();
+        notice.textContent = "Terima kasih atas ucapan dan doa Anda.";
+        renderMessages();
+    });
+
+    renderMessages();
+})();

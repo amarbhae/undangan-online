@@ -2,42 +2,41 @@ const weddingConfig = {
 
     pria: {
         nama: "Amar Ma'ruf N.M",
-        panggilan: "Amar",
-        orangTua: "Bapak Sunani (alm) & Ibu Turiyah (alm)",
+        panggilan:"أمر ",
+        orangTua: "Bapak Sunani (Alm) & Ibu Turiyah (Almh)",
         foto: "assets/images/pria.jpg"
     },
 
     wanita: {
-        nama: "Mariam",
-        panggilan: "Mariam",
-        orangTua: "Bapak Agus & Ibu Mahamiam",
+        nama: "Siti Mariam",
+        panggilan: "مريم",
+        orangTua: "Bapak Agus Suryana & Ibu Siti Alviah",
         foto: "assets/images/wanita.jpg"
     },
 
     acara: {
-        tanggal: "10 Januari 2027",
-        tanggalCountdown: "2026-10-10 08:00:00"
+        tanggal: "Sabtu, 9 Januari 2027",
+        tanggalCountdown: "2027-01-09 09:00:00"
     },
 
     akad: {
-        tanggal: "Minggu, 10 oktober 2026",
-        waktu: "08.00 WIB - Selesai",
-        tempat: "Nama Tempat",
-        alamat: "Alamat Lengkap"
+        tanggal: "Sabtu, 9 Januari 2027",
+        waktu: "09.00 WIB",
+        tempat: "Kediaman mempelai wanita",
+        alamat: "Ciruasland Cluster Gold Blok C05 No.20, Pasuluhan, Kec. Walantaka, Kota Serang, Banten 42183"
     },
 
-    resepsi: {
-        tanggal: "Minggu, 10 oktober 2026",
-        waktu: "11.00 WIB - Selesai",
-        tempat: "Nama Tempat",
-        alamat: "Alamat Lengkap"
-    },
-
+   resepsi: {
+    tanggal: "Sabtu, 9 Januari 2027",
+    waktu: "09.00 WIB - Selesai",
+    tempat: "Kediaman Mempelai Wanita",
+    alamat: "Ciruasland Cluster Gold Blok C05 No.20, Pasuluhan, Kec. Walantaka, Kota Serang, Banten 42183"
+},
     lokasi: {
-            nama: "Nama Gedung / Tempat Acara",
-            alamat: "Alamat lengkap lokasi acara",
-             googleMaps: "https://maps.app.goo.gl/64zpxWketDHpBXc76"
-    },
+    nama: "Rumah Mempelai Wanita",
+    alamat: "Alamat lengkap lokasi acara",
+    googleMaps: "https://www.google.com/maps?q=-6.164064493621577, 106.22473393555134"
+},
 
     kontak: {
         whatsapp: "628xxxxxxxxxx"
@@ -50,3 +49,4 @@ const weddingConfig = {
     }
 
 };
+
