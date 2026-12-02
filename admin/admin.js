@@ -21,6 +21,7 @@ import {
 
 import { auth, db } from "../js/firebase-config.js";
 
+
 document.addEventListener("DOMContentLoaded", async function () {
 
     // =====================================
@@ -307,6 +308,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             }
 
+
             snapshot.forEach(function (guestDocument) {
 
                 const guest = guestDocument.data();
@@ -351,7 +353,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 link.rel = "noopener noreferrer";
 
-                link.textContent = http;
+                link.textContent = "http";
 
 
                 // =====================================
@@ -397,52 +399,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                 // =====================================
-                // TOMBOL SALIN LINK
-                // =====================================
-
-                const copyButton = document.createElement("button");
-
-                copyButton.type = "button";
-
-                copyButton.className = "copy-button";
-
-                copyButton.textContent = "SALIN LINK";
-
-                copyButton.addEventListener("click", async function () {
-
-                    try {
-
-                        await navigator.clipboard.writeText(
-                            invitationLink
-                        );
-
-                        copyButton.textContent = "✓ SUDAH DISALIN";
-
-                        copyButton.classList.add("copied");
-
-                        setTimeout(function () {
-
-                            copyButton.textContent = "SALIN LINK";
-
-                            copyButton.classList.remove("copied");
-
-                        }, 2000);
-
-                    } catch (error) {
-
-                        console.error("Copy error:", error);
-
-                        alert(
-                            "Gagal menyalin link. Silakan salin secara manual."
-                        );
-
-                    }
-
-                });
-
-
-                // =====================================
-                // TOMBOL WHATSAPP
+                // IKON WHATSAPP
                 // =====================================
 
                 const whatsappButton =
@@ -450,78 +407,180 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 whatsappButton.type = "button";
 
-                whatsappButton.className = "whatsapp-button";
+                whatsappButton.className =
+                    "whatsapp-button icon-button";
 
-                whatsappButton.textContent = "WHATSAPP";
+                whatsappButton.title = "Kirim WhatsApp";
 
-                whatsappButton.addEventListener("click", async function () {
+                whatsappButton.setAttribute(
+                    "aria-label",
+                    "Kirim WhatsApp"
+                );
 
-                    const message =
-                        "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n" +
-                        "Kepada Yth. Bapak/Ibu " + guestName + ",\n\n" +
-                        "Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir pada acara kami. Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:\n\n" +
-                        invitationLink +
-                        "\n\nMerupakan suatu kehormatan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n" +
-                        "Wassalamu’alaikum warahmatullahi wabarakatuh.";
+                whatsappButton.innerHTML = `
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.3A8.4 8.4 0 1 1 21 11.5Z"></path>
+                        <path d="M8.5 8.5c.5 3 2 4.5 5 5"></path>
+                    </svg>
+                `;
+
+                whatsappButton.addEventListener(
+                    "click",
+                    async function () {
+
+                        const message =
+                            "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n" +
+                            "Kepada Yth. Bapak/Ibu " + guestName + ",\n\n" +
+                            "Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir pada acara kami. Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:\n\n" +
+                            invitationLink +
+                            "\n\nMerupakan suatu kehormatan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n" +
+                            "Wassalamu’alaikum warahmatullahi wabarakatuh.";
+
+                        const whatsappURL =
+                            "https://wa.me/?text=" +
+                            encodeURIComponent(message);
 
 
-                    const whatsappURL =
-                        "https://wa.me/?text=" +
-                        encodeURIComponent(message);
-
-
-                    // Buka WhatsApp terlebih dahulu
-                    window.open(
-                        whatsappURL,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
-
-
-                    // Simpan status ke Firebase
-                    try {
-
-                        whatsappButton.disabled = true;
-
-                        whatsappButton.textContent = "MENYIMPAN...";
-
-                        await updateDoc(
-                            doc(
-                                db,
-                                "daftar_tamu",
-                                guestDocument.id
-                            ),
-                            {
-                                sent: true,
-                                sentAt: serverTimestamp()
-                            }
+                        // Buka WhatsApp
+                        window.open(
+                            whatsappURL,
+                            "_blank",
+                            "noopener,noreferrer"
                         );
 
-                        updateStatus(true);
 
-                        whatsappButton.textContent = "TERKIRIM";
+                        // Simpan status ke Firebase
+                        try {
 
-                    } catch (error) {
+                            whatsappButton.disabled = true;
 
-                        console.error("Update status error:", error);
+                            whatsappButton.title =
+                                "Menyimpan status...";
 
-                        alert(
-                            "WhatsApp dibuka, tetapi status gagal disimpan. Silakan muat ulang dan coba kembali."
-                        );
+                            await updateDoc(
+                                doc(
+                                    db,
+                                    "daftar_tamu",
+                                    guestDocument.id
+                                ),
+                                {
+                                    sent: true,
+                                    sentAt: serverTimestamp()
+                                }
+                            );
 
-                        whatsappButton.textContent = "WHATSAPP";
+                            updateStatus(true);
 
-                    } finally {
+                            whatsappButton.innerHTML = `
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m5 12 5 5L20 7"></path>
+                                </svg>
+                            `;
 
-                        whatsappButton.disabled = false;
+                            whatsappButton.title = "Terkirim";
+
+                        } catch (error) {
+
+                            console.error(
+                                "Update status error:",
+                                error
+                            );
+
+                            alert(
+                                "WhatsApp dibuka, tetapi status gagal disimpan. Silakan muat ulang dan coba kembali."
+                            );
+
+                            whatsappButton.title =
+                                "Kirim WhatsApp";
+
+                        } finally {
+
+                            whatsappButton.disabled = false;
+
+                        }
 
                     }
-
-                });
+                );
 
 
                 // =====================================
-                // TOMBOL HAPUS
+                // IKON SALIN LINK
+                // =====================================
+
+                const copyButton =
+                    document.createElement("button");
+
+                copyButton.type = "button";
+
+                copyButton.className =
+                    "copy-button icon-button";
+
+                copyButton.title = "Salin link";
+
+                copyButton.setAttribute(
+                    "aria-label",
+                    "Salin link"
+                );
+
+                copyButton.innerHTML = `
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                `;
+
+                copyButton.addEventListener(
+                    "click",
+                    async function () {
+
+                        try {
+
+                            await navigator.clipboard.writeText(
+                                invitationLink
+                            );
+
+                            copyButton.innerHTML = `
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m5 12 5 5L20 7"></path>
+                                </svg>
+                            `;
+
+                            copyButton.title =
+                                "Berhasil disalin";
+
+                            copyButton.classList.add("copied");
+
+                            setTimeout(function () {
+
+                                copyButton.innerHTML = `
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                                        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+                                    </svg>
+                                `;
+
+                                copyButton.title = "Salin link";
+
+                                copyButton.classList.remove("copied");
+
+                            }, 2000);
+
+                        } catch (error) {
+
+                            console.error("Copy error:", error);
+
+                            alert(
+                                "Gagal menyalin link. Silakan salin secara manual."
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =====================================
+                // IKON HAPUS
                 // =====================================
 
                 const deleteButton =
@@ -529,51 +588,73 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 deleteButton.type = "button";
 
-                deleteButton.className = "delete-button";
+                deleteButton.className =
+                    "delete-button icon-button";
 
-                deleteButton.textContent = "HAPUS";
+                deleteButton.title = "Hapus tamu";
 
-                deleteButton.addEventListener("click", async function () {
+                deleteButton.setAttribute(
+                    "aria-label",
+                    "Hapus tamu"
+                );
 
-                    const confirmed = confirm(
-                        "Apakah kamu yakin ingin menghapus tamu " +
-                        guestName + "?"
-                    );
+                deleteButton.innerHTML = `
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M8 6V4h8v2"></path>
+                        <path d="m19 6-1 14H6L5 6"></path>
+                        <path d="M10 11v5"></path>
+                        <path d="M14 11v5"></path>
+                    </svg>
+                `;
 
-                    if (!confirmed) return;
+                deleteButton.addEventListener(
+                    "click",
+                    async function () {
 
-                    try {
-
-                        await deleteDoc(
-                            doc(
-                                db,
-                                "daftar_tamu",
-                                guestDocument.id
-                            )
+                        const confirmed = confirm(
+                            "Apakah kamu yakin ingin menghapus tamu " +
+                            guestName + "?"
                         );
 
-                        await loadGuests();
+                        if (!confirmed) return;
 
-                    } catch (error) {
+                        try {
 
-                        console.error("Delete error:", error);
+                            await deleteDoc(
+                                doc(
+                                    db,
+                                    "daftar_tamu",
+                                    guestDocument.id
+                                )
+                            );
 
-                        alert(
-                            "Gagal menghapus data tamu."
-                        );
+                            await loadGuests();
+
+                        } catch (error) {
+
+                            console.error(
+                                "Delete error:",
+                                error
+                            );
+
+                            alert(
+                                "Gagal menghapus data tamu."
+                            );
+
+                        }
 
                     }
-
-                });
+                );
 
 
                 // =====================================
-                // MASUKKAN TOMBOL KE DALAM KARTU
+                // MASUKKAN TOMBOL KE DALAM ACTIONS
                 // =====================================
 
                 actions.append(
-                    copyButton,
                     whatsappButton,
+                    copyButton,
                     deleteButton
                 );
 
@@ -593,13 +674,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             });
 
+
         } catch (error) {
 
             console.error("Load guests error:", error);
 
             guestList.replaceChildren();
 
-            const errorMessage = document.createElement("p");
+            const errorMessage =
+                document.createElement("p");
 
             errorMessage.className = "empty-message";
 
@@ -628,26 +711,31 @@ document.addEventListener("DOMContentLoaded", async function () {
     // 10. LOGOUT MANUAL
     // =====================================
 
-    logoutButton.addEventListener("click", async function () {
+    logoutButton.addEventListener(
+        "click",
+        async function () {
 
-        try {
+            try {
 
-            await signOut(auth);
+                await signOut(auth);
 
-            emailInput.value = "";
+                emailInput.value = "";
 
-            passwordInput.value = "";
+                passwordInput.value = "";
 
-            loginMessage.textContent = "";
+                loginMessage.textContent = "";
 
-        } catch (error) {
+            } catch (error) {
 
-            console.error("Logout error:", error);
+                console.error("Logout error:", error);
 
-            alert("Gagal logout. Silakan coba kembali.");
+                alert(
+                    "Gagal logout. Silakan coba kembali."
+                );
+
+            }
 
         }
-
-    });
+    );
 
 });
