@@ -390,7 +390,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                 // =====================================
-                // TOMBOL-TOMBOL
+                // KELOMPOK TOMBOL
                 // =====================================
 
                 const actions = document.createElement("div");
@@ -442,6 +442,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                         // Buka WhatsApp
+
                         window.open(
                             whatsappURL,
                             "_blank",
@@ -450,6 +451,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                         // Simpan status ke Firebase
+
                         try {
 
                             whatsappButton.disabled = true;
@@ -649,7 +651,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                 // =====================================
-                // MASUKKAN TOMBOL KE DALAM ACTIONS
+                // MASUKKAN IKON KE DALAM ACTIONS
                 // =====================================
 
                 actions.append(
@@ -660,14 +662,28 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
                 // =====================================
+                // KELOMPOK LINK, STATUS, DAN IKON
+                // =====================================
+
+                const guestInfoRow =
+                    document.createElement("div");
+
+                guestInfoRow.className = "guest-info-row";
+
+                guestInfoRow.append(
+                    link,
+                    status,
+                    actions
+                );
+
+
+                // =====================================
                 // SUSUN KARTU TAMU
                 // =====================================
 
                 card.append(
                     name,
-                    link,
-                    status,
-                    actions
+                    guestInfoRow
                 );
 
                 guestList.appendChild(card);
