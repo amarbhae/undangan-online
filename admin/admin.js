@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 4. MEMBUAT LINK TAMU & NORMALISASI KATEGORI
+    // 4. MEMBUAT LINK TAMU & KATEGORI
     // =====================================
 
     function createInvitationLink(name) {
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return category === "mariam" ? "Mariam" : "Amar";
     }
 
-    function updateCategoryUI({ focusInput = false, scrollToForm = false } = {}) {
+    function syncCategoryLabels() {
 
         const label = getCategoryLabel(activeCategory);
         const isAmar = activeCategory === "amar";
@@ -150,6 +150,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             addGuestButton.textContent = "+ BUAT LINK UNDANGAN";
         }
 
+    }
+
+    function selectCategory(category, { focusInput = false, scrollToForm = false } = {}) {
+
+        activeCategory = normalizeCategory(category);
+        guestMessage.textContent = "";
+        syncCategoryLabels();
         renderGuestList();
 
         if (scrollToForm && guestFormPanel) {
@@ -166,15 +173,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     tabAmar.addEventListener("click", function () {
-        activeCategory = "amar";
-        guestMessage.textContent = "";
-        updateCategoryUI({ focusInput: true, scrollToForm: true });
+        selectCategory("amar", { focusInput: true, scrollToForm: true });
     });
 
     tabMariam.addEventListener("click", function () {
-        activeCategory = "mariam";
-        guestMessage.textContent = "";
-        updateCategoryUI({ focusInput: true, scrollToForm: true });
+        selectCategory("mariam", { focusInput: true, scrollToForm: true });
     });
 
 
@@ -191,7 +194,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
-            updateCategoryUI();
+            syncCategoryLabels();
             await loadGuests();
 
         } else {
@@ -511,14 +514,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             });
 
-            guestForm.reset();
+            guestNameInput.value = "";
+            await loadGuests();
 
             guestMessage.style.color = "#477c59";
-
             guestMessage.textContent =
                 "Tamu " + getCategoryLabel(categoryToSave) + " berhasil disimpan!";
-
-            await loadGuests();
 
         } catch (error) {
 
@@ -753,4 +754,4 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 openGuestModal({
                     id: guestItem.id,
-                    name: nameButton.textC
+   
