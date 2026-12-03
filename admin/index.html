@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -85,48 +84,61 @@
             </header>
 
 
-            <!-- STATISTIK -->
-            <div class="statistics">
+            <!-- STATISTIK: KIRI (TAMU AMAR & MARIAM) | KANAN (TOTAL TAMU) -->
+            <section class="statistics" aria-label="Statistik Tamu">
 
-                <div class="stat-card">
+                <div class="guest-category-group">
+                    <button
+                        type="button"
+                        class="stat-card category-tab active"
+                        id="tabAmar"
+                        data-category="amar"
+                        aria-pressed="true"
+                    >
+                        <span>Tamu Amar</span>
+                        <strong id="countAmar">0</strong>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="stat-card category-tab"
+                        id="tabMariam"
+                        data-category="mariam"
+                        aria-pressed="false"
+                    >
+                        <span>Tamu Mariam</span>
+                        <strong id="countMariam">0</strong>
+                    </button>
+                </div>
+
+                <div class="stat-card total-stat-card">
                     <span>Total Tamu</span>
                     <strong id="totalGuests">0</strong>
                 </div>
 
-                <div class="stat-card">
-                    <span>Link Undangan</span>
-                    <strong id="totalLinks">0</strong>
-                </div>
-
-            </div>
+            </section>
 
 
-            <!-- FORM TAMBAH TAMU -->
-            <section class="panel">
+            <!-- FORM TAMBAH TAMU (DINAMIS SESUAI KATEGORI AKTIF) -->
+            <section class="panel" id="guestFormPanel">
 
-                <h2>Tambah Tamu</h2>
+                <h2 id="formTitle">Tambah Tamu Amar</h2>
 
-                <p class="panel-description">
-                    Masukkan nama untuk membuat link undangan.
+                <p class="panel-description" id="formDescription">
+                    Masukkan nama tamu Amar untuk membuat link undangan.
                 </p>
 
                 <form id="guestForm">
 
                     <div class="form-group">
-
-                        <label for="guestName">
-                            Input Nama Tamu
-                        </label>
-
+                        <label for="guestName" id="guestNameLabel">Input Nama Tamu Amar</label>
                         <input
                             type="text"
                             id="guestName"
                             placeholder="Contoh: Bapak Ahmad"
                             maxlength="60"
                             required
-                            autocomplete="off"
                         >
-
                     </div>
 
                     <button type="submit" id="addGuestButton">
@@ -140,15 +152,13 @@
             </section>
 
 
-            <!-- DAFTAR TAMU -->
-            <section class="panel">
+            <!-- DAFTAR TAMU (DINAMIS SESUAI KATEGORI AKTIF) -->
+            <section class="panel" id="guestListPanel">
 
                 <div class="guest-list-heading">
-
                     <div>
-                        <h2>Daftar Tamu</h2>
-
-                        <p class="panel-description">
+                        <h2 id="listTitle">Daftar Tamu Amar</h2>
+                        <p class="panel-description" id="listDescription">
                             Klik nama tamu untuk mengelola link undangan.
                         </p>
                     </div>
@@ -160,16 +170,9 @@
                     >
                         MUAT ULANG
                     </button>
-
                 </div>
 
-                <div id="guestList" class="guest-list">
-
-                    <p class="empty-message">
-                        Memuat daftar tamu...
-                    </p>
-
-                </div>
+                <div id="guestList" class="guest-list"></div>
 
             </section>
 
