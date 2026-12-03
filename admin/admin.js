@@ -361,7 +361,6 @@ Dengan penuh rasa hormat dan kebahagiaan, kami bermaksud mengundang Bapak/Ibu un
 
 Sebagai informasi mengenai waktu, tempat, dan rangkaian acara, kami telah menyediakan undangan digital yang dapat Bapak/Ibu akses melalui tautan berikut:
 
-💌 Undangan Pernikahan Amar & Mariam
 
 ${link}
 
