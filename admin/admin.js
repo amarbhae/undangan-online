@@ -20,7 +20,7 @@ import {
 
 import { auth, db } from "../js/firebase-config.js";
 
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", function () {
 
     // =====================================
     // 1. ELEMENT HTML
@@ -75,23 +75,13 @@ document.addEventListener("DOMContentLoaded", async function () {
     // 2. KONFIGURASI SESI LOGIN
     // =====================================
 
-    try {
-
-        await setPersistence(
-            auth,
-            browserSessionPersistence
-        );
-
-        console.log("Login menggunakan browser session.");
-
-    } catch (error) {
-
-        console.error(
-            "Gagal mengatur persistence login:",
-            error
-        );
-
-    }
+    setPersistence(auth, browserSessionPersistence)
+        .then(function () {
+            console.log("Login menggunakan browser session.");
+        })
+        .catch(function (error) {
+            console.error("Gagal mengatur persistence login:", error);
+        });
 
 
     // =====================================
@@ -131,22 +121,30 @@ document.addEventListener("DOMContentLoaded", async function () {
         const label = getCategoryLabel(activeCategory);
         const isAmar = activeCategory === "amar";
 
-        tabAmar.classList.toggle("active", isAmar);
-        tabMariam.classList.toggle("active", !isAmar);
+        if (tabAmar) {
+            tabAmar.classList.toggle("active", isAmar);
+            tabAmar.setAttribute("aria-pressed", String(isAmar));
+        }
 
-        tabAmar.setAttribute("aria-pressed", String(isAmar));
-        tabMariam.setAttribute("aria-pressed", String(!isAmar));
+        if (tabMariam) {
+            tabMariam.classList.toggle("active", !isAmar);
+            tabMariam.setAttribute("aria-pressed", String(!isAmar));
+        }
 
-        formTitle.textContent = "Tambah Tamu " + label;
-        formDescription.textContent =
-            "Masukkan nama tamu " + label + " untuk membuat link undangan.";
-        guestNameLabel.textContent = "Input Nama Tamu " + label;
+        if (formTitle) formTitle.textContent = "Tambah Tamu " + label;
+        if (formDescription) {
+            formDescription.textContent =
+                "Masukkan nama tamu " + label + " untuk membuat link undangan.";
+        }
+        if (guestNameLabel) guestNameLabel.textContent = "Input Nama Tamu " + label;
 
-        listTitle.textContent = "Daftar Tamu " + label;
-        listDescription.textContent =
-            "Menampilkan tamu " + label + ". Klik nama tamu untuk mengelola link undangan.";
+        if (listTitle) listTitle.textContent = "Daftar Tamu " + label;
+        if (listDescription) {
+            listDescription.textContent =
+                "Menampilkan tamu " + label + ". Klik nama tamu untuk mengelola link undangan.";
+        }
 
-        if (!addGuestButton.disabled) {
+        if (addGuestButton && !addGuestButton.disabled) {
             addGuestButton.textContent = "+ BUAT LINK UNDANGAN";
         }
 
@@ -155,7 +153,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     function selectCategory(category, { focusInput = false, scrollToForm = false } = {}) {
 
         activeCategory = normalizeCategory(category);
-        guestMessage.textContent = "";
+        if (guestMessage) guestMessage.textContent = "";
         syncCategoryLabels();
         renderGuestList();
 
@@ -172,13 +170,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     }
 
-    tabAmar.addEventListener("click", function () {
-        selectCategory("amar", { focusInput: true, scrollToForm: true });
-    });
+    if (tabAmar) {
+        tabAmar.addEventListener("click", function () {
+            selectCategory("amar", { focusInput: true, scrollToForm: true });
+        });
+    }
 
-    tabMariam.addEventListener("click", function () {
-        selectCategory("mariam", { focusInput: true, scrollToForm: true });
-    });
+    if (tabMariam) {
+        tabMariam.addEventListener("click", function () {
+            selectCategory("mariam", { focusInput: true, scrollToForm: true });
+        });
+    }
 
 
     // =====================================
@@ -191,23 +193,23 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (user) {
 
-            loginArea.hidden = true;
-            dashboardArea.hidden = false;
+            if (loginArea) loginArea.hidden = true;
+            if (dashboardArea) dashboardArea.hidden = false;
 
             syncCategoryLabels();
             await loadGuests();
 
         } else {
 
-            loginArea.hidden = false;
-            dashboardArea.hidden = true;
+            if (loginArea) loginArea.hidden = false;
+            if (dashboardArea) dashboardArea.hidden = true;
 
             allGuestsCache = [];
-            guestList.replaceChildren();
+            if (guestList) guestList.replaceChildren();
 
-            countAmar.textContent = "0";
-            countMariam.textContent = "0";
-            totalGuests.textContent = "0";
+            if (countAmar) countAmar.textContent = "0";
+            if (countMariam) countMariam.textContent = "0";
+            if (totalGuests) totalGuests.textContent = "0";
 
         }
 
@@ -243,303 +245,333 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function openGuestModal(guestData) {
 
+        if (!guestModal) return;
+
         selectedGuest = guestData;
-        modalGuestName.textContent = guestData.name;
-        modalGuestLink.textContent = guestData.link;
-        modalCopyButton.textContent = "SALIN LINK";
-        modalWhatsappButton.disabled = false;
-        modalWhatsappButton.textContent = "BAGIKAN KE WHATSAPP";
+        if (modalGuestName) modalGuestName.textContent = guestData.name;
+        if (modalGuestLink) modalGuestLink.textContent = guestData.link;
+        if (modalCopyButton) modalCopyButton.textContent = "SALIN LINK";
+        if (modalWhatsappButton) {
+            modalWhatsappButton.disabled = false;
+            modalWhatsappButton.textContent = "BAGIKAN KE WHATSAPP";
+        }
         guestModal.hidden = false;
 
     }
 
     function closeGuestModal() {
 
-        guestModal.hidden = true;
+        if (guestModal) guestModal.hidden = true;
         selectedGuest = null;
 
     }
 
-    closeModalButton.addEventListener("click", closeGuestModal);
+    if (closeModalButton) {
+        closeModalButton.addEventListener("click", closeGuestModal);
+    }
 
-    guestModal.addEventListener("click", function (event) {
+    if (guestModal) {
+        guestModal.addEventListener("click", function (event) {
+            if (event.target === guestModal) {
+                closeGuestModal();
+            }
+        });
+    }
 
-        if (event.target === guestModal) {
-            closeGuestModal();
-        }
+    if (modalCopyButton) {
+        modalCopyButton.addEventListener("click", async function () {
 
-    });
+            if (!selectedGuest) return;
 
-    modalCopyButton.addEventListener("click", async function () {
+            try {
 
-        if (!selectedGuest) return;
+                await navigator.clipboard.writeText(
+                    selectedGuest.link
+                );
 
-        try {
+                modalCopyButton.textContent = "✓ SUDAH DISALIN";
 
-            await navigator.clipboard.writeText(
-                selectedGuest.link
-            );
+                setTimeout(function () {
 
-            modalCopyButton.textContent = "✓ SUDAH DISALIN";
+                    modalCopyButton.textContent = "SALIN LINK";
 
-            setTimeout(function () {
+                }, 2000);
 
-                modalCopyButton.textContent = "SALIN LINK";
+            } catch (error) {
 
-            }, 2000);
+                console.error("Copy error:", error);
 
-        } catch (error) {
+                alert(
+                    "Gagal menyalin link. Silakan salin secara manual."
+                );
 
-            console.error("Copy error:", error);
-
-            alert(
-                "Gagal menyalin link. Silakan salin secara manual."
-            );
-
-        }
-
-    });
-
-    modalWhatsappButton.addEventListener("click", async function () {
-
-        if (!selectedGuest) return;
-
-        const message =
-            "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n" +
-            "Kepada Yth. Bapak/Ibu " + selectedGuest.name + ",\n\n" +
-            "Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir pada acara kami. Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:\n\n" +
-            selectedGuest.link +
-            "\n\nMerupakan suatu kehormatan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n" +
-            "Wassalamu’alaikum warahmatullahi wabarakatuh.";
-
-        const whatsappURL =
-            "https://wa.me/?text=" +
-            encodeURIComponent(message);
-
-        window.open(
-            whatsappURL,
-            "_blank",
-            "noopener,noreferrer"
-        );
-
-        try {
-
-            modalWhatsappButton.disabled = true;
-            modalWhatsappButton.textContent = "MENYIMPAN...";
-
-            await updateDoc(
-                doc(
-                    db,
-                    "daftar_tamu",
-                    selectedGuest.id
-                ),
-                {
-                    sent: true,
-                    sentAt: serverTimestamp()
-                }
-            );
-
-            selectedGuest.updateStatusUI(true);
-
-            const targetItem = allGuestsCache.find(
-                (item) => item.id === selectedGuest.id
-            );
-            if (targetItem) {
-                targetItem.sent = true;
             }
 
-            modalWhatsappButton.textContent = "TERKIRIM";
+        });
+    }
 
-        } catch (error) {
+    if (modalWhatsappButton) {
+        modalWhatsappButton.addEventListener("click", async function () {
 
-            console.error("Update status error:", error);
+            if (!selectedGuest) return;
 
-            alert(
-                "WhatsApp dibuka, tetapi status gagal disimpan. Silakan muat ulang dan coba kembali."
+            const message =
+                "Assalamu’alaikum warahmatullahi wabarakatuh.\n\n" +
+                "Kepada Yth. Bapak/Ibu " + selectedGuest.name + ",\n\n" +
+                "Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir pada acara kami. Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:\n\n" +
+                selectedGuest.link +
+                "\n\nMerupakan suatu kehormatan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n" +
+                "Wassalamu’alaikum warahmatullahi wabarakatuh.";
+
+            const whatsappURL =
+                "https://wa.me/?text=" +
+                encodeURIComponent(message);
+
+            window.open(
+                whatsappURL,
+                "_blank",
+                "noopener,noreferrer"
             );
 
-            modalWhatsappButton.textContent = "BAGIKAN KE WHATSAPP";
+            try {
 
-        } finally {
+                modalWhatsappButton.disabled = true;
+                modalWhatsappButton.textContent = "MENYIMPAN...";
 
-            modalWhatsappButton.disabled = false;
+                await updateDoc(
+                    doc(
+                        db,
+                        "daftar_tamu",
+                        selectedGuest.id
+                    ),
+                    {
+                        sent: true,
+                        sentAt: serverTimestamp()
+                    }
+                );
 
-        }
+                selectedGuest.updateStatusUI(true);
 
-    });
+                const targetItem = allGuestsCache.find(
+                    (item) => item.id === selectedGuest.id
+                );
+                if (targetItem) {
+                    targetItem.sent = true;
+                }
 
-    modalDeleteButton.addEventListener("click", async function () {
+                modalWhatsappButton.textContent = "TERKIRIM";
 
-        if (!selectedGuest) return;
+            } catch (error) {
 
-        const confirmed = confirm(
-            "Apakah kamu yakin ingin menghapus tamu " +
-            selectedGuest.name + "?"
-        );
+                console.error("Update status error:", error);
 
-        if (!confirmed) return;
+                alert(
+                    "WhatsApp dibuka, tetapi status gagal disimpan. Silakan muat ulang dan coba kembali."
+                );
 
-        try {
+                modalWhatsappButton.textContent = "BAGIKAN KE WHATSAPP";
 
-            await deleteDoc(
-                doc(
-                    db,
-                    "daftar_tamu",
-                    selectedGuest.id
-                )
+            } finally {
+
+                modalWhatsappButton.disabled = false;
+
+            }
+
+        });
+    }
+
+    if (modalDeleteButton) {
+        modalDeleteButton.addEventListener("click", async function () {
+
+            if (!selectedGuest) return;
+
+            const confirmed = confirm(
+                "Apakah kamu yakin ingin menghapus tamu " +
+                selectedGuest.name + "?"
             );
 
-            closeGuestModal();
-            await loadGuests();
+            if (!confirmed) return;
 
-        } catch (error) {
+            try {
 
-            console.error("Delete error:", error);
+                await deleteDoc(
+                    doc(
+                        db,
+                        "daftar_tamu",
+                        selectedGuest.id
+                    )
+                );
 
-            alert(
-                "Gagal menghapus data tamu."
-            );
+                closeGuestModal();
+                await loadGuests();
 
-        }
+            } catch (error) {
 
-    });
+                console.error("Delete error:", error);
+
+                alert(
+                    "Gagal menghapus data tamu."
+                );
+
+            }
+
+        });
+    }
 
 
     // =====================================
     // 6. LOGIN ADMIN
     // =====================================
 
-    loginForm.addEventListener("submit", async function (event) {
+    if (loginForm) {
+        loginForm.addEventListener("submit", async function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
+            const email = emailInput ? emailInput.value.trim() : "";
+            const password = passwordInput ? passwordInput.value : "";
 
-        loginMessage.textContent = "";
+            if (loginMessage) loginMessage.textContent = "";
 
-        loginButton.disabled = true;
-        loginButton.textContent = "MEMPROSES...";
+            if (loginButton) {
+                loginButton.disabled = true;
+                loginButton.textContent = "MEMPROSES...";
+            }
 
-        try {
+            try {
 
-            await signInWithEmailAndPassword(
-                auth,
-                email,
-                password
-            );
+                await signInWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
 
-            passwordInput.value = "";
+                if (passwordInput) passwordInput.value = "";
 
-        } catch (error) {
+            } catch (error) {
 
-            console.error("Login error:", error);
+                console.error("Login error:", error);
 
-            loginMessage.textContent =
-                error.code === "auth/invalid-credential"
-                    ? "Email atau password salah."
-                    : "Login gagal. Periksa koneksi dan data login.";
+                if (loginMessage) {
+                    loginMessage.textContent =
+                        error.code === "auth/invalid-credential"
+                            ? "Email atau password salah."
+                            : "Login gagal. Periksa koneksi dan data login.";
+                }
 
-        } finally {
+            } finally {
 
-            loginButton.disabled = false;
-            loginButton.textContent = "MASUK";
+                if (loginButton) {
+                    loginButton.disabled = false;
+                    loginButton.textContent = "MASUK";
+                }
 
-        }
+            }
 
-    });
+        });
+    }
 
 
     // =====================================
     // 7. TAMBAH TAMU
     // =====================================
 
-    guestForm.addEventListener("submit", async function (event) {
+    if (guestForm) {
+        guestForm.addEventListener("submit", async function (event) {
 
-        event.preventDefault();
+            event.preventDefault();
 
-        if (!currentUser) {
+            if (!currentUser) {
 
-            guestMessage.style.color = "#a33b32";
-            guestMessage.textContent =
-                "Silakan login kembali.";
+                if (guestMessage) {
+                    guestMessage.style.color = "#a33b32";
+                    guestMessage.textContent = "Silakan login kembali.";
+                }
 
-            return;
+                return;
 
-        }
+            }
 
-        const name = guestNameInput.value.trim();
-        const categoryToSave = activeCategory;
+            const name = guestNameInput ? guestNameInput.value.trim() : "";
+            const categoryToSave = activeCategory;
 
-        guestMessage.textContent = "";
+            if (guestMessage) guestMessage.textContent = "";
 
-        if (!name) {
+            if (!name) {
 
-            guestMessage.style.color = "#a33b32";
-            guestMessage.textContent =
-                "Nama tamu harus diisi.";
+                if (guestMessage) {
+                    guestMessage.style.color = "#a33b32";
+                    guestMessage.textContent = "Nama tamu harus diisi.";
+                }
 
-            return;
+                return;
 
-        }
+            }
 
-        if (name.length > 60) {
+            if (name.length > 60) {
 
-            guestMessage.style.color = "#a33b32";
-            guestMessage.textContent =
-                "Nama tamu maksimal 60 karakter.";
+                if (guestMessage) {
+                    guestMessage.style.color = "#a33b32";
+                    guestMessage.textContent = "Nama tamu maksimal 60 karakter.";
+                }
 
-            return;
+                return;
 
-        }
+            }
 
-        addGuestButton.disabled = true;
-        addGuestButton.textContent = "MENYIMPAN...";
+            if (addGuestButton) {
+                addGuestButton.disabled = true;
+                addGuestButton.textContent = "MENYIMPAN...";
+            }
 
-        try {
+            try {
 
-            await addDoc(guestCollection, {
+                await addDoc(guestCollection, {
 
-                name: name,
+                    name: name,
 
-                category: categoryToSave,
+                    category: categoryToSave,
 
-                createdAt: serverTimestamp(),
+                    createdAt: serverTimestamp(),
 
-                createdBy: currentUser.uid,
+                    createdBy: currentUser.uid,
 
-                sent: false,
+                    sent: false,
 
-                sentAt: null
+                    sentAt: null
 
-            });
+                });
 
-            guestNameInput.value = "";
-            await loadGuests();
+                if (guestNameInput) guestNameInput.value = "";
+                await loadGuests();
 
-            guestMessage.style.color = "#477c59";
-            guestMessage.textContent =
-                "Tamu " + getCategoryLabel(categoryToSave) + " berhasil disimpan!";
+                if (guestMessage) {
+                    guestMessage.style.color = "#477c59";
+                    guestMessage.textContent =
+                        "Tamu " + getCategoryLabel(categoryToSave) + " berhasil disimpan!";
+                }
 
-        } catch (error) {
+            } catch (error) {
 
-            console.error("Add guest error:", error);
+                console.error("Add guest error:", error);
 
-            guestMessage.style.color = "#a33b32";
+                if (guestMessage) {
+                    guestMessage.style.color = "#a33b32";
+                    guestMessage.textContent =
+                        "Gagal menyimpan tamu. Periksa Firestore Rules.";
+                }
 
-            guestMessage.textContent =
-                "Gagal menyimpan tamu. Periksa Firestore Rules.";
+            } finally {
 
-        } finally {
+                if (addGuestButton) {
+                    addGuestButton.disabled = false;
+                    addGuestButton.textContent = "+ BUAT LINK UNDANGAN";
+                }
 
-            addGuestButton.disabled = false;
+            }
 
-            addGuestButton.textContent =
-                "+ BUAT LINK UNDANGAN";
-
-        }
-
-    });
+        });
+    }
 
 
     // =====================================
@@ -556,13 +588,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             (item) => item.category === "mariam"
         ).length;
 
-        countAmar.textContent = String(amarCount);
-        countMariam.textContent = String(mariamCount);
-        totalGuests.textContent = String(allGuestsCache.length);
+        if (countAmar) countAmar.textContent = String(amarCount);
+        if (countMariam) countMariam.textContent = String(mariamCount);
+        if (totalGuests) totalGuests.textContent = String(allGuestsCache.length);
 
     }
 
     function renderGuestList() {
+
+        if (!guestList) return;
 
         guestList.replaceChildren();
 
@@ -591,58 +625,26 @@ document.addEventListener("DOMContentLoaded", async function () {
             const invitationLink = createInvitationLink(guestName);
             const isSent = guestItem.sent === true;
 
-
-            // =====================================
-            // KARTU TAMU
-            // =====================================
-
             const card = document.createElement("article");
-
             card.className = "guest-card";
 
-
-            // =====================================
-            // NAMA TAMU (KLIK UNTUK POP-UP)
-            // =====================================
-
             const nameButton = document.createElement("button");
-
             nameButton.type = "button";
-
             nameButton.className = "guest-name-button";
-
             nameButton.textContent = guestName;
 
-
-            // =====================================
-            // LINK UNDANGAN (TAMPILAN SINGKAT http://)
-            // =====================================
-
             const link = document.createElement("a");
-
             link.className = "guest-link";
-
             link.href = invitationLink;
-
             link.target = "_blank";
-
             link.rel = "noopener noreferrer";
-
             link.textContent = "http://";
-
             link.title = invitationLink;
 
-
-            // =====================================
-            // STATUS PENGIRIMAN + TOMBOL EDIT PENSIL
-            // =====================================
-
             const statusGroup = document.createElement("div");
-
             statusGroup.className = "guest-status-group";
 
             const status = document.createElement("span");
-
             status.className = "guest-status";
 
             function updateStatus(sent) {
@@ -650,17 +652,13 @@ document.addEventListener("DOMContentLoaded", async function () {
                 if (sent) {
 
                     status.textContent = "✓ SUDAH DIKIRIM";
-
                     status.classList.add("sent");
-
                     status.classList.remove("not-sent");
 
                 } else {
 
                     status.textContent = "BELUM DIKIRIM";
-
                     status.classList.add("not-sent");
-
                     status.classList.remove("sent");
 
                 }
@@ -670,88 +668,13 @@ document.addEventListener("DOMContentLoaded", async function () {
             updateStatus(isSent);
 
             const editButton = document.createElement("button");
-
             editButton.type = "button";
-
             editButton.className = "edit-icon-button";
-
             editButton.title = "Edit nama tamu";
-
             editButton.setAttribute(
                 "aria-label",
                 "Edit nama tamu " + guestName
             );
-
             editButton.appendChild(createPencilIcon());
 
             editButton.addEventListener("click", async function () {
-
-                const currentName = nameButton.textContent;
-
-                const newName = prompt(
-                    "Edit nama tamu:",
-                    currentName
-                );
-
-                if (newName === null) return;
-
-                const trimmedName = newName.trim();
-
-                if (!trimmedName) {
-
-                    alert("Nama tamu tidak boleh kosong.");
-
-                    return;
-
-                }
-
-                if (trimmedName.length > 60) {
-
-                    alert("Nama tamu maksimal 60 karakter.");
-
-                    return;
-
-                }
-
-                if (trimmedName === currentName) return;
-
-                try {
-
-                    editButton.disabled = true;
-
-                    await updateDoc(
-                        doc(
-                            db,
-                            "daftar_tamu",
-                            guestItem.id
-                        ),
-                        {
-                            name: trimmedName
-                        }
-                    );
-
-                    await loadGuests();
-
-                } catch (error) {
-
-                    console.error("Edit guest error:", error);
-
-                    alert("Gagal memperbarui nama tamu.");
-
-                } finally {
-
-                    editButton.disabled = false;
-
-                }
-
-            });
-
-            nameButton.addEventListener("click", function () {
-
-                const latestLink = createInvitationLink(
-                    nameButton.textContent
-                );
-
-                openGuestModal({
-                    id: guestItem.id,
-   
