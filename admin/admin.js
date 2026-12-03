@@ -348,11 +348,33 @@ document.addEventListener("DOMContentLoaded", async function () {
     modalWhatsappButton.addEventListener("click", async function () {
         if (!selectedGuest) return;
 
-        const targetGuest = selectedGuest;
-        const link = createInvitationLink(targetGuest.name);
-        const text = encodeURIComponent(
-            `Assalamu'alaikum Wr. Wb.\nYth. ${targetGuest.name},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di acara pernikahan kami:\n${link}\n\nTerima kasih.`
-        );
+       
+const targetGuest = selectedGuest;
+const link = createInvitationLink(targetGuest.name);
+
+const text = encodeURIComponent(
+    `Assalamu’alaikum warahmatullahi wabarakatuh.
+
+Kepada Yth. Bapak/Ibu ${targetGuest.name},
+
+Dengan penuh rasa hormat dan kebahagiaan, kami bermaksud mengundang Bapak/Ibu untuk berkenan hadir serta memberikan doa restu pada acara pernikahan kami.
+
+Sebagai informasi mengenai waktu, tempat, dan rangkaian acara, kami telah menyediakan undangan digital yang dapat Bapak/Ibu akses melalui tautan berikut:
+
+💌 Undangan Pernikahan Amar & Mariam
+
+${link}
+
+Kami berharap Bapak/Ibu berkenan meluangkan waktu untuk hadir dan menjadi bagian dari kebahagiaan kami. Kehadiran serta doa restu Bapak/Ibu merupakan suatu kehormatan dan kebahagiaan tersendiri bagi kami.
+
+Atas perhatian dan kesediaannya, kami mengucapkan terima kasih.
+
+Wassalamu’alaikum warahmatullahi wabarakatuh.
+
+Hormat kami,
+
+Amar & Mariam`
+);
 
         // Buka WhatsApp segera agar tidak terblokir popup blocker
         window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
