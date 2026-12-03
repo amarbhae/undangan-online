@@ -37,14 +37,25 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const logoutButton = document.getElementById("logoutButton");
 
+    const tabAmar = document.getElementById("tabAmar");
+    const tabMariam = document.getElementById("tabMariam");
+    const countAmar = document.getElementById("countAmar");
+    const countMariam = document.getElementById("countMariam");
+    const totalGuests = document.getElementById("totalGuests");
+
+    const guestFormPanel = document.getElementById("guestFormPanel");
+    const formTitle = document.getElementById("formTitle");
+    const formDescription = document.getElementById("formDescription");
+    const guestNameLabel = document.getElementById("guestNameLabel");
+
     const guestForm = document.getElementById("guestForm");
     const guestNameInput = document.getElementById("guestName");
     const addGuestButton = document.getElementById("addGuestButton");
     const guestMessage = document.getElementById("guestMessage");
 
+    const listTitle = document.getElementById("listTitle");
+    const listDescription = document.getElementById("listDescription");
     const guestList = document.getElementById("guestList");
-    const totalGuests = document.getElementById("totalGuests");
-    const totalLinks = document.getElementById("totalLinks");
     const refreshButton = document.getElementById("refreshButton");
 
     const guestModal = document.getElementById("guestModal");
@@ -56,6 +67,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     const modalDeleteButton = document.getElementById("modalDeleteButton");
 
     let selectedGuest = null;
+    let activeCategory = "amar"; // "amar" | "mariam"
+    let allGuestsCache = [];
 
 
     // =====================================
@@ -94,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 4. MEMBUAT LINK TAMU
+    // 4. MEMBUAT LINK TAMU & NORMALISASI KATEGORI
     // =====================================
 
     function createInvitationLink(name) {
@@ -104,6 +117,65 @@ document.addEventListener("DOMContentLoaded", async function () {
         return INVITATION_BASE_URL + "?to=" + encodedName;
 
     }
+
+    function normalizeCategory(rawCategory) {
+        return rawCategory === "mariam" ? "mariam" : "amar";
+    }
+
+    function getCategoryLabel(category) {
+        return category === "mariam" ? "Mariam" : "Amar";
+    }
+
+    function updateCategoryUI({ focusInput = false, scrollToForm = false } = {}) {
+
+        const label = getCategoryLabel(activeCategory);
+        const isAmar = activeCategory === "amar";
+
+        tabAmar.classList.toggle("active", isAmar);
+        tabMariam.classList.toggle("active", !isAmar);
+
+        tabAmar.setAttribute("aria-pressed", String(isAmar));
+        tabMariam.setAttribute("aria-pressed", String(!isAmar));
+
+        formTitle.textContent = "Tambah Tamu " + label;
+        formDescription.textContent =
+            "Masukkan nama tamu " + label + " untuk membuat link undangan.";
+        guestNameLabel.textContent = "Input Nama Tamu " + label;
+
+        listTitle.textContent = "Daftar Tamu " + label;
+        listDescription.textContent =
+            "Menampilkan tamu " + label + ". Klik nama tamu untuk mengelola link undangan.";
+
+        if (!addGuestButton.disabled) {
+            addGuestButton.textContent = "+ BUAT LINK UNDANGAN";
+        }
+
+        renderGuestList();
+
+        if (scrollToForm && guestFormPanel) {
+            guestFormPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        if (focusInput && guestNameInput) {
+            guestNameInput.focus();
+        }
+
+    }
+
+    tabAmar.addEventListener("click", function () {
+        activeCategory = "amar";
+        guestMessage.textContent = "";
+        updateCategoryUI({ focusInput: true, scrollToForm: true });
+    });
+
+    tabMariam.addEventListener("click", function () {
+        activeCategory = "mariam";
+        guestMessage.textContent = "";
+        updateCategoryUI({ focusInput: true, scrollToForm: true });
+    });
 
 
     // =====================================
@@ -119,6 +191,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
+            updateCategoryUI();
             await loadGuests();
 
         } else {
@@ -126,10 +199,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             loginArea.hidden = false;
             dashboardArea.hidden = true;
 
+            allGuestsCache = [];
             guestList.replaceChildren();
 
+            countAmar.textContent = "0";
+            countMariam.textContent = "0";
             totalGuests.textContent = "0";
-            totalLinks.textContent = "0";
 
         }
 
@@ -262,6 +337,14 @@ document.addEventListener("DOMContentLoaded", async function () {
             );
 
             selectedGuest.updateStatusUI(true);
+
+            const targetItem = allGuestsCache.find(
+                (item) => item.id === selectedGuest.id
+            );
+            if (targetItem) {
+                targetItem.sent = true;
+            }
+
             modalWhatsappButton.textContent = "TERKIRIM";
 
         } catch (error) {
@@ -374,6 +457,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!currentUser) {
 
+            guestMessage.style.color = "#a33b32";
             guestMessage.textContent =
                 "Silakan login kembali.";
 
@@ -382,11 +466,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         const name = guestNameInput.value.trim();
+        const categoryToSave = activeCategory;
 
         guestMessage.textContent = "";
 
         if (!name) {
 
+            guestMessage.style.color = "#a33b32";
             guestMessage.textContent =
                 "Nama tamu harus diisi.";
 
@@ -396,6 +482,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (name.length > 60) {
 
+            guestMessage.style.color = "#a33b32";
             guestMessage.textContent =
                 "Nama tamu maksimal 60 karakter.";
 
@@ -412,6 +499,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 name: name,
 
+                category: categoryToSave,
+
                 createdAt: serverTimestamp(),
 
                 createdBy: currentUser.uid,
@@ -427,7 +516,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             guestMessage.style.color = "#477c59";
 
             guestMessage.textContent =
-                "Nama tamu berhasil disimpan!";
+                "Tamu " + getCategoryLabel(categoryToSave) + " berhasil disimpan!";
 
             await loadGuests();
 
@@ -453,316 +542,215 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 8. MEMUAT DAFTAR TAMU
+    // 8. RENDER STATISTIK & DAFTAR TAMU
     // =====================================
 
-    async function loadGuests() {
-
-        if (!currentUser) return;
-
-        guestList.replaceChildren();
-
-        const loading = document.createElement("p");
-
-        loading.className = "empty-message";
-
-        loading.textContent = "Memuat daftar tamu...";
-
-        guestList.appendChild(loading);
-
-        try {
-
-            const guestsQuery = query(
-                guestCollection,
-                orderBy("createdAt", "desc")
-            );
-
-            const snapshot = await getDocs(guestsQuery);
-
-            guestList.replaceChildren();
-
-            totalGuests.textContent = snapshot.size;
-            totalLinks.textContent = snapshot.size;
-
-            if (snapshot.empty) {
-
-                const empty = document.createElement("p");
-
-                empty.className = "empty-message";
-
-                empty.textContent =
-                    "Belum ada tamu yang ditambahkan.";
-
-                guestList.appendChild(empty);
-
-                return;
-
-            }
-
-            snapshot.forEach(function (guestDocument) {
-
-                const guest = guestDocument.data();
-
-                const guestName = guest.name || "Tanpa Nama";
-
-                const invitationLink =
-                    createInvitationLink(guestName);
-
-                const isSent = guest.sent === true;
-
-
-                // =====================================
-                // KARTU TAMU
-                // =====================================
-
-                const card = document.createElement("article");
-
-                card.className = "guest-card";
-
-
-                // =====================================
-                // NAMA TAMU (KLIK UNTUK POP-UP)
-                // =====================================
-
-                const nameButton = document.createElement("button");
-
-                nameButton.type = "button";
-
-                nameButton.className = "guest-name-button";
-
-                nameButton.textContent = guestName;
-
-
-                // =====================================
-                // LINK UNDANGAN (TAMPILAN SINGKAT http://)
-                // =====================================
-
-                const link = document.createElement("a");
-
-                link.className = "guest-link";
-
-                link.href = invitationLink;
-
-                link.target = "_blank";
-
-                link.rel = "noopener noreferrer";
-
-                link.textContent = "http://";
-
-                link.title = invitationLink;
-
-
-                // =====================================
-                // STATUS PENGIRIMAN + TOMBOL EDIT PENSIL
-                // =====================================
-
-                const statusGroup = document.createElement("div");
-
-                statusGroup.className = "guest-status-group";
-
-                const status = document.createElement("span");
-
-                status.className = "guest-status";
-
-                function updateStatus(sent) {
-
-                    if (sent) {
-
-                        status.textContent = "✓ SUDAH DIKIRIM";
-
-                        status.classList.add("sent");
-
-                        status.classList.remove("not-sent");
-
-                    } else {
-
-                        status.textContent = "BELUM DIKIRIM";
-
-                        status.classList.add("not-sent");
-
-                        status.classList.remove("sent");
-
-                    }
-
-                }
-
-                updateStatus(isSent);
-
-                const editButton = document.createElement("button");
-
-                editButton.type = "button";
-
-                editButton.className = "edit-icon-button";
-
-                editButton.title = "Edit nama tamu";
-
-                editButton.setAttribute(
-                    "aria-label",
-                    "Edit nama tamu " + guestName
-                );
-
-                editButton.appendChild(createPencilIcon());
-
-                editButton.addEventListener("click", async function () {
-
-                    const currentName = nameButton.textContent;
-
-                    const newName = prompt(
-                        "Edit nama tamu:",
-                        currentName
-                    );
-
-                    if (newName === null) return;
-
-                    const trimmedName = newName.trim();
-
-                    if (!trimmedName) {
-
-                        alert("Nama tamu tidak boleh kosong.");
-
-                        return;
-
-                    }
-
-                    if (trimmedName.length > 60) {
-
-                        alert("Nama tamu maksimal 60 karakter.");
-
-                        return;
-
-                    }
-
-                    if (trimmedName === currentName) return;
-
-                    try {
-
-                        editButton.disabled = true;
-
-                        await updateDoc(
-                            doc(
-                                db,
-                                "daftar_tamu",
-                                guestDocument.id
-                            ),
-                            {
-                                name: trimmedName
-                            }
-                        );
-
-                        await loadGuests();
-
-                    } catch (error) {
-
-                        console.error("Edit guest error:", error);
-
-                        alert("Gagal memperbarui nama tamu.");
-
-                    } finally {
-
-                        editButton.disabled = false;
-
-                    }
-
-                });
-
-                nameButton.addEventListener("click", function () {
-
-                    const latestLink = createInvitationLink(
-                        nameButton.textContent
-                    );
-
-                    openGuestModal({
-                        id: guestDocument.id,
-                        name: nameButton.textContent,
-                        link: latestLink,
-                        updateStatusUI: updateStatus
-                    });
-
-                });
-
-
-                // =====================================
-                // SUSUN KARTU TAMU (RAPAT DI KANAN)
-                // =====================================
-
-                const rightGroup = document.createElement("div");
-
-                rightGroup.className = "guest-right-group";
-
-                statusGroup.append(
-                    status,
-                    editButton
-                );
-
-                rightGroup.append(
-                    link,
-                    statusGroup
-                );
-
-                card.append(
-                    nameButton,
-                    rightGroup
-                );
-
-                guestList.appendChild(card);
-
-            });
-
-        } catch (error) {
-
-            console.error("Load guests error:", error);
-
-            guestList.replaceChildren();
-
-            const errorMessage = document.createElement("p");
-
-            errorMessage.className = "empty-message";
-
-            errorMessage.textContent =
-                "Gagal memuat daftar tamu. Periksa koneksi dan Firestore Rules.";
-
-            guestList.appendChild(errorMessage);
-
-        }
+    function updateStatistics() {
+
+        const amarCount = allGuestsCache.filter(
+            (item) => item.category === "amar"
+        ).length;
+
+        const mariamCount = allGuestsCache.filter(
+            (item) => item.category === "mariam"
+        ).length;
+
+        countAmar.textContent = String(amarCount);
+        countMariam.textContent = String(mariamCount);
+        totalGuests.textContent = String(allGuestsCache.length);
 
     }
 
+    function renderGuestList() {
 
-    // =====================================
-    // 9. MUAT ULANG DAFTAR
-    // =====================================
+        guestList.replaceChildren();
 
-    refreshButton.addEventListener("click", function () {
+        const filteredGuests = allGuestsCache.filter(
+            (item) => item.category === activeCategory
+        );
 
-        loadGuests();
+        if (filteredGuests.length === 0) {
 
-    });
+            const empty = document.createElement("p");
 
+            empty.className = "empty-message";
 
-    // =====================================
-    // 10. LOGOUT MANUAL
-    // =====================================
+            empty.textContent =
+                "Belum ada tamu " + getCategoryLabel(activeCategory) + " yang ditambahkan.";
 
-    logoutButton.addEventListener("click", async function () {
+            guestList.appendChild(empty);
 
-        try {
-
-            await signOut(auth);
-
-            emailInput.value = "";
-
-            passwordInput.value = "";
-
-            loginMessage.textContent = "";
-
-        } catch (error) {
-
-            console.error("Logout error:", error);
-
-            alert("Gagal logout. Silakan coba kembali.");
+            return;
 
         }
 
-    });
+        filteredGuests.forEach(function (guestItem) {
 
-});
+            const guestName = guestItem.name || "Tanpa Nama";
+            const invitationLink = createInvitationLink(guestName);
+            const isSent = guestItem.sent === true;
+
+
+            // =====================================
+            // KARTU TAMU
+            // =====================================
+
+            const card = document.createElement("article");
+
+            card.className = "guest-card";
+
+
+            // =====================================
+            // NAMA TAMU (KLIK UNTUK POP-UP)
+            // =====================================
+
+            const nameButton = document.createElement("button");
+
+            nameButton.type = "button";
+
+            nameButton.className = "guest-name-button";
+
+            nameButton.textContent = guestName;
+
+
+            // =====================================
+            // LINK UNDANGAN (TAMPILAN SINGKAT http://)
+            // =====================================
+
+            const link = document.createElement("a");
+
+            link.className = "guest-link";
+
+            link.href = invitationLink;
+
+            link.target = "_blank";
+
+            link.rel = "noopener noreferrer";
+
+            link.textContent = "http://";
+
+            link.title = invitationLink;
+
+
+            // =====================================
+            // STATUS PENGIRIMAN + TOMBOL EDIT PENSIL
+            // =====================================
+
+            const statusGroup = document.createElement("div");
+
+            statusGroup.className = "guest-status-group";
+
+            const status = document.createElement("span");
+
+            status.className = "guest-status";
+
+            function updateStatus(sent) {
+
+                if (sent) {
+
+                    status.textContent = "✓ SUDAH DIKIRIM";
+
+                    status.classList.add("sent");
+
+                    status.classList.remove("not-sent");
+
+                } else {
+
+                    status.textContent = "BELUM DIKIRIM";
+
+                    status.classList.add("not-sent");
+
+                    status.classList.remove("sent");
+
+                }
+
+            }
+
+            updateStatus(isSent);
+
+            const editButton = document.createElement("button");
+
+            editButton.type = "button";
+
+            editButton.className = "edit-icon-button";
+
+            editButton.title = "Edit nama tamu";
+
+            editButton.setAttribute(
+                "aria-label",
+                "Edit nama tamu " + guestName
+            );
+
+            editButton.appendChild(createPencilIcon());
+
+            editButton.addEventListener("click", async function () {
+
+                const currentName = nameButton.textContent;
+
+                const newName = prompt(
+                    "Edit nama tamu:",
+                    currentName
+                );
+
+                if (newName === null) return;
+
+                const trimmedName = newName.trim();
+
+                if (!trimmedName) {
+
+                    alert("Nama tamu tidak boleh kosong.");
+
+                    return;
+
+                }
+
+                if (trimmedName.length > 60) {
+
+                    alert("Nama tamu maksimal 60 karakter.");
+
+                    return;
+
+                }
+
+                if (trimmedName === currentName) return;
+
+                try {
+
+                    editButton.disabled = true;
+
+                    await updateDoc(
+                        doc(
+                            db,
+                            "daftar_tamu",
+                            guestItem.id
+                        ),
+                        {
+                            name: trimmedName
+                        }
+                    );
+
+                    await loadGuests();
+
+                } catch (error) {
+
+                    console.error("Edit guest error:", error);
+
+                    alert("Gagal memperbarui nama tamu.");
+
+                } finally {
+
+                    editButton.disabled = false;
+
+                }
+
+            });
+
+            nameButton.addEventListener("click", function () {
+
+                const latestLink = createInvitationLink(
+                    nameButton.textContent
+                );
+
+                openGuestModal({
+                    id: guestItem.id,
+                    name: nameButton.textC
