@@ -1,9 +1,19 @@
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+import {
+    getFirestore
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+import {
+    getAuth
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+import {
+    getStorage
+} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-storage.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyAjiolgPaA3Mv97Lm-2PRr41JC5zypiuL4",
@@ -17,7 +27,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 const db = getFirestore(app);
-
 const auth = getAuth(app);
+const storage = getStorage(app);
 
-export { db, auth };
+export {
+    db,
+    auth,
+    storage
+};

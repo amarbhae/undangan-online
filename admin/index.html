@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,26 +10,23 @@
 </head>
 <body>
 
-    <main class="admin-container">
+    <!-- ==============================
+        HALAMAN LOGIN
+    =============================== -->
+    <section id="loginArea" class="login-area">
+        <div class="login-card">
+            <div class="login-icon">⚜</div>
 
-        <!-- LOGIN ADMIN -->
-        <section class="login-card" id="loginArea">
-
-            <h1>Admin Login</h1>
-
-            <p class="description">
-                Silakan masuk untuk mengelola undangan.
-            </p>
+            <h1>Admin Undangan</h1>
+            <p>Amar & Mariam</p>
 
             <form id="loginForm">
-
                 <div class="form-group">
-                    <label for="email">Email Admin</label>
+                    <label for="email">Email</label>
                     <input
                         type="email"
                         id="email"
                         placeholder="Masukkan email"
-                        autocomplete="username"
                         required
                     >
                 </div>
@@ -41,197 +37,559 @@
                         type="password"
                         id="password"
                         placeholder="Masukkan password"
-                        autocomplete="current-password"
                         required
                     >
                 </div>
 
                 <button type="submit" id="loginButton">
-                    MASUK
+                    Masuk ke Dashboard
                 </button>
 
-                <p id="loginMessage" class="message"></p>
-
+                <p id="loginMessage"></p>
             </form>
-
-            <a
-                href="https://amarbhae.github.io/undangan-online/"
-                class="back-link"
-            >
-                ← Kembali ke Undangan
-            </a>
-
-        </section>
+        </div>
+    </section>
 
 
-        <!-- DASHBOARD ADMIN -->
-        <section class="dashboard" id="dashboardArea" hidden>
+    <!-- ==============================
+        DASHBOARD ADMIN
+    =============================== -->
+    <section id="dashboardArea" hidden>
 
-            <header class="dashboard-header">
+        <div class="admin-layout">
 
-                <div>
-                    <p class="subtitle">AMAR & MARIAM</p>
-                    <h1>Dashboard Admin</h1>
-                </div>
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
 
-                <button
-                    type="button"
-                    id="logoutButton"
-                    class="logout-button"
-                >
-                    LOGOUT
-                </button>
-
-            </header>
-
-
-            <!-- STATISTIK -->
-            <div class="statistics">
-
-                <div class="stat-card">
-                    <span>Total Tamu</span>
-                    <strong id="totalGuests">0</strong>
-                </div>
-
-                <div class="stat-card">
-                    <span>Link Undangan</span>
-                    <strong id="totalLinks">0</strong>
-                </div>
-
-            </div>
-
-
-            <!-- FORM TAMBAH TAMU -->
-            <section class="panel">
-
-                <h2>Tambah Tamu</h2>
-
-                <p class="panel-description">
-                    Masukkan nama untuk membuat link undangan.
-                </p>
-
-                <form id="guestForm">
-
-                    <div class="form-group">
-
-                        <label for="guestName">
-                            Input Nama Tamu
-                        </label>
-
-                        <input
-                            type="text"
-                            id="guestName"
-                            placeholder="Contoh: Bapak Ahmad"
-                            maxlength="60"
-                            required
-                            autocomplete="off"
-                        >
-
-                    </div>
-
-                    <button type="submit" id="addGuestButton">
-                        + BUAT LINK UNDANGAN
-                    </button>
-
-                    <p id="guestMessage" class="message"></p>
-
-                </form>
-
-            </section>
-
-
-            <!-- DAFTAR TAMU -->
-            <section class="panel">
-
-                <div class="guest-list-heading">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">⚜</div>
 
                     <div>
-                        <h2>Daftar Tamu</h2>
-
-                        <p class="panel-description">
-                            Klik nama tamu untuk mengelola link undangan.
-                        </p>
+                        <h2>Amar & Mariam</h2>
+                        <p>Admin Dashboard</p>
                     </div>
+                </div>
+
+                <div class="sidebar-menu">
+                    <p class="menu-heading">MENU UTAMA</p>
 
                     <button
                         type="button"
-                        id="refreshButton"
-                        class="refresh-button"
+                        class="sidebar-link active"
+                        data-menu="guest"
                     >
-                        MUAT ULANG
+                        <span>💠</span>
+                        Input Tamu
                     </button>
 
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="album"
+                    >
+                        <span>📸</span>
+                        Album Foto
+                    </button>
+
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="wishlist"
+                    >
+                        <span>🎁</span>
+                        Wishlist
+                    </button>
                 </div>
 
-                <div id="guestList" class="guest-list">
+               <div class="sidebar-bottom">
+    <p>Wedding Invitation</p>
+   
 
-                    <p class="empty-message">
-                        Memuat daftar tamu...
-                    </p>
+    <<a
+    href="https://amarbhae.github.io/undangan-online/"
+    class="back-invitation-sidebar"
+>
+    ↗ Kembali ke Undangan
+</a>
+</div>
 
-                </div>
+            </aside>
 
-            </section>
+            <div id="drawerOverlay" class="drawer-overlay"></div>
+
+            <!-- KONTEN UTAMA -->
+            <main class="main-content">
+
+                <!-- HEADER -->
+                <header class="dashboard-header">
+                    <button
+                        type="button"
+                        id="drawerToggle"
+                        class="drawer-toggle"
+                        aria-label="Buka menu"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+
+                    <div class="header-title">
+                        <h1 id="pageTitle">Input Tamu</h1>
+                        <p id="pageDescription">
+                            Kelola daftar tamu undangan pernikahan.
+                        </p>
+                    </div>
+
+                    <div class="header-actions">
+    <button
+        type="button"
+        id="logoutButton"
+        class="logout-button"
+    >
+        Keluar
+    </button>
+<a
+    href="https://amarbhae.github.io/undangan-online/"
+    class="back-invitation-sidebar"
+>
+    ↗ Kembali ke Undangan
+</a>
+</div>
+                </header>
 
 
-            <a
-                href="https://amarbhae.github.io/undangan-online/"
-                class="back-link"
-            >
-                ← Kembali ke Undangan
-            </a>
+                <!-- =================================
+                    HALAMAN INPUT TAMU
+                ================================== -->
+                <section id="guestSection" class="dashboard-section">
 
-        </section>
+                    <!-- STATISTIK -->
+                    <div class="statistics">
 
-    </main>
+                        <div
+                            class="stat-card"
+                            id="totalCard"
+                            data-view="total"
+                        >
+                            <div class="stat-icon">💠</div>
+                            <div>
+                                <p>Total Tamu</p>
+                                <h2 id="totalGuests">0</h2>
+                            </div>
+                        </div>
+
+                        <div
+                            class="stat-card"
+                            id="amarCard"
+                            data-view="amar"
+                        >
+                            <div class="stat-icon">🤵</div>
+                            <div>
+                                <p>Tamu Amar</p>
+                                <h2 id="amarGuests">0</h2>
+                            </div>
+                        </div>
+
+                        <div
+                            class="stat-card"
+                            id="mariamCard"
+                            data-view="mariam"
+                        >
+                            <div class="stat-icon">👰</div>
+                            <div>
+                                <p>Tamu Mariam</p>
+                                <h2 id="mariamGuests">0</h2>
+                            </div>
+                        </div>
+
+                    </div>
 
 
-    <!-- POP-UP AKSI TAMU -->
-    <div class="modal-backdrop" id="guestModal" hidden>
+                    <!-- FORM TAMBAH TAMU -->
+                    <div class="content-card">
 
-        <div
-            class="modal-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modalGuestName"
-        >
+                        <div class="section-heading">
+                            <div>
+                                <h2 id="guestFormTitle">
+                                    Tambah Tamu Undangan
+                                </h2>
 
-            <div class="modal-header">
+                                <p id="guestFormDescription">
+                                    Masukkan nama tamu yang akan diundang.
+                                </p>
+                            </div>
+                        </div>
 
-                <div>
-                    <p class="subtitle">KELOLA TAMU</p>
-                    <h2 id="modalGuestName">Nama Tamu</h2>
-                </div>
+                        <form id="guestForm">
 
-                <button
-                    type="button"
-                    class="modal-close"
-                    id="closeModalButton"
-                    aria-label="Tutup"
+                            <div class="form-group">
+                                <label for="guestName">
+                                    Nama Tamu
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="guestName"
+                                    placeholder="Contoh: Bapak Ahmad"
+                                    required
+                                    autocomplete="off"
+                                >
+                            </div>
+
+                            <div
+                                class="form-group"
+                                id="guestOwnerGroup"
+                            >
+                                <select id="guestOwner">
+                                    <option value="">
+                                        Pilih pemilik undangan
+                                    </option>
+
+                                    <option value="amar">
+                                        Amar
+                                    </option>
+
+                                    <option value="mariam">
+                                        Mariam
+                                    </option>
+                                </select>
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="addGuestButton"
+                            >
+                                + Tambahkan Tamu
+                            </button>
+
+                            <p id="guestMessage"></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- DAFTAR TAMU -->
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2 id="guestListTitle">
+                                    Daftar Tamu
+                                </h2>
+
+                                <p id="guestListDescription">
+                                    Daftar seluruh tamu undangan.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="refreshButton"
+                                class="secondary-button"
+                            >
+                                ↻ Refresh
+                            </button>
+                        </div>
+
+                        <div class="search-box">
+                            <input
+                                type="search"
+                                id="guestSearch"
+                                placeholder="Cari nama tamu..."
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <div id="guestList" class="guest-list">
+                            <p>Memuat daftar tamu...</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    HALAMAN ALBUM FOTO
+                ================================== -->
+                <section
+                    id="albumSection"
+                    class="dashboard-section"
+                    hidden
                 >
-                    ✕
-                </button>
 
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Album Foto</h2>
+                                <p>
+                                    Tambahkan dan kelola foto kenangan
+                                    Amar & Mariam.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- FORM TAMBAH FOTO -->
+                        <form id="albumForm">
+
+                            <div class="form-group">
+                                <label for="albumTitle">
+                                    Judul Foto
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="albumTitle"
+                                    placeholder="Contoh: Foto Prewedding"
+                                    required
+                                    autocomplete="off"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="albumDescription">
+                                    Keterangan Foto
+                                </label>
+
+                                <textarea
+                                    id="albumDescription"
+                                    placeholder="Tuliskan keterangan foto..."
+                                    rows="3"
+                                ></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="albumImage">
+                                    Pilih Foto
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="albumImage"
+                                    accept="image/*"
+                                    required
+                                >
+                            </div>
+
+                            <div id="albumPreview"></div>
+
+                            <button
+                                type="submit"
+                                id="uploadAlbumButton"
+                            >
+                                + Tambahkan Foto
+                            </button>
+
+                            <p id="albumMessage"></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- DAFTAR FOTO -->
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Daftar Foto</h2>
+                                <p>
+                                    Foto yang sudah ditambahkan ke album.
+                                </p>
+                            </div>
+
+                            <span id="totalAlbumPhotos">
+                                0 Foto
+                            </span>
+                        </div>
+
+                        <div
+                            id="albumList"
+                            class="album-list"
+                        >
+                            <p>Belum ada foto yang ditambahkan.</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    HALAMAN WISHLIST
+                ================================== -->
+                <section
+                    id="wishlistSection"
+                    class="dashboard-section"
+                    hidden
+                >
+
+                    <!-- FORM WISHLIST -->
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Tambah Wishlist</h2>
+                                <p>
+                                    Catat daftar keinginan dan kebutuhan
+                                    pernikahan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <form id="wishlistForm">
+
+                            <div class="form-group">
+                                <label for="wishlistName">
+                                    Nama Wishlist
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="wishlistName"
+                                    placeholder="Contoh: Dekorasi pernikahan"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="wishlistDescription">
+                                    Keterangan
+                                </label>
+
+                                <textarea
+                                    id="wishlistDescription"
+                                    placeholder="Masukkan keterangan wishlist..."
+                                    rows="3"
+                                ></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="wishlistLink">
+                                    Link Referensi (Opsional)
+                                </label>
+
+                                <input
+                                    type="url"
+                                    id="wishlistLink"
+                                    placeholder="https://..."
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="wishlistStatus">
+                                    Status
+                                </label>
+
+                                <select id="wishlistStatus">
+                                    <option value="Belum Terpenuhi">
+                                        Belum Terpenuhi
+                                    </option>
+
+                                    <option value="Sedang Diproses">
+                                        Sedang Diproses
+                                    </option>
+
+                                    <option value="Terpenuhi">
+                                        Terpenuhi
+                                    </option>
+                                </select>
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="addWishlistButton"
+                            >
+                                + Tambahkan Wishlist
+                            </button>
+
+                            <p id="wishlistMessage"></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- DAFTAR WISHLIST -->
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Daftar Wishlist</h2>
+                                <p>
+                                    Kelola semua wishlist pernikahan.
+                                </p>
+                            </div>
+
+                            <span id="totalWishlist">
+                                0 Wishlist
+                            </span>
+                        </div>
+
+                        <div
+                            id="wishlistList"
+                            class="wishlist-list"
+                        >
+                            <p>Belum ada wishlist.</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+        MODAL DETAIL TAMU
+    ================================== -->
+    <div
+        id="guestModal"
+        class="modal"
+        hidden
+    >
+
+        <div class="modal-content">
+
+            <button
+                type="button"
+                id="closeModalButton"
+                class="modal-close"
+            >
+                &times;
+            </button>
+
+            <h2>Detail Tamu</h2>
+
+            <div class="form-group">
+                <label>Nama Tamu</label>
+                <p id="modalGuestName"></p>
             </div>
 
-            <p class="modal-link" id="modalGuestLink"></p>
+            <div class="form-group">
+                <label>Link Undangan</label>
+                <p id="modalGuestLink"></p>
+            </div>
 
             <div class="modal-actions">
 
                 <button
                     type="button"
                     id="modalCopyButton"
-                    class="copy-button"
                 >
-                    SALIN LINK
+                    Salin Link
                 </button>
 
                 <button
                     type="button"
                     id="modalWhatsappButton"
-                    class="whatsapp-button"
                 >
-                    BAGIKAN KE WHATSAPP
+                    Kirim WhatsApp
                 </button>
 
                 <button
@@ -239,7 +597,7 @@
                     id="modalDeleteButton"
                     class="delete-button"
                 >
-                    HAPUS TAMU
+                    Hapus Tamu
                 </button>
 
             </div>
@@ -249,8 +607,49 @@
     </div>
 
 
-    <!-- JAVASCRIPT ADMIN -->
+    <!-- JAVASCRIPT -->
     <script type="module" src="admin.js"></script>
+    <script>
+        const sidebar = document.querySelector(".sidebar");
+        const drawerToggle = document.getElementById("drawerToggle");
+        const drawerOverlay = document.getElementById("drawerOverlay");
+
+        function openDrawer() {
+            sidebar.classList.add("drawer-open");
+            drawerOverlay.classList.add("active");
+
+            drawerToggle.setAttribute("aria-expanded", "true");
+            drawerToggle.innerHTML = "×";
+        }
+
+        function closeDrawer() {
+            sidebar.classList.remove("drawer-open");
+            drawerOverlay.classList.remove("active");
+
+            drawerToggle.setAttribute("aria-expanded", "false");
+            drawerToggle.innerHTML = "☰";
+        }
+
+        drawerToggle.addEventListener("click", function () {
+            if (sidebar.classList.contains("drawer-open")) {
+                closeDrawer();
+            } else {
+                openDrawer();
+            }
+        });
+
+        drawerOverlay.addEventListener("click", closeDrawer);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeDrawer();
+            }
+        });
+
+        document.querySelectorAll(".sidebar-link").forEach(function (menu) {
+            menu.addEventListener("click", closeDrawer);
+        });
+    </script>
 
 </body>
 </html>

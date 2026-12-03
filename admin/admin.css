@@ -1,127 +1,37 @@
+/* =========================================
+1. RESET DAN DASAR
+========================================= */
 
-/* ========================================
-   RESET
-======================================== */
-
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-
-body {
-    font-family: Georgia, "Times New Roman", serif;
-    background: #f8f1e7;
-    color: #5b4636;
-    min-height: 100vh;
 }
 
 [hidden] {
     display: none !important;
 }
 
-
-/* ========================================
-   CONTAINER
-======================================== */
-
-.admin-container {
+body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #EAF7FF;
+    color: #24445E;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 35px 18px;
 }
 
-
-/* ========================================
-   LOGIN ADMIN
-======================================== */
-
-.login-card {
-    width: 100%;
-    max-width: 420px;
-    margin: auto;
-    background: #fffdf9;
-    padding: 40px 30px;
-    border-radius: 18px;
-    text-align: center;
-    box-shadow: 0 8px 35px rgba(91, 70, 54, 0.12);
-}
-
-.admin-icon {
-    width: 65px;
-    height: 65px;
-    margin: 0 auto 18px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    background: #5b4636;
-    color: white;
-    font-size: 30px;
-}
-
-.subtitle {
-    font-size: 12px;
-    letter-spacing: 4px;
-    margin-bottom: 12px;
-}
-
-h1 {
-    font-size: 29px;
-    margin-bottom: 12px;
-    font-weight: normal;
-}
-
-.description {
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 25px;
-    color: #8a7768;
-}
-
-
-/* ========================================
-   FORM
-======================================== */
-
-.form-group {
-    text-align: left;
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 14px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #d8c9b9;
-    border-radius: 8px;
-    outline: none;
-    background: #fff;
-    font-family: inherit;
-    font-size: 14px;
-}
-
-.form-group input:focus {
-    border-color: #8a6b50;
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
 button {
-    padding: 14px;
     border: none;
-    border-radius: 8px;
-    background: #5b4636;
-    color: white;
-    font-family: inherit;
-    font-size: 13px;
-    letter-spacing: 1px;
     cursor: pointer;
+    transition: 0.2s ease;
 }
 
 button:disabled {
@@ -129,163 +39,565 @@ button:disabled {
     cursor: not-allowed;
 }
 
-#loginButton,
-#addGuestButton {
-    width: 100%;
+
+/* =========================================
+2. LOGIN
+========================================= */
+
+.login-area {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    background: linear-gradient(135deg, #87CEEB, #DDF3FF);
 }
 
-.message {
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 32px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(36, 91, 125, 0.13);
+}
+
+.login-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #DDF3FF;
+    border-radius: 50%;
+    font-size: 30px;
+}
+
+.login-card h1 {
+    font-size: 27px;
+    font-weight: normal;
+    color: #164E75;
+    margin-bottom: 8px;
+}
+
+.login-card > p {
+    color: #64839A;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+#loginForm {
+    text-align: left;
+}
+
+#loginButton {
+    width: 100%;
+    margin-top: 5px;
+}
+
+#loginMessage {
     margin-top: 14px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #a33b32;
-}
-
-
-/* ========================================
-   LINK KEMBALI
-======================================== */
-
-.back-link {
-    display: inline-block;
-    margin-top: 25px;
-    color: #80664f;
-    text-decoration: none;
+    text-align: center;
     font-size: 13px;
 }
 
-.back-link:hover {
-    text-decoration: underline;
+
+/* =========================================
+3. FORM UMUM
+========================================= */
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
 }
 
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #315B78;
+}
 
-/* ========================================
-   DASHBOARD
-======================================== */
-
-.dashboard {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
-    max-width: 850px;
-    margin: 0 auto;
+    padding: 13px 14px;
+    border: 1px solid #C8E2F1;
+    border-radius: 10px;
+    outline: none;
+    background: #F8FCFF;
+    color: #24445E;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #168AC2;
+    box-shadow: 0 0 0 3px rgba(22, 138, 194, 0.10);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #9BB3C4;
+}
+
+
+/* =========================================
+4. TOMBOL UMUM
+========================================= */
+
+button[type="submit"],
+#addGuestButton,
+#uploadAlbumButton,
+#addWishlistButton {
+    padding: 13px 19px;
+    background: #168AC2;
+    color: #FFFFFF;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+button[type="submit"]:hover,
+#addGuestButton:hover,
+#uploadAlbumButton:hover,
+#addWishlistButton:hover {
+    background: #0876AD;
+    transform: translateY(-1px);
+}
+
+#loginButton,
+#addGuestButton,
+#uploadAlbumButton,
+#addWishlistButton {
+    width: 100%;
+}
+
+.secondary-button {
+    padding: 10px 15px;
+    background: #DDF3FF;
+    color: #0876AD;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.secondary-button:hover {
+    background: #C7EBFF;
+}
+
+.logout-button {
+    padding: 11px 18px;
+    background: #EF6B78;
+    color: white;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.logout-button:hover {
+    background: #D94F65;
+}
+
+
+/* =========================================
+5. STRUKTUR DASHBOARD & DRAWER
+========================================= */
+
+#dashboardArea {
+    min-height: 100vh;
+}
+
+.admin-layout {
+    display: block;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1001;
+    width: 255px;
+    min-width: 255px;
+    height: 100vh;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 27px 18px;
+    background: #FFFFFF;
+    border-right: 1px solid #D8EBF6;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 5px 0 25px rgba(36, 91, 125, 0.10);
+}
+
+.sidebar.drawer-open {
+    transform: translateX(0);
+}
+
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(20, 61, 89, 0.40);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+}
+
+.drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 30px;
+    border-bottom: 1px solid #E5F1F8;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #DDF3FF;
+    border-radius: 13px;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand h2 {
+    font-size: 15px;
+    color: #164E75;
+    margin-bottom: 5px;
+}
+
+.sidebar-brand p {
+    font-size: 10px;
+    color: #7895A9;
+}
+
+.sidebar-menu {
+    padding-top: 30px;
+}
+
+.menu-heading {
+    margin: 0 10px 14px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: #91AABB;
+}
+
+.sidebar-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    background: transparent;
+    color: #64839A;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
+.sidebar-link span {
+    width: 23px;
+    text-align: center;
+    font-size: 17px;
+}
+
+.sidebar-link:hover {
+    background: #F0FAFF;
+    color: #0876AD;
+}
+
+.sidebar-link.active {
+    background: #DDF3FF;
+    color: #0876AD;
+    font-weight: bold;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 20px 10px 5px;
+    border-top: 1px solid #E5F1F8;
+}
+
+.sidebar-bottom p {
+    font-size: 11px;
+    color: #7895A9;
+    margin-bottom: 6px;
+}
+
+.sidebar-bottom span {
+    font-size: 13px;
+    color: #168AC2;
+    font-weight: bold;
+}
+
+
+/* =========================================
+6. KONTEN UTAMA & HEADER
+========================================= */
+
+.main-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 30px;
+}
+
+.drawer-toggle {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    background: #DDF3FF;
+    color: #0876AD;
+    font-size: 23px;
+    letter-spacing: 0;
+}
+
+.drawer-toggle:hover {
+    background: #C7EBFF;
 }
 
 .dashboard-header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.header-title {
+    flex: 1;
+    min-width: 0;
 }
 
 .dashboard-header h1 {
+    color: #164E75;
+    font-size: 27px;
+    font-weight: normal;
     margin-bottom: 8px;
 }
 
-.dashboard-header .description {
-    margin-bottom: 0;
+.dashboard-header p {
+    color: #7895A9;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
-.logout-button {
-    background: #8c5147;
-    min-width: 90px;
+.dashboard-section {
+    width: 100%;
 }
 
 
-/* ========================================
-   STATISTIK
-======================================== */
+/* =========================================
+7. STATISTIK TAMU
+========================================= */
 
 .statistics {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin-bottom: 22px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+#amarCard {
+    order: 1;
+}
+
+#mariamCard {
+    order: 2;
+}
+
+#totalCard {
+    order: 3;
 }
 
 .stat-card {
-    background: #fffdf9;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
     padding: 22px;
-    border-radius: 13px;
-    box-shadow: 0 5px 20px rgba(91, 70, 54, 0.07);
-}
-
-.stat-card span {
-    display: block;
-    font-size: 13px;
-    color: #8a7768;
-    margin-bottom: 10px;
-}
-
-.stat-card strong {
-    font-size: 30px;
-    font-weight: normal;
-}
-
-
-/* ========================================
-   PANEL
-======================================== */
-
-.panel {
-    background: #fffdf9;
-    padding: 25px;
+    background: #FFFFFF;
+    border: 2px solid transparent;
     border-radius: 15px;
-    margin-bottom: 22px;
-    box-shadow: 0 5px 20px rgba(91, 70, 54, 0.07);
+    box-shadow: 0 5px 18px rgba(36, 91, 125, 0.06);
+    text-align: left;
+    color: #24445E;
+    letter-spacing: 0;
 }
 
-.panel h2 {
-    font-size: 21px;
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(36, 91, 125, 0.10);
+}
+
+.stat-card.active {
+    border-color: #168AC2;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #DDF3FF;
+    font-size: 22px;
+}
+
+.stat-card p {
+    font-size: 12px;
+    color: #64839A;
+    margin-bottom: 7px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
     font-weight: normal;
-    margin-bottom: 8px;
+    line-height: 1.2;
+    color: #164E75;
 }
 
-.panel-description {
-    font-size: 13px;
-    color: #8a7768;
-    line-height: 1.6;
-    margin-bottom: 20px;
+#totalCard .stat-icon {
+    background: #E5FFF0;
+}
+
+#totalCard h2 {
+    color: #23945D;
+}
+
+#amarCard .stat-icon {
+    background: #DDF3FF;
+}
+
+#amarCard h2 {
+    color: #087BB5;
+}
+
+#mariamCard .stat-icon {
+    background: #FFF0F6;
+}
+
+#mariamCard h2 {
+    color: #D94F8C;
 }
 
 
-/* ========================================
-   DAFTAR TAMU
-======================================== */
+/* =========================================
+8. KARTU KONTEN & FORM
+========================================= */
 
-.guest-list-heading {
+.content-card {
+    width: 100%;
+    padding: 25px;
+    margin-bottom: 23px;
+    background: #FFFFFF;
+    border: 1px solid #E0EFF7;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(36, 91, 125, 0.05);
+}
+
+.section-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 15px;
+    margin-bottom: 23px;
 }
 
-.refresh-button {
-    font-size: 10px;
-    padding: 10px 12px;
-    flex-shrink: 0;
+.section-heading h2 {
+    font-size: 19px;
+    font-weight: normal;
+    color: #164E75;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: #7895A9;
+    line-height: 1.6;
+}
+
+#guestForm,
+#albumForm,
+#wishlistForm {
+    width: 100%;
+}
+
+#guestMessage,
+#albumMessage,
+#wishlistMessage {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+9. PENCARIAN & DAFTAR TAMU
+========================================= */
+
+.search-box {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #C8E2F1;
+    border-radius: 10px;
+    background: #F8FCFF;
+    color: #24445E;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #168AC2;
+    box-shadow: 0 0 0 3px rgba(22, 138, 194, 0.10);
 }
 
 .guest-list {
     display: flex;
     flex-direction: column;
-    gap: 0;
-}
-
-.empty-message {
-    text-align: center;
-    color: #8a7768;
-    font-size: 13px;
-    padding: 25px 10px;
-}
-
-
-/* ========================================
-   KARTU TAMU
-======================================== */
-
-#guestList {
     width: 100%;
-    overflow-x: hidden;
+    gap: 8px;
 }
 
 .guest-card {
@@ -293,57 +605,60 @@ button:disabled {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-
-    min-width: 0;
     width: 100%;
-    padding: 9px 10px;
+    min-width: 0;
+    padding: 12px 13px;
+    background: #F8FCFF;
+    border: 1px solid #E0EFF7;
+    border-radius: 10px;
+}
 
-    background: #fffefa;
-    border: 1px solid #e6dbcf;
-    border-bottom: none;
-    border-radius: 0;
-    box-shadow: none;
+.guest-card:nth-child(even) {
+    background: #F0FAFF;
 }
 
 .guest-name-button {
-    background: transparent;
-    color: #5b4636;
-    padding: 0;
-    text-align: left;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0;
-    border-radius: 4px;
-    text-decoration: underline;
-    text-decoration-color: rgba(91, 70, 54, 0.35);
-    text-underline-offset: 3px;
-    max-width: 100%;
+    display: block;
+    width: 100%;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    padding: 0;
+    background: transparent;
+    color: #176F9E;
+    text-align: left;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0;
 }
 
 .guest-name-button:hover {
-    color: #3d2e23;
+    color: #084E75;
+    text-decoration: underline;
 }
 
 .guest-right-group {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
-    flex-shrink: 0;
+    flex-wrap: nowrap;
+    gap: 7px;
+    width: auto;
+    min-width: 0;
 }
 
 .guest-link {
-    display: inline-block;
-    margin: 0;
-    color: #8a6b50;
-    font-size: 10px;
-    line-height: 1.2;
-    text-decoration: none;
+    margin-right: auto;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 100px;
+    color: #168AC2;
+    font-size: 11px;
+    text-decoration: none;
 }
 
 .guest-link:hover {
@@ -351,237 +666,567 @@ button:disabled {
 }
 
 .guest-status-group {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
     flex-shrink: 0;
+    gap: 5px;
 }
 
 .guest-status {
     display: inline-block;
-    width: fit-content;
-    padding: 4px 7px;
+    padding: 5px 9px;
     border-radius: 20px;
     font-size: 9px;
     font-weight: bold;
-    letter-spacing: 0.2px;
     white-space: nowrap;
-    margin: 0;
 }
 
 .guest-status.sent {
-    background: #e4f3e7;
-    color: #347348;
+    background: #D9FBE8;
+    color: #187647;
 }
 
 .guest-status.not-sent {
-    background: #fff0d8;
-    color: #a36b20;
+    background: #FFF1CC;
+    color: #A66A00;
 }
 
-
-/* ========================================
-   TOMBOL EDIT
-======================================== */
+.guest-owner-label {
+    color: #7895A9;
+    font-size: 10px;
+    white-space: nowrap;
+}
 
 .edit-icon-button {
-    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
     padding: 0;
-    background: #efe5d8;
-    color: #5b4636;
-    border: 1px solid #d8c9b9;
-    border-radius: 6px;
-    flex-shrink: 0;
+    background: #DDF3FF;
+    color: #087BB5;
+    border: 1px solid #B7DFF5;
+    border-radius: 7px;
+    font-size: 13px;
 }
 
 .edit-icon-button:hover {
-    background: #e2d3bf;
+    background: #C7EBFF;
+}
+
+.empty-message {
+    padding: 30px 15px;
+    color: #7895A9;
+    text-align: center;
+    font-size: 13px;
 }
 
 
-/* ========================================
-   BARIS DAFTAR TAMU
-======================================== */
+/* =========================================
+10. ALBUM FOTO & WISHLIST
+========================================= */
 
-.guest-card:nth-child(even) {
-    background: #f8f4ee;
+#albumImage {
+    padding: 10px;
+    background: #F8FCFF;
 }
 
-.guest-card:last-child {
-    border-bottom: 1px solid #e6dbcf;
+#albumPreview {
+    margin-bottom: 15px;
+}
+
+#albumPreview img {
+    display: block;
+    max-width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+#totalAlbumPhotos,
+#totalWishlist {
+    padding: 7px 12px;
+    background: #DDF3FF;
+    color: #0876AD;
+    border-radius: 20px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.album-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+}
+
+.album-list > p,
+.wishlist-list > p {
+    color: #7895A9;
+    font-size: 13px;
+    padding: 15px 0;
+}
+
+.album-card {
+    overflow: hidden;
+    background: #F8FCFF;
+    border: 1px solid #E0EFF7;
+    border-radius: 12px;
+}
+
+.album-card img {
+    width: 100%;
+    height: 175px;
+    display: block;
+    object-fit: cover;
+}
+
+.album-card-content {
+    padding: 13px;
+}
+
+.album-card h3 {
+    margin-bottom: 7px;
+    color: #164E75;
+    font-size: 14px;
+}
+
+.album-card p {
+    color: #7895A9;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.album-card button {
+    margin-top: 12px;
+}
+
+.wishlist-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 15px;
+}
+
+.wishlist-card {
+    padding: 18px;
+    background: #F8FCFF;
+    border: 1px solid #E0EFF7;
+    border-radius: 12px;
+}
+
+.wishlist-card h3 {
+    margin-bottom: 9px;
+    font-size: 15px;
+    color: #164E75;
+}
+
+.wishlist-card p {
+    color: #7895A9;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.wishlist-card a {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #168AC2;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.wishlist-card a:hover {
+    text-decoration: underline;
+}
+
+.wishlist-status {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #FFF1CC;
+    color: #A66A00;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.wishlist-status.completed {
+    background: #D9FBE8;
+    color: #187647;
+}
+
+.wishlist-card button {
+    margin-top: 12px;
+    margin-right: 5px;
 }
 
 
-/* ========================================
-   POP-UP MODAL
-======================================== */
+/* =========================================
+11. MODAL DETAIL TAMU
+========================================= */
 
-.modal-backdrop {
+.modal {
     position: fixed;
     inset: 0;
-    background: rgba(54, 40, 30, 0.45);
+    z-index: 999;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 18px;
-    z-index: 999;
+    padding: 20px;
+    background: rgba(20, 61, 89, 0.48);
 }
 
-.modal-card {
+.modal-content {
+    position: relative;
     width: 100%;
-    max-width: 400px;
-    background: #fffdf9;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 14px 40px rgba(54, 40, 30, 0.22);
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    background: #FFFFFF;
+    border-radius: 17px;
+    box-shadow: 0 15px 45px rgba(20, 61, 89, 0.20);
 }
 
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 12px;
-}
-
-.modal-header h2 {
-    font-size: 20px;
+.modal-content h2 {
+    margin-bottom: 22px;
+    color: #164E75;
+    font-size: 21px;
     font-weight: normal;
-    margin: 0;
-    overflow-wrap: anywhere;
 }
 
 .modal-close {
-    background: transparent;
-    color: #5b4636;
-    padding: 6px 10px;
-    font-size: 15px;
-    line-height: 1;
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    width: 33px;
+    height: 33px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #EAF7FF;
+    color: #164E75;
+    border-radius: 50%;
+    font-size: 22px;
 }
 
 .modal-close:hover {
-    background: #f2e8da;
+    background: #DDF3FF;
 }
 
-.modal-link {
-    font-size: 12px;
-    color: #8a6b50;
-    background: #f8f1e7;
-    padding: 10px 12px;
+#modalGuestName,
+#modalGuestLink {
+    padding: 11px 13px;
+    background: #F0FAFF;
     border-radius: 8px;
-    word-break: break-all;
-    margin-bottom: 18px;
+    color: #315B78;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
-
-/* ========================================
-   TOMBOL POP-UP
-======================================== */
+#modalGuestLink {
+    color: #0876AD;
+}
 
 .modal-actions {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
+    margin-top: 20px;
 }
 
 .modal-actions button {
     width: 100%;
+    padding: 12px;
+    border-radius: 9px;
+    color: #FFFFFF;
+    font-size: 12px;
 }
 
-.copy-button {
-    background: #6e8061;
+#modalCopyButton {
+    background: #278FC2;
 }
 
-.whatsapp-button {
-    background: #477c59;
+#modalWhatsappButton {
+    background: #27A96B;
 }
 
-.delete-button {
-    background: #a35b50;
+.modal-actions .delete-button {
+    background: #EF6B78;
+}
+
+.modal-actions .delete-button:hover {
+    background: #D94F65;
 }
 
 
-/* ========================================
-   RESPONSIVE MOBILE
-======================================== */
+/* =========================================
+12. RESPONSIVE TABLET & HP
+========================================= */
 
-@media (max-width: 520px) {
-
-    .admin-container {
-        padding: 22px 13px;
-    }
-
-    .login-card {
-        padding: 32px 22px;
-    }
-
-    .dashboard-header {
-        align-items: flex-start;
-    }
-
-    .dashboard-header h1 {
-        font-size: 24px;
+@media (max-width: 1000px) {
+    .main-content {
+        padding: 28px 22px;
     }
 
     .statistics {
-        gap: 10px;
+        gap: 12px;
     }
 
     .stat-card {
-        padding: 17px;
+        padding: 17px 13px;
+        gap: 10px;
     }
 
-    .stat-card strong {
-        font-size: 25px;
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 270px;
+        min-width: 270px;
     }
 
-    .panel {
-        padding: 19px 15px;
+    .main-content {
+        width: 100%;
+        padding: 20px 14px;
     }
 
-    .guest-list-heading {
+    .dashboard-header {
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .drawer-toggle {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+    }
+
+    .header-title h1 {
+        font-size: 20px;
+    }
+
+    .header-title p {
+        font-size: 10px;
+    }
+
+    .logout-button {
+        padding: 9px 11px;
+        font-size: 10px;
+    }
+
+    .statistics {
+        gap: 9px;
+    }
+
+    .stat-card {
+        flex-direction: column;
         align-items: flex-start;
+        padding: 13px 10px;
+        gap: 9px;
+    }
+
+    .stat-icon {
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+        border-radius: 10px;
+        font-size: 17px;
+    }
+
+    .stat-card p {
+        font-size: 10px;
+        margin-bottom: 5px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .content-card {
+        padding: 19px 15px;
+        margin-bottom: 17px;
+    }
+
+    .section-heading {
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+        font-size: 17px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
     }
 
     .guest-card {
         grid-template-columns: minmax(0, 1fr) auto;
-        min-width: 0;
-        padding: 8px;
-        gap: 6px;
+        gap: 5px;
+        padding: 10px 8px;
     }
 
     .guest-name-button {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .guest-right-group {
-        gap: 4px;
+        gap: 5px;
     }
 
     .guest-link {
+        max-width: 55px;
         font-size: 9px;
     }
 
-    .guest-status-group {
-        gap: 3px;
+    .guest-owner-label {
+        display: none;
     }
 
     .guest-status {
-        padding: 3px 6px;
         font-size: 8px;
+        padding: 4px 5px;
     }
 
     .edit-icon-button {
-        width: 22px;
-        height: 22px;
+        width: 25px;
+        height: 25px;
     }
 
-    .modal-card {
-        padding: 20px;
+    .album-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
+    .album-card img {
+        height: 130px;
+    }
+
+    .wishlist-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .main-content {
+        padding: 18px 10px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 20px;
+    }
+
+    .statistics {
+        gap: 6px;
+    }
+
+    .stat-card {
+        padding: 10px 7px;
+    }
+
+    .stat-card p {
+        font-size: 9px;
+    }
+
+    .stat-card h2 {
+        font-size: 20px;
+    }
+
+    .content-card {
+        padding: 16px 12px;
+    }
+
+    .guest-card {
+        padding: 10px;
+    }
+
+    .guest-right-group {
+        gap: 5px;
+    }
+
+    .guest-status {
+        font-size: 8px;
+        padding: 4px 6px;
+    }
+
+    .edit-icon-button {
+        width: 27px;
+        height: 27px;
+    }
+
+    .album-list {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-content {
+        padding: 23px 17px;
+    }
+}/* =========================================
+   TOMBOL KEMBALI KE UNDANGAN
+========================================= */
+
+.header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.back-invitation-sidebar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 0;
+    padding: 13px 14px;
+    background: #F0FAFF;
+    border: 1px solid #D8EBF6;
+    border-radius: 10px;
+    color: #0876AD;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.back-invitation-sidebar span {
+    font-size: 17px;
+}
+
+.back-invitation-sidebar:hover {
+    background: #DDF3FF;
+    transform: translateY(-1px);
+}
+
+.back-invitation-header {
+    color: #168AC2;
+    font-size: 11px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.back-invitation-header:hover {
+    color: #0876AD;
+    text-decoration: underline;
+}
+
+/* Tampilan HP */
+@media (max-width: 700px) {
+    .header-actions {
+        gap: 6px;
+    }
+
+    .back-invitation-header {
+        font-size: 9px;
+    }
 }
