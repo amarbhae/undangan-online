@@ -1627,10 +1627,12 @@
         letter-spacing: 1.5px;
     }
 
-    .digital-card-logo {
-        color: #e3c58e;
-        font-size: 35px;
-    }
+   .digital-card-logo {
+    color: #e3c58e;
+    font-size: 35px;
+    position: relative;
+    top: -30px;
+}
 
     .digital-card-note {
         margin-top: 20px;
