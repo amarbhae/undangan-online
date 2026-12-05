@@ -1597,12 +1597,10 @@
         border-radius: 7px;
         background: linear-gradient(135deg, #f5dfaa, #b38b4e);
     }
-
-    .digital-card-middle {
+.digital-card-middle {
     position: relative;
     z-index: 1;
-    margin-top: 12px;
-    transform: translateY(-15px);
+    margin-top: 28px;
 }
 
     .digital-card-label {
@@ -2697,4 +2695,8 @@
 
 .copy-account:active {
     transform: scale(0.96);
+}
+/* Menggeser isi kartu Dana dan SeaBank */
+.digital-card-amar-mariam .digital-card-middle {
+    transform: translateY(-28px);
 }
