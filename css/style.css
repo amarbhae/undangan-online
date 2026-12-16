@@ -3409,3 +3409,36 @@ body.invitation-open.invitation-at-end .music-switcher {
         bottom: 64px !important;
     }
 }
+
+/* =========================================
+   PENYESUAIAN AYAT - KHUSUS HALAMAN PERTAMA
+   Menyamakan ukuran dengan halaman kedua
+========================================= */
+
+.halaman-pertama .quote-section .quote-arab h1 {
+    font-size: 20px !important;
+    line-height: 1.9 !important;
+}
+
+.halaman-pertama .quote-section .quote-arab h5 {
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+    font-weight: bold !important;
+}
+
+.halaman-pertama .quote-section .quote-source {
+    font-size: 13px !important;
+    margin-top: 8px !important;
+}
+
+@media (max-width: 600px) {
+    .halaman-pertama .quote-section .quote-arab h1 {
+        font-size: 20px !important;
+    }
+
+    .halaman-pertama .quote-section .quote-arab h5 {
+        font-size: 13px !important;
+        line-height: 1.65 !important;
+    }
+}
+
