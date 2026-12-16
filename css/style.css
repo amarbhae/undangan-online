@@ -3479,7 +3479,7 @@ body.invitation-open.invitation-at-end .music-switcher {
 /* Menyamakan ukuran tulisan Arab QS. Ar-Rum ayat 21 saja */
 body.halaman-pertama .quote-section .quote-arab h1,
 body.undangan-kedua .quote-section .quote-arab h1 {
-    font-size: 30px !important;
+    font-size: 41px !important;
     line-height: 2 !important;
 }
 
@@ -3487,7 +3487,7 @@ body.undangan-kedua .quote-section .quote-arab h1 {
 @media (max-width: 600px) {
     body.halaman-pertama .quote-section .quote-arab h1,
     body.undangan-kedua .quote-section .quote-arab h1 {
-        font-size: 23px !important;
+        font-size: 31px !important;
         line-height: 2 !important;
     }
 }
