@@ -16,6 +16,7 @@ import {
     serverTimestamp,
     deleteDoc,
     updateDoc,
+    writeBatch,
     doc
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
@@ -24,7 +25,7 @@ import { auth, db } from "../js/firebase-config.js";
 document.addEventListener("DOMContentLoaded", async function () {
 
     // =====================================
-    // 1. ELEMENT HTML
+    // 1. HTML ELEMENTS
     // =====================================
 
     const loginArea = document.getElementById("loginArea");
@@ -78,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 2. VARIABEL UTAMA
+    // 2. MAIN VARIABLES
     // =====================================
 
     let currentUser = null;
@@ -93,7 +94,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 3. KONFIGURASI SESI LOGIN
+    // 3. LOGIN SESSION CONFIGURATION
     // =====================================
 
     try {
@@ -104,7 +105,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // =====================================
-    // 4. FUNGSI DASAR
+    // 4. BASIC FUNCTIONS
     // =====================================
 
     function createInvitationLink(name) {
@@ -120,7 +121,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 function getVisibleGuests() {
     let guests = [...allGuests];
 
-    // Filter berdasarkan pemilik undangan
+    // Filter by invitation owner
     if (activeView === "amar") {
         guests = guests.filter(
             guest => guest.owner === "amar"
@@ -131,7 +132,7 @@ function getVisibleGuests() {
         );
     }
 
-    // Filter berdasarkan pencarian nama
+    // Filter by name search
     const searchText = guestSearch.value.trim().toLowerCase();
 
     if (searchText) {
@@ -142,22 +143,22 @@ function getVisibleGuests() {
         );
     }
 
-    // Pengurutan:
-    // 1. Belum terkirim berada di atas
-    // 2. Sudah terkirim berada di bawah
-    // 3. Masing-masing kelompok diurutkan A-Z
+    // Sorting:
+    // 1. Unsent guests at the top
+    // 2. Sent guests at the bottom
+    // 3. Each group sorted A-Z
 
     guests.sort((a, b) => {
 
         const statusA = Boolean(a.sent);
         const statusB = Boolean(b.sent);
 
-        // Belum terkirim didahulukan
+        // Unsent guests come first
         if (statusA !== statusB) {
             return Number(statusA) - Number(statusB);
         }
 
-        // Urutkan nama berdasarkan abjad
+        // Sort names alphabetically
         return (a.name || "").localeCompare(
             b.name || "",
             "id",
@@ -225,7 +226,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 5. MENGATUR TAMPILAN BERDASARKAN KARTU
+    // 5. SET THE VIEW BASED ON THE SELECTED CARD
     // =====================================
 
     function setActiveView(view) {
@@ -279,7 +280,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 6. LOAD & RENDER DATA TAMU
+    // 6. LOAD & RENDER GUEST DATA
     // =====================================
 
     async function loadGuests() {
@@ -360,7 +361,7 @@ function getVisibleGuests() {
 
             statusBadge.textContent = isSent ? "Terkirim" : "Belum";
 
-            // Tombol edit nama tamu
+            // Edit guest name button
 
             const editNameButton = document.createElement("button");
             editNameButton.type = "button";
@@ -393,7 +394,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 7. MODAL DETAIL TAMU
+    // 7. GUEST DETAIL MODAL
     // =====================================
 
     function openGuestModal(guest) {
@@ -422,7 +423,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 8. SALIN LINK UNDANGAN
+    // 8. COPY INVITATION LINK
     // =====================================
 
     modalCopyButton.addEventListener("click", async function () {
@@ -448,7 +449,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 9. BAGIKAN KE WHATSAPP
+    // 9. SHARE TO WHATSAPP
     // =====================================
 
     modalWhatsappButton.addEventListener("click", async function () {
@@ -474,7 +475,7 @@ function getVisibleGuests() {
         const whatsappURL =
             "https://wa.me/?text=" + encodeURIComponent(message);
 
-        // Buka WhatsApp segera agar tidak terblokir popup blocker
+        // Open WhatsApp immediately so the popup blocker does not block it
 
         window.open(
             whatsappURL,
@@ -482,7 +483,7 @@ function getVisibleGuests() {
             "noopener,noreferrer"
         );
 
-        // Perbarui status tamu menjadi terkirim
+        // Update the guest status to sent
 
         if (!targetGuest.sent) {
 
@@ -515,7 +516,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 10. HAPUS TAMU
+    // 10. DELETE GUEST
     // =====================================
 
     modalDeleteButton.addEventListener("click", async function () {
@@ -549,7 +550,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 11. TAMBAH TAMU & EVENT LISTENER
+    // 11. ADD GUEST & EVENT LISTENERS
     // =====================================
 
     guestForm.addEventListener("submit", async function (event) {
@@ -613,7 +614,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 12. NAVIGASI SIDEBAR
+    // 12. SIDEBAR NAVIGATION
     // =====================================
 
     sidebarLinks.forEach(link => {
@@ -631,6 +632,14 @@ function getVisibleGuests() {
             guestSection.hidden = menu !== "guest";
             albumSection.hidden = menu !== "album";
             wishlistSection.hidden = menu !== "wishlist";
+            greetingSection.hidden = menu !== "greeting";
+
+            // Load each menu the first time it is opened
+            if (menu === "album" && !albumLoaded) loadAlbum();
+            if (menu === "wishlist" && !wishlistLoaded) loadWishlist();
+
+            // Greetings are always reloaded so new ones appear
+            if (menu === "greeting") loadGreetings();
 
             if (menu === "guest") {
 
@@ -649,6 +658,12 @@ function getVisibleGuests() {
                 pageTitle.textContent = "Wishlist";
                 pageDescription.textContent =
                     "Catat daftar keinginan dan kebutuhan pernikahan.";
+
+            } else if (menu === "greeting") {
+
+                pageTitle.textContent = "Kelola Ucapan";
+                pageDescription.textContent =
+                    "Sembunyikan atau hapus ucapan dari tamu.";
             }
         });
     });
@@ -701,7 +716,7 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 15. KEMBALI KE UNDANGAN DAN LOGOUT
+    // 15. BACK TO INVITATION AND LOGOUT
     // =====================================
 
     const backInvitationButtons = document.querySelectorAll(
@@ -722,7 +737,7 @@ function getVisibleGuests() {
             try {
                 await signOut(auth);
 
-                // Kembali ke undangan pada tab yang sama
+                // Return to the invitation in the same tab
 
                 window.location.replace(destination);
 
@@ -741,12 +756,713 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 16. PEMANTAU STATUS LOGIN FIREBASE
+    // 16. PHOTO ALBUM
+    // Photos are compressed in the browser and stored in Firestore,
+    // so the paid Firebase Storage plan is not needed.
     // =====================================
+
+    // One Firestore document can hold at most 1 MiB
+    const MAX_IMAGE_LENGTH = 700_000;
+    const IMAGE_SIZES = [1280, 1080, 900, 720];
+
+    const albumCollection = collection(db, "album");
+
+    const albumForm = document.getElementById("albumForm");
+    const albumTitle = document.getElementById("albumTitle");
+    const albumDescription = document.getElementById("albumDescription");
+    const albumImage = document.getElementById("albumImage");
+    const albumPreview = document.getElementById("albumPreview");
+    const albumMessage = document.getElementById("albumMessage");
+    const albumList = document.getElementById("albumList");
+    const totalAlbumPhotos = document.getElementById("totalAlbumPhotos");
+    const uploadAlbumButton = document.getElementById("uploadAlbumButton");
+
+    let albumPhotos = [];
+    let albumLoaded = false;
+    let previewURL = null;
+
+    function createText(tag, text, className) {
+        const element = document.createElement(tag);
+
+        element.textContent = text;
+        if (className) element.className = className;
+
+        return element;
+    }
+
+    function saveErrorMessage(error) {
+        return error.code === "permission-denied"
+            ? "Akses ditolak. Periksa aturan Firestore di Firebase Console."
+            : "Gagal menyimpan. Periksa koneksi lalu coba lagi.";
+    }
+
+    function clearPreview() {
+        if (previewURL) URL.revokeObjectURL(previewURL);
+        previewURL = null;
+        albumPreview.replaceChildren();
+    }
+
+    function loadImage(file) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+
+            image.onload = () => {
+                URL.revokeObjectURL(url);
+                resolve(image);
+            };
+
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error("unreadable-image"));
+            };
+
+            image.src = url;
+        });
+    }
+
+    async function compressImage(file) {
+        const image = await loadImage(file);
+
+        for (const size of IMAGE_SIZES) {
+            const scale = Math.min(
+                1,
+                size / Math.max(image.naturalWidth, image.naturalHeight)
+            );
+
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(image.naturalWidth * scale);
+            canvas.height = Math.round(image.naturalHeight * scale);
+
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#FFFFFF";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+            for (const quality of [0.8, 0.65, 0.5]) {
+                const data = canvas.toDataURL("image/jpeg", quality);
+
+                // Prefer about 300 KB, but accept larger at the smallest size
+                if (data.length <= 400_000) return data;
+                if (size === IMAGE_SIZES.at(-1) && data.length <= MAX_IMAGE_LENGTH) return data;
+            }
+        }
+
+        throw new Error("image-too-large");
+    }
+
+    function renderAlbum() {
+        totalAlbumPhotos.textContent = `${albumPhotos.length} Foto`;
+        albumList.replaceChildren();
+
+        if (!albumPhotos.length) {
+            albumList.append(createText("p", "Belum ada foto yang ditambahkan."));
+            return;
+        }
+
+        albumPhotos.forEach(photo => {
+            const button = document.createElement("button");
+            const image = document.createElement("img");
+
+            button.type = "button";
+            button.className = "album-thumb";
+            button.setAttribute("aria-label", `Buka foto ${photo.title}`);
+            image.src = photo.imageData;
+            image.alt = "";
+            button.append(image);
+            button.addEventListener("click", () => openPhotoModal(photo));
+            albumList.append(button);
+        });
+    }
+
+    // ---------- Photo preview: view, edit, and delete ----------
+
+    const photoModal = document.getElementById("photoModal");
+    const photoForm = document.getElementById("photoForm");
+    const photoModalImage = document.getElementById("photoModalImage");
+    const photoTitle = document.getElementById("photoTitle");
+    const photoDescription = document.getElementById("photoDescription");
+    const photoSaveButton = document.getElementById("photoSaveButton");
+    const photoDeleteButton = document.getElementById("photoDeleteButton");
+    const photoMessage = document.getElementById("photoMessage");
+
+    let selectedPhoto = null;
+
+    function openPhotoModal(photo) {
+        selectedPhoto = photo;
+        photoModalImage.src = photo.imageData;
+        photoModalImage.alt = photo.title;
+        photoTitle.value = photo.title;
+        photoDescription.value = photo.description || "";
+        photoMessage.textContent = "";
+        photoModal.hidden = false;
+        photoModal.querySelector(".modal-content").scrollTop = 0;
+        document.body.style.overflow = "hidden";
+    }
+
+    function closePhotoModal() {
+        selectedPhoto = null;
+        photoModal.hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    function setPhotoBusy(busy) {
+        photoSaveButton.disabled = busy;
+        photoDeleteButton.disabled = busy;
+    }
+
+    document.getElementById("closePhotoModal")
+        .addEventListener("click", closePhotoModal);
+
+    photoModal.addEventListener("click", event => {
+        if (event.target === photoModal) closePhotoModal();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !photoModal.hidden) closePhotoModal();
+    });
+
+    photoForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const photo = selectedPhoto;
+        const title = photoTitle.value.trim();
+
+        if (!photo) return;
+
+        if (!title) {
+            photoMessage.textContent = "Nama foto wajib diisi.";
+            return;
+        }
+
+        const changes = {
+            title,
+            description: photoDescription.value.trim()
+        };
+
+        setPhotoBusy(true);
+        photoMessage.textContent = "Menyimpan...";
+
+        try {
+            await updateDoc(doc(db, "album", photo.id), changes);
+            Object.assign(photo, changes);
+            renderAlbum();
+            photoMessage.textContent = "Perubahan tersimpan.";
+        } catch (error) {
+            console.error("Failed to update the photo:", error);
+            photoMessage.textContent = saveErrorMessage(error);
+        } finally {
+            setPhotoBusy(false);
+        }
+    });
+
+    photoDeleteButton.addEventListener("click", async () => {
+        const photo = selectedPhoto;
+
+        if (!photo) return;
+        if (!confirm(`Hapus foto "${photo.title}"? Foto juga hilang dari galeri undangan.`)) return;
+
+        setPhotoBusy(true);
+
+        try {
+            await deleteDoc(doc(db, "album", photo.id));
+            albumPhotos = albumPhotos.filter(item => item.id !== photo.id);
+            renderAlbum();
+            closePhotoModal();
+        } catch (error) {
+            console.error("Failed to delete the photo:", error);
+            photoMessage.textContent = saveErrorMessage(error);
+        } finally {
+            setPhotoBusy(false);
+        }
+    });
+
+    async function loadAlbum() {
+        albumList.replaceChildren(createText("p", "Memuat foto..."));
+
+        try {
+            const snapshot = await getDocs(
+                query(albumCollection, orderBy("createdAt", "desc"))
+            );
+
+            albumPhotos = snapshot.docs.map(item => ({
+                id: item.id,
+                ...item.data()
+            }));
+
+            albumLoaded = true;
+            renderAlbum();
+        } catch (error) {
+            console.error("Failed to load the album:", error);
+            albumList.replaceChildren(createText(
+                "p",
+                error.code === "permission-denied"
+                    ? saveErrorMessage(error)
+                    : "Gagal memuat album. Buka menu ini lagi untuk mencoba ulang."
+            ));
+        }
+    }
+
+    albumImage.addEventListener("change", () => {
+        clearPreview();
+        albumMessage.textContent = "";
+
+        const file = albumImage.files[0];
+        if (!file) return;
+
+        const image = document.createElement("img");
+
+        previewURL = URL.createObjectURL(file);
+        image.src = previewURL;
+        image.alt = "Pratinjau foto";
+        albumPreview.append(image);
+    });
+
+    albumForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const file = albumImage.files[0];
+        const title = albumTitle.value.trim();
+
+        if (!currentUser) return;
+
+        if (!file || !title) {
+            albumMessage.textContent = "Judul dan foto wajib diisi.";
+            return;
+        }
+
+        uploadAlbumButton.disabled = true;
+        albumMessage.textContent = "Mengecilkan dan menyimpan foto...";
+
+        try {
+            const photo = {
+                title: title.slice(0, 100),
+                description: albumDescription.value.trim().slice(0, 300),
+                imageData: await compressImage(file)
+            };
+
+            const saved = await addDoc(albumCollection, {
+                ...photo,
+                createdAt: serverTimestamp()
+            });
+
+            albumPhotos.unshift({ id: saved.id, ...photo });
+            albumForm.reset();
+            clearPreview();
+            renderAlbum();
+            albumMessage.textContent = "Foto tersimpan dan sudah tampil di galeri undangan.";
+        } catch (error) {
+            console.error("Failed to save the photo:", error);
+
+            albumMessage.textContent =
+                error.message === "unreadable-image"
+                    ? "Format foto tidak bisa dibaca. Gunakan JPG atau PNG."
+                    : error.message === "image-too-large"
+                        ? "Foto terlalu besar. Coba foto lain."
+                        : saveErrorMessage(error);
+        } finally {
+            uploadAlbumButton.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // 17. WISHLIST
+    // Only visible to the admin
+    // =====================================
+
+    const WISHLIST_STATUSES = [
+        "Belum Terpenuhi",
+        "Sedang Diproses",
+        "Terpenuhi"
+    ];
+
+    const wishlistCollection = collection(db, "wishlist");
+
+    const wishlistForm = document.getElementById("wishlistForm");
+    const wishlistName = document.getElementById("wishlistName");
+    const wishlistDescription = document.getElementById("wishlistDescription");
+    const wishlistLink = document.getElementById("wishlistLink");
+    const wishlistStatus = document.getElementById("wishlistStatus");
+    const wishlistMessage = document.getElementById("wishlistMessage");
+    const wishlistList = document.getElementById("wishlistList");
+    const totalWishlist = document.getElementById("totalWishlist");
+    const addWishlistButton = document.getElementById("addWishlistButton");
+
+    let wishlistItems = [];
+    let wishlistLoaded = false;
+
+    function renderWishlist() {
+        totalWishlist.textContent = `${wishlistItems.length} Wishlist`;
+        wishlistList.replaceChildren();
+
+        if (!wishlistItems.length) {
+            wishlistList.append(createText("p", "Belum ada wishlist."));
+            return;
+        }
+
+        wishlistItems.forEach(item => {
+            const card = document.createElement("article");
+            const status = document.createElement("select");
+            const deleteButton = createText("button", "Hapus", "card-delete-button");
+
+            card.className = "wishlist-card";
+            card.append(
+                createText("h3", item.name),
+                createText("p", item.description || "")
+            );
+
+            // Only allow normal web links
+            if (/^https?:\/\//i.test(item.link || "")) {
+                const link = createText("a", "Buka referensi ↗");
+
+                link.href = item.link;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                card.append(link);
+            }
+
+            WISHLIST_STATUSES.forEach(value => {
+                status.append(new Option(value, value, false, value === item.status));
+            });
+
+            status.className = "wishlist-status";
+            status.classList.toggle("completed", item.status === "Terpenuhi");
+            status.setAttribute("aria-label", `Status ${item.name}`);
+
+            status.addEventListener("change", async () => {
+                status.disabled = true;
+
+                try {
+                    await updateDoc(doc(db, "wishlist", item.id), {
+                        status: status.value
+                    });
+                    item.status = status.value;
+                    status.classList.toggle("completed", item.status === "Terpenuhi");
+                } catch (error) {
+                    console.error("Failed to update the wishlist:", error);
+                    status.value = item.status;
+                    alert("Gagal mengubah status.");
+                } finally {
+                    status.disabled = false;
+                }
+            });
+
+            deleteButton.type = "button";
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm(`Hapus wishlist "${item.name}"?`)) return;
+
+                deleteButton.disabled = true;
+
+                try {
+                    await deleteDoc(doc(db, "wishlist", item.id));
+                    wishlistItems = wishlistItems.filter(other => other.id !== item.id);
+                    renderWishlist();
+                } catch (error) {
+                    console.error("Failed to delete the wishlist item:", error);
+                    alert("Gagal menghapus wishlist.");
+                    deleteButton.disabled = false;
+                }
+            });
+
+            const actions = document.createElement("div");
+
+            actions.className = "wishlist-actions";
+            actions.append(status, deleteButton);
+            card.append(actions);
+            wishlistList.append(card);
+        });
+    }
+
+    async function loadWishlist() {
+        wishlistList.replaceChildren(createText("p", "Memuat wishlist..."));
+
+        try {
+            const snapshot = await getDocs(
+                query(wishlistCollection, orderBy("createdAt", "desc"))
+            );
+
+            wishlistItems = snapshot.docs.map(item => ({
+                id: item.id,
+                ...item.data()
+            }));
+
+            wishlistLoaded = true;
+            renderWishlist();
+        } catch (error) {
+            console.error("Failed to load the wishlist:", error);
+            wishlistList.replaceChildren(createText(
+                "p",
+                error.code === "permission-denied"
+                    ? saveErrorMessage(error)
+                    : "Gagal memuat wishlist. Buka menu ini lagi untuk mencoba ulang."
+            ));
+        }
+    }
+
+    wishlistForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = wishlistName.value.trim();
+
+        if (!currentUser) return;
+
+        if (!name) {
+            wishlistMessage.textContent = "Nama wishlist wajib diisi.";
+            return;
+        }
+
+        addWishlistButton.disabled = true;
+        wishlistMessage.textContent = "Menyimpan wishlist...";
+
+        try {
+            const item = {
+                name: name.slice(0, 100),
+                description: wishlistDescription.value.trim().slice(0, 500),
+                link: wishlistLink.value.trim(),
+                status: wishlistStatus.value
+            };
+
+            const saved = await addDoc(wishlistCollection, {
+                ...item,
+                createdAt: serverTimestamp()
+            });
+
+            wishlistItems.unshift({ id: saved.id, ...item });
+            wishlistForm.reset();
+            renderWishlist();
+            wishlistMessage.textContent = "Wishlist berhasil ditambahkan.";
+        } catch (error) {
+            console.error("Failed to save the wishlist item:", error);
+            wishlistMessage.textContent = saveErrorMessage(error);
+        } finally {
+            addWishlistButton.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // 18. MANAGE GREETINGS
+    // Hidden greetings are moved to an admin-only collection,
+    // so guests cannot read them in any way.
+    // =====================================
+
+    const VISIBLE_GREETINGS = "guestbook";
+    const HIDDEN_GREETINGS = "ucapan_tersembunyi";
+
+    const greetingSection = document.getElementById("greetingSection");
+    const greetingSummary = document.getElementById("greetingSummary");
+    const greetingRefresh = document.getElementById("greetingRefresh");
+    const greetingSearch = document.getElementById("greetingSearch");
+    const greetingFilter = document.getElementById("greetingFilter");
+    const greetingMessage = document.getElementById("greetingMessage");
+    const greetingList = document.getElementById("greetingList");
+
+    let greetings = [];
+
+    const greetingTime = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Jakarta"
+    });
+
+    function getGreetingDate(greeting) {
+        return greeting.data.createdAt?.toDate?.() || null;
+    }
+
+    async function moveGreeting(greeting) {
+        const from = greeting.hidden ? HIDDEN_GREETINGS : VISIBLE_GREETINGS;
+        const to = greeting.hidden ? VISIBLE_GREETINGS : HIDDEN_GREETINGS;
+
+        // Both steps succeed or fail together, so nothing can get lost
+        const batch = writeBatch(db);
+
+        batch.set(doc(db, to, greeting.id), greeting.data);
+        batch.delete(doc(db, from, greeting.id));
+        await batch.commit();
+
+        greeting.hidden = !greeting.hidden;
+    }
+
+    function createGreetingCard(greeting) {
+        const { name, attendance, message } = greeting.data;
+        const date = getGreetingDate(greeting);
+
+        const card = document.createElement("article");
+        const header = document.createElement("div");
+        const actions = document.createElement("div");
+        const toggleButton = createText(
+            "button",
+            greeting.hidden ? "Tampilkan" : "Sembunyikan",
+            "greeting-toggle"
+        );
+        const deleteButton = createText("button", "Hapus", "card-delete-button");
+
+        card.className = "greeting-card";
+        card.classList.toggle("is-hidden", greeting.hidden);
+        header.className = "greeting-header";
+        actions.className = "greeting-actions";
+        toggleButton.type = "button";
+        deleteButton.type = "button";
+
+        header.append(
+            createText("h3", name || "Tamu"),
+            createText(
+                "span",
+                greeting.hidden ? "Disembunyikan" : "Tampil",
+                `guest-status ${greeting.hidden ? "not-sent" : "sent"}`
+            )
+        );
+
+        async function run(action, successText) {
+            toggleButton.disabled = true;
+            deleteButton.disabled = true;
+            greetingMessage.textContent = "";
+
+            try {
+                await action();
+                renderGreetings();
+                greetingMessage.textContent = successText;
+            } catch (error) {
+                console.error("Failed to update the greeting:", error);
+                toggleButton.disabled = false;
+                deleteButton.disabled = false;
+                greetingMessage.textContent = saveErrorMessage(error);
+            }
+        }
+
+        toggleButton.addEventListener("click", () => run(
+            () => moveGreeting(greeting),
+            greeting.hidden
+                ? `Ucapan ${name} ditampilkan lagi.`
+                : `Ucapan ${name} disembunyikan dari undangan.`
+        ));
+
+        deleteButton.addEventListener("click", () => {
+            if (!confirm(`Hapus ucapan dari "${name}"? Ucapan tidak bisa dikembalikan.`)) return;
+
+            run(async () => {
+                await deleteDoc(doc(
+                    db,
+                    greeting.hidden ? HIDDEN_GREETINGS : VISIBLE_GREETINGS,
+                    greeting.id
+                ));
+                greetings = greetings.filter(item => item !== greeting);
+            }, `Ucapan ${name} dihapus.`);
+        });
+
+        actions.append(toggleButton, deleteButton);
+        card.append(
+            header,
+            createText(
+                "p",
+                date ? `${greetingTime.format(date)} WIB` : "Waktu tidak tercatat",
+                "greeting-time"
+            ),
+            createText("p", attendance || "", "greeting-attendance"),
+            createText("p", message || "", "greeting-text"),
+            actions
+        );
+
+        return card;
+    }
+
+    function renderGreetings() {
+        const hiddenCount = greetings.filter(item => item.hidden).length;
+        const search = greetingSearch.value.trim().toLowerCase();
+        const filter = greetingFilter.value;
+
+        greetingSummary.textContent =
+            `${greetings.length} ucapan: ` +
+            `${greetings.length - hiddenCount} tampil, ${hiddenCount} disembunyikan.`;
+
+        const shown = greetings.filter(item =>
+            (filter === "all" || (filter === "hidden") === item.hidden) &&
+            `${item.data.name} ${item.data.message}`.toLowerCase().includes(search)
+        );
+
+        greetingList.replaceChildren(
+            ...(shown.length
+                ? shown.map(createGreetingCard)
+                : [createText("p", "Tidak ada ucapan yang sesuai.", "empty-message")])
+        );
+    }
+
+    async function loadGreetings() {
+        greetingRefresh.disabled = true;
+        greetingMessage.textContent = "";
+        greetingSummary.textContent = "Memuat ucapan...";
+
+        const load = async (name, hidden) => {
+            const snapshot = await getDocs(
+                query(collection(db, name), orderBy("createdAt", "desc"))
+            );
+
+            return snapshot.docs.map(item => ({
+                id: item.id,
+                hidden,
+                data: item.data()
+            }));
+        };
+
+        const [visible, hidden] = await Promise.allSettled([
+            load(VISIBLE_GREETINGS, false),
+            load(HIDDEN_GREETINGS, true)
+        ]);
+
+        greetings = [...(visible.value || []), ...(hidden.value || [])].sort(
+            (a, b) => (getGreetingDate(b) || 0) - (getGreetingDate(a) || 0)
+        );
+
+        renderGreetings();
+
+        const failed = [visible, hidden].find(item => item.status === "rejected");
+
+        if (failed) {
+            console.error("Failed to load greetings:", failed.reason);
+            greetingMessage.textContent =
+                failed.reason.code === "permission-denied"
+                    ? saveErrorMessage(failed.reason)
+                    : "Sebagian ucapan gagal dimuat. Tekan Refresh untuk mencoba lagi.";
+        }
+
+        greetingRefresh.disabled = false;
+    }
+
+    greetingSearch.addEventListener("input", renderGreetings);
+    greetingFilter.addEventListener("change", renderGreetings);
+    greetingRefresh.addEventListener("click", loadGreetings);
+
+
+    // =====================================
+    // 19. FIREBASE LOGIN STATE OBSERVER
+    // =====================================
+
+    // Never leave the email and password in the form
+    function clearLoginForm() {
+        loginForm.reset();
+        emailInput.value = "";
+        passwordInput.value = "";
+        loginMessage.textContent = "";
+    }
+
+    // The browser may restore old field values when returning to this page
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) clearLoginForm();
+    });
 
     onAuthStateChanged(auth, async function (user) {
 
+        const wasLoggedIn = Boolean(currentUser);
+
         currentUser = user;
+
+        // Clear right after login and again after logout
+        if (user || wasLoggedIn) clearLoginForm();
 
         if (user) {
 
@@ -761,6 +1477,15 @@ function getVisibleGuests() {
             dashboardArea.hidden = true;
 
             allGuests = [];
+            albumPhotos = [];
+            wishlistItems = [];
+            albumLoaded = false;
+            wishlistLoaded = false;
+            closePhotoModal();
+            albumList.replaceChildren();
+            wishlistList.replaceChildren();
+            greetings = [];
+            greetingList.replaceChildren();
         }
     });
 

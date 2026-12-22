@@ -27,10 +27,10 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
 </head>
 
 <body class="cover-page halaman-pertama">
-
     <div class="scroll-hint" id="scrollHint">
         ↓
     </div>
@@ -109,11 +109,15 @@
 
                     <h4>Mempelai Wanita</h4>
 
+                    <div class="photo-frame">
                     <img
                         src="assets/images/wanita.jpg"
                         alt="Mempelai Wanita"
                         class="couple-photo"
                     >
+                        <span class="frame-light" aria-hidden="true"></span>
+                        <span class="frame-light is-soft" aria-hidden="true"></span>
+                    </div>
 
                     <h3 id="brideName">Siti Mariam</h3>
 
@@ -135,11 +139,15 @@
 
                     <h4>Mempelai Pria</h4>
 
+                    <div class="photo-frame">
                     <img
                         src="assets/images/pria.jpg"
                         alt="Mempelai Pria"
                         class="couple-photo groom-photo"
                     >
+                        <span class="frame-light" aria-hidden="true"></span>
+                        <span class="frame-light is-soft" aria-hidden="true"></span>
+                    </div>
 
                     <h3 id="groomName">Amar Ma'ruf N.M</h3>
 
@@ -155,32 +163,34 @@
 
         </section>
 
-        <!-- WEDDING VERSE -->
-        <section class="section quote-section">
+ 
+<!-- WEDDING VERSE -->
+<section class="section quote-section">
 
-            <p class="subtitle"></p>
+    <p class="subtitle"></p>
 
-            <div class="quote-arab">
+    <div class="quote-arab">
 
-                <h1>
-                    وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا
-                    اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ ۝٢١
-                </h1>
+        <h1>
+            وَمِنْ اٰيٰتِهٖٓ اَنْ خَلَقَ لَكُمْ مِّنْ اَنْفُسِكُمْ اَزْوَاجًا لِّتَسْكُنُوْٓا
+            اِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَّوَدَّةً وَّرَحْمَةًۗ اِنَّ فِيْ ذٰلِكَ لَاٰيٰتٍ لِّقَوْمٍ يَّتَفَكَّرُوْنَ ۝٢١
+        </h1>
 
-                <h5>
-                    Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan
-                    pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya.
-                    Dia menjadikan diantaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian
-                    itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.
-                </h5>
+    </div>
 
-                <p class="quote-source">
-                    QS. Ar-Rum: 21
-                </p>
+    <h5>
+        Di antara tanda-tanda (kebesaran)-Nya ialah bahwa Dia menciptakan
+        pasangan-pasangan untukmu dari (jenis) dirimu sendiri agar kamu merasa tenteram kepadanya.
+        Dia menjadikan diantaramu rasa cinta dan kasih sayang. Sesungguhnya pada yang demikian
+        itu benar-benar terdapat tanda-tanda (kebesaran Allah) bagi kaum yang berpikir.
+    </h5>
 
-            </div>
+    <p class="quote-source">
+        QS. Ar-Rum: 21
+    </p>
 
-        </section>
+</section>
+
 
         <!-- COUNTDOWN -->
         <section class="section countdown-section" id="countdown">
@@ -234,6 +244,11 @@
 
             </a>
 
+            <a href="#" id="saveCalendar" class="calendar-button" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg>
+                <span>SIMPAN KE KALENDER</span>
+            </a>
+
         </section>
 
         <!-- EVENT DETAILS -->
@@ -243,7 +258,7 @@
 
             <h2>Akad &amp; Resepsi</h2>
 
-            <!-- AKAD NIKAH -->
+            <!-- WEDDING CEREMONY (AKAD) -->
             <div class="event">
 
                 <h3>AKAD NIKAH</h3>
@@ -279,7 +294,7 @@
 
             </div>
 
-            <!-- RESEPSI -->
+            <!-- RECEPTION -->
             <div class="event">
 
                 <h3>RESEPSI</h3>
@@ -315,6 +330,13 @@
 
             </div>
 
+        </section>
+
+        <!-- PHOTO GALLERY (FILLED FROM THE ADMIN ALBUM, HIDDEN WHILE EMPTY) -->
+        <section class="section gallery-section" id="galeri" hidden>
+            <p class="subtitle">OUR MOMENTS</p>
+            <h2>Galeri Foto</h2>
+            <div class="gallery-grid" id="galleryGrid"></div>
         </section>
 
         <!-- GUESTBOOK AND WISHES -->
@@ -584,7 +606,7 @@
         ->SC QRIS
         </span>
 
-        <!-- TOMBOL QRIS -->
+        <!-- QRIS BUTTON -->
         <button
             type="button"
             class="digital-card-qr-button"
@@ -717,7 +739,6 @@
                 </div>
                 <!-- END DIGITAL CARD SECTION -->
 
-            </div>
 
         </section>
         <!-- END GUESTBOOK -->
@@ -780,7 +801,7 @@
 
                     <span>Kau datang bukan sekadar mengisi kekosongan. Kau mengajarkanku bahwa cinta tak selalu perlu dijelaskan. Sebab sepasang mata terkadang mampu berkata apa yang tak sanggup diucapkan bibir.</span>
 
-                    <span>Entah berapa lama doa-doa itu mengembara, entah sejauh apa harapan itu menunggu, hingga Allah menjawabnya dengan menghadirkanmu.</span>
+                    <span>Entah berapa lama doa-doa itu mengembara, entah sejauh apa harapan itu menunggu, hingga Tuhan menjawabnya dengan menghadirkanmu.</span>
 
                     <span>Kini aku mengerti, penantian itu bukan waktu yang hilang, melainkan cara hidup mempersiapkanku untuk bertemu denganmu.</span>
 
@@ -810,6 +831,9 @@
     <!-- JAVASCRIPT -->
     <script src="js/config.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/love-bubbles.js"></script>
+    <script type="module" src="js/gallery.js"></script>
     <script type="module" src="js/guestbook.js"></script>
     <script src="js/music-switcher.js"></script>
     <script src="js/navbar-cd-dinamis.js"></script>
@@ -932,7 +956,7 @@
         nav.querySelectorAll(".bottom-nav-link")
     );
 
-    // Klik navbar tanpa menambah riwayat tombol Back
+    // Navbar clicks do not add entries to the Back button history
     links.forEach(function (link) {
         link.addEventListener("click", function (event) {
             event.preventDefault();

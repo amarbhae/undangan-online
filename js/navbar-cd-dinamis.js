@@ -1,7 +1,7 @@
 
 /* =========================================================
-   NAVBAR + CD DINAMIS
-   UNTUK UNDANGAN PERTAMA DAN KEDUA
+   DYNAMIC NAVBAR + CD
+   FOR THE FIRST AND SECOND INVITATIONS
 ========================================================= */
 
 (function () {
@@ -22,7 +22,7 @@
             body.scrollHeight
         );
 
-        // Deteksi bagian akhir halaman
+        // Detect the end of the page
         const reachedEnd =
             scrollTop + windowHeight >= documentHeight - 45;
 

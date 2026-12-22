@@ -11,7 +11,7 @@
 <body>
 
     <!-- ==============================
-        HALAMAN LOGIN
+        LOGIN PAGE
     =============================== -->
     <section id="loginArea" class="login-area">
         <div class="login-card">
@@ -20,13 +20,14 @@
             <h1>Admin Undangan</h1>
             <p>Amar & Mariam</p>
 
-            <form id="loginForm">
+            <form id="loginForm" autocomplete="off">
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input
                         type="email"
                         id="email"
                         placeholder="Masukkan email"
+                        autocomplete="off"
                         required
                     >
                 </div>
@@ -37,6 +38,7 @@
                         type="password"
                         id="password"
                         placeholder="Masukkan password"
+                        autocomplete="new-password"
                         required
                     >
                 </div>
@@ -47,12 +49,17 @@
 
                 <p id="loginMessage"></p>
             </form>
+
+            <!-- BACK TO INVITATION FROM THE LOGIN PAGE -->
+            <a href="../index.html" class="login-back-link">
+                ← Kembali ke Undangan
+            </a>
         </div>
     </section>
 
 
     <!-- ==============================
-        DASHBOARD ADMIN
+        ADMIN DASHBOARD
     =============================== -->
     <section id="dashboardArea" hidden>
 
@@ -99,6 +106,15 @@
                         <span>🎁</span>
                         Wishlist
                     </button>
+
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="greeting"
+                    >
+                        <span>💬</span>
+                        Kelola Ucapan
+                    </button>
                 </div>
 
                <div class="sidebar-bottom">
@@ -106,7 +122,7 @@
    
 
     <a
-    href="https://amarbhae.github.io/undangan-online/"
+    href="../index.html"
     class="back-invitation-sidebar"
 >
     ↗ Kembali ke Undangan
@@ -117,7 +133,7 @@
 
             <div id="drawerOverlay" class="drawer-overlay"></div>
 
-            <!-- KONTEN UTAMA -->
+            <!-- MAIN CONTENT -->
             <main class="main-content">
 
                 <!-- HEADER -->
@@ -148,7 +164,7 @@
         Keluar
     </button>
 <a
-    href="https://amarbhae.github.io/undangan-online/"
+    href="../index.html"
     class="back-invitation-sidebar"
 >
     ↗ Kembali ke Undangan
@@ -158,11 +174,11 @@
 
 
                 <!-- =================================
-                    HALAMAN INPUT TAMU
+                    GUEST INPUT PAGE
                 ================================== -->
                 <section id="guestSection" class="dashboard-section">
 
-                    <!-- STATISTIK -->
+                    <!-- STATISTICS -->
                     <div class="statistics">
 
                         <div
@@ -204,7 +220,7 @@
                     </div>
 
 
-                    <!-- FORM TAMBAH TAMU -->
+                    <!-- ADD GUEST FORM -->
                     <div class="content-card">
 
                         <div class="section-heading">
@@ -268,7 +284,7 @@
                     </div>
 
 
-                    <!-- DAFTAR TAMU -->
+                    <!-- GUEST LIST -->
                     <div class="content-card">
 
                         <div class="section-heading">
@@ -310,7 +326,7 @@
 
 
                 <!-- =================================
-                    HALAMAN ALBUM FOTO
+                    PHOTO ALBUM PAGE
                 ================================== -->
                 <section
                     id="albumSection"
@@ -330,7 +346,7 @@
                             </div>
                         </div>
 
-                        <!-- FORM TAMBAH FOTO -->
+                        <!-- ADD PHOTO FORM -->
                         <form id="albumForm">
 
                             <div class="form-group">
@@ -388,14 +404,14 @@
                     </div>
 
 
-                    <!-- DAFTAR FOTO -->
+                    <!-- PHOTO LIST -->
                     <div class="content-card">
 
                         <div class="section-heading">
                             <div>
                                 <h2>Daftar Foto</h2>
                                 <p>
-                                    Foto yang sudah ditambahkan ke album.
+                                    Klik foto untuk melihat, mengedit, atau menghapus.
                                 </p>
                             </div>
 
@@ -417,7 +433,7 @@
 
 
                 <!-- =================================
-                    HALAMAN WISHLIST
+                    WISHLIST PAGE
                 ================================== -->
                 <section
                     id="wishlistSection"
@@ -425,7 +441,7 @@
                     hidden
                 >
 
-                    <!-- FORM WISHLIST -->
+                    <!-- WISHLIST FORM -->
                     <div class="content-card">
 
                         <div class="section-heading">
@@ -511,7 +527,7 @@
                     </div>
 
 
-                    <!-- DAFTAR WISHLIST -->
+                    <!-- WISHLIST LIST -->
                     <div class="content-card">
 
                         <div class="section-heading">
@@ -538,6 +554,61 @@
 
                 </section>
 
+
+                <!-- =================================
+                    MANAGE GREETINGS PAGE
+                ================================== -->
+                <section
+                    id="greetingSection"
+                    class="dashboard-section"
+                    hidden
+                >
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Daftar Ucapan</h2>
+                                <p id="greetingSummary">Memuat ucapan...</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="greetingRefresh"
+                                class="secondary-button"
+                            >
+                                ↻ Refresh
+                            </button>
+                        </div>
+
+                        <div class="greeting-tools">
+                            <div class="search-box">
+                                <input
+                                    type="search"
+                                    id="greetingSearch"
+                                    placeholder="Cari nama atau isi ucapan..."
+                                    aria-label="Cari ucapan"
+                                    autocomplete="off"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <select id="greetingFilter" aria-label="Saring ucapan">
+                                    <option value="all">Semua ucapan</option>
+                                    <option value="visible">Tampil</option>
+                                    <option value="hidden">Disembunyikan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p id="greetingMessage" role="status"></p>
+
+                        <div id="greetingList" class="greeting-list"></div>
+
+                    </div>
+
+                </section>
+
             </main>
 
         </div>
@@ -546,7 +617,7 @@
 
 
     <!-- =================================
-        MODAL DETAIL TAMU
+        GUEST DETAIL MODAL
     ================================== -->
     <div
         id="guestModal"
@@ -601,6 +672,76 @@
                 </button>
 
             </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+        PHOTO PREVIEW MODAL
+    ================================== -->
+    <div
+        id="photoModal"
+        class="modal photo-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pratinjau foto"
+        hidden
+    >
+
+        <div class="modal-content">
+
+            <button
+                type="button"
+                id="closePhotoModal"
+                class="modal-close"
+                aria-label="Tutup pratinjau"
+            >
+                &times;
+            </button>
+
+            <img id="photoModalImage" class="photo-modal-image" alt="">
+
+            <form id="photoForm">
+
+                <div class="form-group">
+                    <label for="photoTitle">Nama Foto</label>
+                    <input
+                        type="text"
+                        id="photoTitle"
+                        maxlength="100"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="photoDescription">Keterangan Foto</label>
+                    <textarea
+                        id="photoDescription"
+                        maxlength="300"
+                        rows="2"
+                    ></textarea>
+                </div>
+
+                <p id="photoMessage" role="status"></p>
+
+                <div class="photo-modal-actions">
+                    <button
+                        type="button"
+                        id="photoDeleteButton"
+                        class="card-delete-button"
+                    >
+                        Hapus Foto
+                    </button>
+
+                    <button type="submit" id="photoSaveButton">
+                        Simpan Perubahan
+                    </button>
+                </div>
+
+            </form>
 
         </div>
 

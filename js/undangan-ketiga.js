@@ -71,7 +71,7 @@ const romanticWords = [
 
 /* ==========================================
    4. CREATE WORD FLOW ANIMATION
-   TIDAK DIJALANKAN SAAT HALAMAN DIMUAT
+   NOT RUN ON PAGE LOAD
 ========================================== */
 
 let animasiLirikDibuat = false;
@@ -140,7 +140,8 @@ function updatePhoto() {
 
     const brightness = 0.65 + (progress * 0.35);
 
-    photo.style.filter =
+    // Applied to the container so the blurred backdrop changes together
+    photo.parentElement.style.filter =
         `grayscale(${100 - saturation}%) brightness(${brightness})`;
 
     if (lyricRain) {
@@ -203,9 +204,16 @@ playButton.addEventListener("click", async () => {
    9. UPDATE TIMELINE
 ========================================== */
 
+// Fill the played part of the slider
+function paintRange(input) {
+    const share = (input.value / input.max) * 100 || 0;
+    input.style.setProperty("--fill", share + "%");
+}
+
 audio.addEventListener("timeupdate", () => {
 
     timeline.value = audio.currentTime;
+    paintRange(timeline);
 
     currentTimeText.textContent =
         formatTime(audio.currentTime);
@@ -222,6 +230,7 @@ audio.addEventListener("timeupdate", () => {
 timeline.addEventListener("input", () => {
 
     audio.currentTime = Number(timeline.value);
+    paintRange(timeline);
 
     currentTimeText.textContent =
         formatTime(audio.currentTime);
@@ -238,16 +247,18 @@ timeline.addEventListener("input", () => {
 volume.addEventListener("input", () => {
 
     audio.volume = Number(volume.value);
+    paintRange(volume);
 
 });
 
 
 /* ==========================================
    12. INITIAL STATE
-   MUSIK TETAP BERHENTI
+   MUSIC STAYS STOPPED
 ========================================== */
 
 audio.volume = 0.7;
+paintRange(volume);
 
 audio.pause();
 audio.currentTime = 0;
@@ -282,13 +293,13 @@ document.addEventListener(
 
         console.log("Validasi berhasil. Memulai Halaman 3.");
 
-        // Mulai animasi tulisan
+        // Start the text animation
         buatAnimasiLirik();
 
-        // Atur kondisi awal foto dan nama
+        // Set the initial photo and name state
         updatePhoto();
 
-        // Mulai musik
+        // Start the music
         try {
 
             await audio.play();
@@ -363,10 +374,10 @@ function buatHujanPita() {
 
 function jalankanHujanPita() {
 
-    // Gelombang pertama
+    // First wave
     buatHujanPita();
 
-    // Gelombang kedua setelah 2 detik
+    // Second wave after 2 seconds
     setTimeout(() => {
 
         buatHujanPita();

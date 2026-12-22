@@ -102,9 +102,13 @@ const coupleNames = document.querySelectorAll(
    OPEN INVITATION + MUSIC
 ======================================== */
 
-function bukaHalamanUndangan() {
+function bukaHalamanUndangan(withAnimation) {
     if (cover) {
-        cover.style.display = "none";
+        if (withAnimation === true && window.playCoverExit) {
+            window.playCoverExit(cover);
+        } else {
+            cover.style.display = "none";
+        }
     }
 
     const cdSwitch = document.getElementById("cdSwitch");
@@ -167,7 +171,7 @@ document.addEventListener("touchstart", mulaiMusik, { once: true });
 // The Open Invitation button remains functional
 if (openInvitation) {
     openInvitation.addEventListener("click", function() {
-        bukaHalamanUndangan();
+        bukaHalamanUndangan(true);
     });
 }
 
@@ -224,16 +228,16 @@ const countdown =
 
 
         document.getElementById("days").innerText =
-            days >= 0 ? days : 0;
+            String(Math.max(days, 0)).padStart(2, "0");
 
         document.getElementById("hours").innerText =
-            hours >= 0 ? hours : 0;
+            String(Math.max(hours, 0)).padStart(2, "0");
 
         document.getElementById("minutes").innerText =
-            minutes >= 0 ? minutes : 0;
+            String(Math.max(minutes, 0)).padStart(2, "0");
 
         document.getElementById("seconds").innerText =
-            seconds >= 0 ? seconds : 0;
+            String(Math.max(seconds, 0)).padStart(2, "0");
 
 
         if (distance < 0) {
@@ -268,12 +272,6 @@ const guestName =
 
 
 if (guestName) {
-
-    const guestElement =
-        document.querySelector(".guest");
-}
-
-    if (guestName) {
     const guestElement = document.querySelector(".guest");
 
     if (guestElement) {
@@ -284,6 +282,13 @@ if (guestName) {
 
         guestElement.querySelector("strong").textContent =
             guestName.replace(/\+/g, " ");
+    }
+
+    // Prefill the guestbook name (the guest can still change it)
+    const guestNameInput = document.getElementById("guestName");
+
+    if (guestNameInput) {
+        guestNameInput.value = guestName.replace(/\+/g, " ").slice(0, 60);
     }
 }
 
@@ -372,6 +377,9 @@ function cekHalamanAktif() {
 
     slidePages.forEach(function(page, index) {
 
+        // Skip sections that are not displayed (for example an empty gallery)
+        if (page.hidden) return;
+
         const rect =
             page.getBoundingClientRect();
 
@@ -399,8 +407,6 @@ function cekHalamanAktif() {
 
     if (halamanTerbaik !== currentPage) {
         currentPage = halamanTerbaik;
-
-        closeDigitalCard(); // Close the card when changing pages
 
         updateSlideAnimation();
     }
@@ -471,46 +477,72 @@ const digitalCardContent = document.getElementById("digitalCardContent");
 const toggleDigitalCardText = document.getElementById("toggleDigitalCardText");
 const digitalCardArrow = document.getElementById("digitalCardArrow");
 
-// Function to close the digital card
-function closeDigitalCard() {
-    if (!toggleDigitalCard || !digitalCardContent) return;
+// Open or close a panel with a smooth height animation
+window.slidePanel = function (panel, open) {
+    if (panel.slideAnimation) panel.slideAnimation.cancel();
 
-    digitalCardContent.hidden = true;
-    toggleDigitalCard.classList.remove("is-open");
-    toggleDigitalCard.setAttribute("aria-expanded", "false");
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reduceMotion || !panel.animate) {
+        panel.hidden = !open;
+        return;
+    }
+
+    panel.hidden = false;
+
+    const full = panel.offsetHeight + "px";
+    const closed = { height: "0px", opacity: 0, overflow: "clip" };
+    const opened = { height: full, opacity: 1, overflow: "clip" };
+
+    const animation = panel.animate(
+        open ? [closed, opened] : [opened, closed],
+        { duration: open ? 650 : 420, easing: "cubic-bezier(.22,.8,.3,1)" }
+    );
+
+    panel.slideAnimation = animation;
+
+    animation.onfinish = function () {
+        panel.hidden = !open;
+        panel.slideAnimation = null;
+    };
+};
+
+function setDigitalCard(open) {
+    window.slidePanel(digitalCardContent, open);
+
+    toggleDigitalCard.classList.toggle("is-open", open);
+    toggleDigitalCard.setAttribute("aria-expanded", String(open));
 
     if (toggleDigitalCardText) {
-        toggleDigitalCardText.textContent = "BUKA KARTU DIGITAL";
+        toggleDigitalCardText.textContent = open
+            ? "TUTUP KARTU DIGITAL"
+            : "BUKA KARTU DIGITAL";
     }
 
     if (digitalCardArrow) {
-        digitalCardArrow.textContent = "↓";
+        digitalCardArrow.textContent = open ? "↑" : "↓";
     }
 }
 
 // Digital card open and close button
 if (toggleDigitalCard && digitalCardContent) {
     toggleDigitalCard.addEventListener("click", function () {
-        const isOpening = digitalCardContent.hidden;
-
-        digitalCardContent.hidden = !isOpening;
-
-        toggleDigitalCard.classList.toggle("is-open", isOpening);
-        toggleDigitalCard.setAttribute(
-            "aria-expanded",
-            String(isOpening)
+        setDigitalCard(
+            toggleDigitalCard.getAttribute("aria-expanded") !== "true"
         );
-
-        if (toggleDigitalCardText) {
-            toggleDigitalCardText.textContent = isOpening
-                ? "TUTUP KARTU DIGITAL"
-                : "BUKA KARTU DIGITAL";
-        }
-
-        if (digitalCardArrow) {
-            digitalCardArrow.textContent = isOpening ? "↑" : "↓";
-        }
     });
+
+    // Close the card once the visitor has scrolled back up past it.
+    // It is already below the screen by then, so the page never jumps.
+    window.addEventListener("scroll", function () {
+        if (toggleDigitalCard.getAttribute("aria-expanded") !== "true") return;
+
+        if (toggleDigitalCard.getBoundingClientRect().top > window.innerHeight) {
+            setDigitalCard(false);
+        }
+    }, { passive: true });
 }
 
 
@@ -548,68 +580,129 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /* ========================================
-   DIGITAL GIFT - SALIN NOMOR REKENING
+   DIGITAL GIFT - COPY ACCOUNT NUMBER
 ======================================== */
 
-document.querySelectorAll(".copy-account").forEach(function (element) {
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (error) {
+        // Fallback for in-app browsers without clipboard access
+        const field = document.createElement("textarea");
 
-    element.style.cursor = "pointer";
+        field.value = text;
+        field.readOnly = true;
+        field.style.cssText = "position:fixed;top:0;opacity:0";
+        document.body.appendChild(field);
+        field.select();
 
-    element.addEventListener("click", async function () {
+        const copied = document.execCommand("copy");
 
-        const nomorRekening = element.dataset.copy;
-
-        try {
-            await navigator.clipboard.writeText(nomorRekening);
-
-            const teksAwal = element.textContent.trim();
-
-            element.textContent = "Berhasil disalin!";
-
-            setTimeout(function () {
-                element.textContent = teksAwal;
-            }, 1500);
-
-        } catch (error) {
-            alert("Nomor rekening: " + nomorRekening);
-        }
-
-    });
-
-});
-
-/* DIGITAL GIFT - SALIN NOMOR REKENING */
+        field.remove();
+        return copied;
+    }
+}
 
 document.querySelectorAll(".copy-account").forEach(function (element) {
+    const icon = element.querySelector(".copy-icon");
+    let resetTimer;
 
-    element.addEventListener("click", async function () {
+    element.setAttribute("role", "button");
+    element.tabIndex = 0;
 
-        const nomorRekening = element.dataset.copy;
+    async function copyNumber() {
+        const accountNumber = element.dataset.copy;
 
-        try {
-            await navigator.clipboard.writeText(nomorRekening);
-
-            const icon = element.querySelector(".copy-icon");
-
-            if (icon) {
-                icon.textContent = "✓";
-
-                setTimeout(function () {
-                    icon.textContent = "📋";
-                }, 1500);
-            }
-
-        } catch (error) {
-            alert("Silakan salin nomor rekening ini:\n" + nomorRekening);
+        if (!(await copyText(accountNumber))) {
+            alert("Silakan salin nomor rekening ini:\n" + accountNumber);
+            return;
         }
 
-    });
+        // Only the icon changes, so the number is never lost
+        element.classList.add("is-copied");
+        if (icon) icon.textContent = "✓ Tersalin";
 
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+            element.classList.remove("is-copied");
+            if (icon) icon.textContent = "📋";
+        }, 1600);
+    }
+
+    element.addEventListener("click", copyNumber);
+    element.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            copyNumber();
+        }
+    });
 });
 
 
+/* ========================================
+   SAVE TO CALENDAR
+======================================== */
 
-/* POPUP QRIS AMAR-MARIAM */
+(function () {
+    const button = document.getElementById("saveCalendar");
+
+    if (!button) return;
+
+    function stamp(date) {
+        return new Date(date).toISOString().replace(/[-:]|\.\d{3}/g, "");
+    }
+
+    const start = stamp(config.acara.tanggalCountdown);
+    const end = stamp(config.acara.tanggalSelesai);
+    const title = "Pernikahan " + config.pria.nama + " & " + config.wanita.nama;
+    const place = config.resepsi.tempat + ", " + config.resepsi.alamat;
+    const details =
+        "Akad: " + config.akad.waktu +
+        "\nResepsi: " + config.resepsi.waktu +
+        "\nLokasi: " + config.lokasi.googleMaps;
+
+    button.href =
+        "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        "&text=" + encodeURIComponent(title) +
+        "&dates=" + start + "/" + end +
+        "&location=" + encodeURIComponent(place) +
+        "&details=" + encodeURIComponent(details);
+
+    // Apple devices open .ics files directly in the Calendar app
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) {
+        const escapeText = function (text) {
+            return text
+                .replace(/[\\;,]/g, "\\$&")
+                .replace(/\n/g, "\\n");
+        };
+
+        const calendar = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Amar Mariam//Undangan//ID",
+            "BEGIN:VEVENT",
+            "UID:" + start + "-amar-mariam@undangan-online",
+            "DTSTAMP:" + stamp(Date.now()),
+            "DTSTART:" + start,
+            "DTEND:" + end,
+            "SUMMARY:" + escapeText(title),
+            "LOCATION:" + escapeText(place),
+            "DESCRIPTION:" + escapeText(details),
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+
+        button.href = URL.createObjectURL(
+            new Blob([calendar], { type: "text/calendar" })
+        );
+        button.download = "Pernikahan-Amar-Mariam.ics";
+        button.removeAttribute("target");
+    }
+})();
+
+
+/* AMAR-MARIAM QRIS POPUP */
 (function () {
     const modal = document.getElementById("qrisModal");
 
@@ -617,6 +710,9 @@ document.querySelectorAll(".copy-account").forEach(function (element) {
         console.warn("Elemen qrisModal tidak ditemukan.");
         return;
     }
+
+    // Move the popup out of its section so nothing can cover it
+    document.body.appendChild(modal);
 
     function bukaQris() {
         modal.classList.add("is-open");
@@ -655,3 +751,4 @@ document.querySelectorAll(".copy-account").forEach(function (element) {
         }
     });
 })();
+

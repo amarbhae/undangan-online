@@ -85,7 +85,7 @@
         font-size: 35px;
         color: #b6925a;
     }
-/* Mendekatkan nama Arab */
+/* Move the Arabic names closer together */
 .cover #coverBride {
     position: relative;
     top: -15px;
@@ -2648,14 +2648,14 @@
         font-size: 0.65em;
         line-height: 1;
     }
-    /* Mendekatkan tulisan Mariam pada cover utama */
+    /* Move the Mariam text closer on the main cover */
     .nama-cover #coverBride {
         display: block !important;
         position: relative;
         top: -15px;
     }
 
-/* DIGITAL GIFT - EFEK KLIK SALIN */
+/* DIGITAL GIFT - COPY CLICK EFFECT */
 
 .copy-account {
     cursor: pointer;
@@ -2671,7 +2671,7 @@
     transform: scale(0.95);
 }
 
-/* DIGITAL GIFT - IKON SALIN */
+/* DIGITAL GIFT - COPY ICON */
 
 .copy-account {
     display: flex;
@@ -2699,12 +2699,12 @@
 .copy-account:active {
     transform: scale(0.96);
 }
-/* Menggeser isi kartu Dana dan SeaBank */
+/* Shift the contents of the Dana and SeaBank card */
 .digital-card-amar-mariam .digital-card-middle {
     transform: translateY(-40px);
 }
 
-/* TOMBOL QR PADA KARTU DIGITAL */
+/* QR BUTTON ON THE DIGITAL CARD */
 .digital-card-qr-button {
     position: relative;
     z-index: 5;
@@ -2732,7 +2732,7 @@
     transform: scale(0.95);
 }
 
-/* POPUP QRIS */
+/* QRIS POPUP */
 .qris-modal {
     display: none;
     position: fixed;
@@ -2826,10 +2826,10 @@
 }
 
 /* ========================================
-   PERBAIKAN UKURAN POPUP QRIS
+   QRIS POPUP SIZE FIX
 ======================================== */
 
-/* Latar belakang popup */
+/* Popup background */
 .qris-modal {
     position: fixed;
     inset: 0;
@@ -2846,7 +2846,7 @@
     z-index: 9999;
 }
 
-/* Popup / canvas cokelat QRIS */
+/* Popup / brown QRIS canvas */
 .qris-modal-box {
     position: relative;
 
@@ -2864,7 +2864,7 @@
     border-radius: 20px;
 }
 
-/* Gambar QRIS */
+/* QRIS image */
 .qris-modal-image {
     display: block;
 
@@ -2876,20 +2876,20 @@
     object-fit: contain;
 }
 
-/* Popup ketika dibuka */
+/* Popup when opened */
 .qris-modal.is-open {
     display: flex;
 }
-/* Menggeser nama Siti Alviah sedikit ke atas */
+/* Shift the name Siti Alviah slightly upward */
 .digital-card-siti-alviah .digital-card-holder {
     position: relative;
     top: -20px;
-}/* Memperbesar tulisan Arab Amar */
+}/* Enlarge the Arabic text for Amar */
 #closingGroom {
     font-size: 32px !important;
 }
 
-/* Memperbesar tulisan Arab Mariam */
+/* Enlarge the Arabic text for Mariam */
 #closingBride {
     font-size: 32px !important;
 }
@@ -2899,8 +2899,8 @@
 
 
 /* =====================================================
-   FLOATING BOTTOM NAVIGATION - COKELAT & CREAM
-   Dipakai bersama pada halaman undangan 1 dan 2.
+   FLOATING BOTTOM NAVIGATION - BROWN & CREAM
+   Shared by invitation pages 1 and 2.
 ===================================================== */
 
 .bottom-nav {
@@ -3019,12 +3019,12 @@ body.invitation-open .bottom-nav {
     scroll-margin-bottom: 100px;
 }
 
-/* Beri ruang bawah agar navbar tidak menutupi isi halaman. */
+/* Add bottom space so the navbar does not cover the page content. */
 body.invitation-open #mainContent {
     padding-bottom: 85px;
 }
 
-/* Tombol pemilih musik diposisikan sedikit di atas navbar. */
+/* The music switcher button sits slightly above the navbar. */
 body.invitation-open .music-switcher {
     bottom: 88px !important;
 }
@@ -3071,8 +3071,8 @@ body.invitation-open .music-switcher {
 
 
 /* =====================================================
-   PENYESUAIAN NAVBAR: SEJAJAR DENGAN TOMBOL CD
-   Navbar di kanan bawah, CD tepat di atasnya.
+   NAVBAR ADJUSTMENT: ALIGNED WITH THE CD BUTTON
+   Navbar at the bottom right, CD directly above it.
 ===================================================== */
 
 body.invitation-open .bottom-nav {
@@ -3095,8 +3095,8 @@ body.invitation-open .music-switcher {
     transform: none !important;
 }
 
-/* Ruang di bagian akhir agar teks berjalan tidak tertutup navbar.
-   Teks watermark tetap berjalan seperti sebelumnya. */
+/* Space at the end so the navbar does not cover the running text.
+   The watermark text keeps running as before. */
 body.invitation-open .watermark-undangan {
     padding-bottom: 88px !important;
     box-sizing: border-box;
@@ -3148,8 +3148,8 @@ body.invitation-open #mainContent {
 
 
 /* =====================================================
-   FINAL NAVBAR + CD: SATU BARIS HORIZONTAL
-   Navbar berada di kiri, tombol CD di kanan.
+   FINAL NAVBAR + CD: ONE HORIZONTAL ROW
+   Navbar on the left, CD button on the right.
 ===================================================== */
 
 body.invitation-open .bottom-nav {
@@ -3210,8 +3210,8 @@ body.invitation-open .music-switcher .cd-switch {
     margin: 0 !important;
 }
 
-/* Ruang setelah teks berjalan agar teks tidak tertutup kontrol
-   saat pengunjung mencapai ujung paling bawah halaman. */
+/* Space after the running text so the controls do not cover it
+   when the visitor reaches the very bottom of the page. */
 body.invitation-open .watermark-undangan {
     padding-bottom: 100px !important;
     box-sizing: border-box !important;
@@ -3285,33 +3285,33 @@ body.invitation-open #mainContent {
 
 
 /* =====================================================
-   POSISI AKHIR: NAVBAR + CD DI ATAS TEKS BERJALAN
-   Teks puisi tetap menjadi elemen paling bawah halaman.
+   FINAL POSITION: NAVBAR + CD ABOVE THE RUNNING TEXT
+   The poem text remains the bottommost element of the page.
 ===================================================== */
 
-/* Turunkan navbar sedikit agar lebih sejajar dengan teks berjalan. */
+/* Lower the navbar slightly to align better with the running text. */
 body.invitation-open .bottom-nav {
     bottom: 72px !important;
 }
 
-/* CD tetap sejajar satu baris dengan navbar. */
+/* The CD stays in the same row as the navbar. */
 body.invitation-open .music-switcher {
     bottom: 72px !important;
 }
 
-/* Hilangkan ruang bawah yang terlalu besar agar teks berjalan
-   berada dekat ujung paling bawah halaman saat scroll selesai. */
+/* Remove the oversized bottom space so the running text
+   sits near the very bottom of the page when scrolling ends. */
 body.invitation-open .watermark-undangan {
     padding-bottom: 14px !important;
     margin-bottom: 0 !important;
 }
 
-/* Pastikan teks berjalan tidak terpotong oleh footer. */
+/* Make sure the footer does not cut off the running text. */
 .watermark-undangan {
     overflow: hidden;
 }
 
-/* Penyesuaian layar ponsel. */
+/* Mobile screen adjustments. */
 @media (max-width: 600px) {
     body.invitation-open .bottom-nav {
         bottom: 68px !important;
@@ -3335,8 +3335,8 @@ body.invitation-open .watermark-undangan {
 
 
 /* =====================================================
-   GELEMBUNG LOVE MELAYANG
-   Efek dekoratif; tidak menghalangi tombol atau teks.
+   FLOATING LOVE BUBBLES
+   Decorative effect; does not block buttons or text.
 ===================================================== */
 .love-bubble-layer {
     position: fixed;
@@ -3375,9 +3375,9 @@ body.invitation-open .watermark-undangan {
 
 
 /* =====================================================
-   NAVBAR + CD DINAMIS: BAWAH LAYAR / DI ATAS TEKS BERJALAN
-   Normal: paling bawah layar. Saat mencapai akhir halaman:
-   naik agar berada tepat di atas teks berjalan.
+   DYNAMIC NAVBAR + CD: SCREEN BOTTOM / ABOVE THE RUNNING TEXT
+   Normal: at the very bottom of the screen. At the end of the page:
+   move up to sit directly above the running text.
 ===================================================== */
 body.invitation-open .bottom-nav,
 body.invitation-open .music-switcher {
@@ -3385,7 +3385,7 @@ body.invitation-open .music-switcher {
     bottom: 20px !important;
 }
 
-/* Aktif hanya ketika pengunjung sudah mencapai ujung halaman. */
+/* Active only when the visitor has reached the end of the page. */
 body.invitation-open.invitation-at-end .bottom-nav,
 body.invitation-open.invitation-at-end .music-switcher {
     bottom: 72px !important;
@@ -3412,8 +3412,8 @@ body.invitation-open.invitation-at-end .music-switcher {
 
 
 /* =========================================
-   PENYESUAIAN AYAT - KHUSUS HALAMAN PERTAMA
-   Menyamakan ukuran dengan halaman kedua
+   VERSE ADJUSTMENTS - FIRST PAGE ONLY
+   Match the size used on the second page
 ========================================= */
 
 .halaman-pertama .quote-section .quote-arab h1 {
@@ -3443,8 +3443,8 @@ body.invitation-open.invitation-at-end .music-switcher {
     }
 }
 /* =========================================
-   MENYAMAKAN TERJEMAHAN AYAT
-   HALAMAN PERTAMA DENGAN HALAMAN KEDUA
+   MATCH THE VERSE TRANSLATION
+   ON THE FIRST PAGE WITH THE SECOND PAGE
    ========================================= */
 
 .halaman-pertama .quote-section .quote-arab h5 {
@@ -3463,7 +3463,7 @@ body.invitation-open.invitation-at-end .music-switcher {
     text-align: center;
 }
 
-/* Tampilan HP */
+/* Mobile view */
 @media (max-width: 600px) {
     .halaman-pertama .quote-section .quote-arab h5 {
         max-width: 700px;
@@ -3476,14 +3476,14 @@ body.invitation-open.invitation-at-end .music-switcher {
         margin-top: 20px;
     }
 }
-/* Menyamakan ukuran tulisan Arab QS. Ar-Rum ayat 21 saja */
+/* Match only the Arabic text size of QS. Ar-Rum verse 21 */
 body.halaman-pertama .quote-section .quote-arab h1,
 body.undangan-kedua .quote-section .quote-arab h1 {
-    font-size: 41px !important;
+    font-size: 40px !important;
     line-height: 2 !important;
 }
 
-/* Khusus tampilan HP */
+/* Mobile view only */
 @media (max-width: 600px) {
     body.halaman-pertama .quote-section .quote-arab h1,
     body.undangan-kedua .quote-section .quote-arab h1 {

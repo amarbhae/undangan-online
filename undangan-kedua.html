@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Undangan Pernikahan</title>
+    <title>Undangan Pernikahan Amar & Mariam</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
 </head>
 
 <body class="undangan-kedua">
@@ -15,7 +16,7 @@
     <!-- OPENING PAGE -->
     <section class="cover" id="cover">
         <div class="cover-content">
-            <h1>بسم الله الرحمن الرحيم</h1>
+            <h1 class="bismillah">بسم الله الرحمن الرحيم</h1>
             <p class="subtitle">THE WEDDING OF</p>
 
             <h1>
@@ -71,11 +72,15 @@
             <div class="couple">
                 <div class="person">
                     <h4>Mempelai Wanita</h4>
+                    <div class="photo-frame">
                     <img
                         src="assets/images/wanita.jpg"
                         alt="Mempelai Wanita"
                         class="couple-photo"
                     >
+                        <span class="frame-light" aria-hidden="true"></span>
+                        <span class="frame-light is-soft" aria-hidden="true"></span>
+                    </div>
 
                     <h3 id="brideName">Siti Mariam</h3>
                     <p id="brideParents">
@@ -89,11 +94,15 @@
 
                 <div class="person groom-person">
                     <h4>Mempelai Pria</h4>
+                    <div class="photo-frame">
                     <img
                         src="assets/images/pria.jpg"
                         alt="Mempelai Pria"
                         class="couple-photo groom-photo"
                     >
+                        <span class="frame-light" aria-hidden="true"></span>
+                        <span class="frame-light is-soft" aria-hidden="true"></span>
+                    </div>
 
                     <h3 id="groomName">Amar Ma'ruf N.M</h3>
                     <p id="groomParents">
@@ -164,6 +173,11 @@
                     <span>Google Maps</span>
                 </div>
             </a>
+
+            <a href="#" id="saveCalendar" class="calendar-button" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg>
+                <span>SIMPAN KE KALENDER</span>
+            </a>
         </section>
 
         <!-- EVENT DETAILS -->
@@ -200,6 +214,13 @@
                     <span>LIHAT LOKASI</span>
                 </a>
             </div>
+        </section>
+
+        <!-- PHOTO GALLERY (FILLED FROM THE ADMIN ALBUM, HIDDEN WHILE EMPTY) -->
+        <section class="section gallery-section" id="galeri" hidden>
+            <p class="subtitle">OUR MOMENTS</p>
+            <h2>Galeri Foto</h2>
+            <div class="gallery-grid" id="galleryGrid"></div>
         </section>
 
         <!-- GUESTBOOK -->
@@ -447,7 +468,7 @@
        ->SC QRIS
     </span>
 
-    <!-- TOMBOL QRIS -->
+    <!-- QRIS BUTTON -->
     <button
         type="button"
         class="digital-card-qr-button"
@@ -578,7 +599,6 @@
 
 </div>
 <!-- END DIGITAL CARD SECTION -->
-<div>
             </div>
         </section>
 
@@ -601,6 +621,7 @@
 <footer class="watermark-undangan">
     <div class="puisi-track">
         <div class="puisi-teks">
+            <span class="judul-puisi">Mahabbah —</span>
 
             <span>Aku pernah mengira bahwa cinta adalah tentang memiliki, tentang seseorang yang menetap dan tak pernah pergi. Namun sejarah mengajarkanku sesuatu yang lebih dalam: bahwa hati yang paling penuh cinta adalah hati yang tidak pernah melupakan Tuhannya.</span>
 
@@ -608,7 +629,7 @@
 
             <span>Maka jika aku mencintaimu, izinkan cinta ini menjadi jalan untuk memperbaiki diri. Bukan menjadikanmu tujuan dari segala-galanya, sebab hanya Allah yang pantas menjadi tujuan tertinggi.</span>
 
-            <span>Aku ingin kita saling menggenggam  dalam kebaikan, saling menguatkan ketika iman melemah, saling mengingatkan ketika dunia melalaikan, dan selalu mendoakan bahkan ketika kita saling tak mengetahuinya.</span>
+           <span>Aku ingin kita saling menggenggam  dalam kebaikan, saling menguatkan ketika iman melemah, saling mengingatkan ketika dunia melalaikan, dan selalu mendoakan bahkan ketika kita saling tak mengetahuinya.</span>
 
             <span>karena mahabbah bukan sekadar rasa yang bersemayam di dada, melainkan ketulusan yang mengantarkan dua insan untuk semakin mengenal, semakin bersyukur, dan semakin dekat kepada Sang pencipta.</span>
         </div>
@@ -640,6 +661,9 @@
     <!-- MAIN SCRIPT: CALLED ONLY ONCE -->
     <script src="js/config-kedua.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/love-bubbles.js"></script>
+    <script type="module" src="js/gallery.js"></script>
     <script src="js/navbar-cd-dinamis.js"></script>
 
 <script>
@@ -768,7 +792,7 @@
         nav.querySelectorAll(".bottom-nav-link")
     );
 
-    // Klik navbar tanpa menambah riwayat tombol Back
+    // Navbar clicks do not add entries to the Back button history
     links.forEach(function (link) {
         link.addEventListener("click", function (event) {
             event.preventDefault();

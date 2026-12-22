@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // =========================================
-    // 1. ELEMENT MUSIC SWITCHER
+    // 1. MUSIC SWITCHER ELEMENTS
     // =========================================
 
     const musicSwitcher = document.querySelector(".music-switcher");
@@ -14,17 +14,30 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+    // Keep the guest name when moving between the three pages
+    const guestName = new URLSearchParams(window.location.search).get("to");
+
+    if (guestName) {
+        musicSwitcher.querySelectorAll(".music-page-link").forEach(function (link) {
+            const url = new URL(link.getAttribute("href"), window.location.href);
+
+            url.searchParams.set("to", guestName);
+            link.href = url.href;
+        });
+    }
+
+
     // =========================================
-    // 2. KONFIGURASI ADMIN
+    // 2. ADMIN CONFIGURATION
     // =========================================
 
-    // URL otomatis menyesuaikan Live Server dan GitHub Pages
+    // The URL adapts automatically to Live Server and GitHub Pages
     const adminURL = new URL(
         "./admin/index.html",
         window.location.href
     ).href;
 
-    // Waktu menahan CD untuk membuka popup admin
+    // How long to hold the CD to open the admin popup
     const LONG_PRESS_DURATION = 3000;
 
     let longPressTimer = null;
@@ -32,7 +45,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 3. CSS POPUP ADMIN
+    // 3. ADMIN POPUP CSS
     // =========================================
 
     const adminStyle = document.createElement("style");
@@ -229,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 4. MEMBUAT POPUP ADMIN
+    // 4. CREATE THE ADMIN POPUP
     // =========================================
 
     const adminOverlay = document.createElement("div");
@@ -288,7 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 5. ELEMENT POPUP
+    // 5. POPUP ELEMENTS
     // =========================================
 
     const adminCloseButton = adminOverlay.querySelector(
@@ -301,7 +314,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 6. FUNGSI MEMBUKA POPUP ADMIN
+    // 6. FUNCTION TO OPEN THE ADMIN POPUP
     // =========================================
 
     function openAdminPrompt() {
@@ -316,7 +329,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 7. FUNGSI MENUTUP POPUP ADMIN
+    // 7. FUNCTION TO CLOSE THE ADMIN POPUP
     // =========================================
 
     function closeAdminPrompt() {
@@ -331,7 +344,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================================
-    // 8. TUTUP POPUP DENGAN TOMBOL X
+    // 8. CLOSE THE POPUP WITH THE X BUTTON
     // =========================================
 
     adminCloseButton.addEventListener(
@@ -349,8 +362,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 adminSlider.addEventListener("input", function () {
 
-    console.log("Nilai slider:", adminSlider.value);
-
     if (Number(adminSlider.value) >= 90) {
 
         adminSlider.value = 100;
@@ -367,7 +378,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 10. MENUTUP POPUP JIKA KLIK DI LUAR
+    // 10. CLOSE THE POPUP WHEN CLICKING OUTSIDE
     // =========================================
 
     adminOverlay.addEventListener(
@@ -385,7 +396,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 11. MENUTUP POPUP DENGAN TOMBOL ESC
+    // 11. CLOSE THE POPUP WITH THE ESC KEY
     // =========================================
 
     document.addEventListener(
@@ -403,7 +414,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 12. MULAI TIMER SAAT CD DITEKAN
+    // 12. START THE TIMER WHEN THE CD IS PRESSED
     // =========================================
 
     function startLongPress() {
@@ -427,7 +438,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 13. MEMBATALKAN TIMER
+    // 13. CANCEL THE TIMER
     // =========================================
 
     function cancelLongPress() {
@@ -440,14 +451,14 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 14. EVENT SAAT CD DITEKAN
+    // 14. CD PRESS EVENT
     // =========================================
 
     musicSwitcherToggle.addEventListener(
         "pointerdown",
         function (event) {
 
-            // Hanya tombol utama mouse atau sentuhan
+            // Primary mouse button or touch only
             if (event.button !== 0) {
                 return;
             }
@@ -459,7 +470,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 15. EVENT SAAT CD DILEPAS
+    // 15. CD RELEASE EVENT
     // =========================================
 
     document.addEventListener(
@@ -473,7 +484,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 16. EVENT SAAT SENTUHAN DIBATALKAN
+    // 16. TOUCH CANCEL EVENT
     // =========================================
 
     document.addEventListener(
@@ -487,7 +498,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 17. EVENT SAAT POINTER KELUAR DARI CD
+    // 17. POINTER LEAVES THE CD EVENT
     // =========================================
 
     musicSwitcherToggle.addEventListener(
@@ -501,15 +512,15 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 18. KLIK BIASA CD
+    // 18. NORMAL CD CLICK
     // =========================================
 
     musicSwitcherToggle.addEventListener(
         "click",
         function (event) {
 
-            // Jika sebelumnya menahan CD,
-            // jangan jalankan menu musik.
+            // If the CD was just held down,
+            // do not run the music menu.
             if (longPressTriggered) {
 
                 event.preventDefault();
@@ -521,7 +532,7 @@ adminSlider.addEventListener("input", function () {
 
             }
 
-            // Klik biasa tetap membuka/menutup menu musik
+            // A normal click still opens/closes the music menu
             const isOpen = musicSwitcher.classList.toggle(
                 "is-open"
             );
@@ -536,21 +547,21 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 19. KLIK DI LUAR MENU MUSIK
+    // 19. CLICK OUTSIDE THE MUSIC MENU
     // =========================================
 
     document.addEventListener(
         "click",
         function (event) {
 
-            // Jangan menutup popup saat berinteraksi
-            // dengan isi popup admin.
+            // Do not close the popup while interacting
+            // with the admin popup content.
             if (adminOverlay.contains(event.target)) {
                 return;
             }
 
-            // Jika klik di luar music switcher,
-            // tutup menu musik.
+            // If the click is outside the music switcher,
+            // close the music menu.
             if (!musicSwitcher.contains(event.target)) {
 
                 musicSwitcher.classList.remove("is-open");
@@ -567,7 +578,7 @@ adminSlider.addEventListener("input", function () {
 
 
     // =========================================
-    // 20. KONDISI AWAL MENU MUSIK
+    // 20. INITIAL MUSIC MENU STATE
     // =========================================
 
     musicSwitcherToggle.setAttribute(

@@ -16,7 +16,9 @@ const weddingConfig = {
 
     acara: {
         tanggal: "Sabtu, 9 Januari 2027",
-        tanggalCountdown: "2027-01-09T08:00:00+07:00"
+        tanggalCountdown: "2027-01-09T09:00:00+07:00",
+        // Used only by the "Save to Calendar" button
+        tanggalSelesai: "2027-01-09T16:00:00+07:00"
     },
 
     akad: {

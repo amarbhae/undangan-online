@@ -21,6 +21,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const kehadiranInput = document.getElementById("kehadiranUcapan");
     const ucapanInput = document.getElementById("isiUcapan");
 
+    // Prefill the name from the invitation link
+    const guestName = new URLSearchParams(window.location.search).get("to");
+
+    if (guestName) {
+        namaInput.value = guestName.slice(0, 60);
+    }
+
     const pesanError = document.getElementById("pesanError");
     const formBerhasil = document.getElementById("ucapanBerhasil");
     const tombolBuka = document.getElementById("bukaHalaman");
@@ -201,7 +208,10 @@ if (sudahDiizinkan || sudahTerkirim) {
         // Open the page
         document.body.classList.remove("menunggu-validasi");
 
-        overlay.style.display = "none";
+        overlay.classList.add("is-leaving");
+        setTimeout(function () {
+            overlay.style.display = "none";
+        }, 700);
         document.body.style.overflow = "";
 
         // Start the music and animations

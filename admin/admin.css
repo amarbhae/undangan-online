@@ -1,5 +1,5 @@
 /* =========================================
-1. RESET DAN DASAR
+1. RESET AND BASE
 ========================================= */
 
 *,
@@ -105,7 +105,7 @@ button:disabled {
 
 
 /* =========================================
-3. FORM UMUM
+3. SHARED FORMS
 ========================================= */
 
 .form-group {
@@ -156,7 +156,7 @@ button:disabled {
 
 
 /* =========================================
-4. TOMBOL UMUM
+4. SHARED BUTTONS
 ========================================= */
 
 button[type="submit"],
@@ -215,7 +215,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-5. STRUKTUR DASHBOARD & DRAWER
+5. DASHBOARD LAYOUT & DRAWER
 ========================================= */
 
 #dashboardArea {
@@ -361,7 +361,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-6. KONTEN UTAMA & HEADER
+6. MAIN CONTENT & HEADER
 ========================================= */
 
 .main-content {
@@ -422,7 +422,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-7. STATISTIK TAMU
+7. GUEST STATISTICS
 ========================================= */
 
 .statistics {
@@ -519,7 +519,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-8. KARTU KONTEN & FORM
+8. CONTENT CARDS & FORMS
 ========================================= */
 
 .content-card {
@@ -569,7 +569,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-9. PENCARIAN & DAFTAR TAMU
+9. SEARCH & GUEST LIST
 ========================================= */
 
 .search-box {
@@ -600,23 +600,23 @@ button[type="submit"]:hover,
     width: 100%;
     gap: 8px;
 
-    /* Batas tinggi daftar tamu */
+    /* Guest list height limit */
     max-height: 520px;
 
-    /* Scroll otomatis jika daftar terlalu panjang */
+    /* Scroll automatically when the list is too long */
     overflow-y: auto;
     overflow-x: hidden;
 
-    /* Ruang untuk scrollbar */
+    /* Space for the scrollbar */
     padding: 3px 8px 3px 0;
 
-    /* Scroll lebih nyaman */
+    /* More comfortable scrolling */
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: #C8B5D5 #FFFCF6;
 }
 
-/* Tampilan scrollbar Chrome, Edge, dan browser sejenis */
+/* Scrollbar appearance in Chrome, Edge, and similar browsers */
 .guest-list::-webkit-scrollbar {
     width: 7px;
 }
@@ -636,7 +636,7 @@ button[type="submit"]:hover,
 }
 
 
-/* Kartu tamu: nama, link, status, dan edit sejajar */
+/* Guest card: name, link, status, and edit button in one row */
 .guest-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -758,7 +758,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-10. ALBUM FOTO & WISHLIST
+10. PHOTO ALBUM & WISHLIST
 ========================================= */
 
 #albumImage {
@@ -895,7 +895,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-11. MODAL DETAIL TAMU
+11. GUEST DETAIL MODAL
 ========================================= */
 
 .modal {
@@ -996,7 +996,7 @@ button[type="submit"]:hover,
 
 
 /* =========================================
-12. RESPONSIVE TABLET & HP
+12. RESPONSIVE TABLET & MOBILE
 ========================================= */
 
 @media (max-width: 1000px) {
@@ -1204,7 +1204,7 @@ button[type="submit"]:hover,
         padding: 23px 17px;
     }
 }/* =========================================
-   TOMBOL KEMBALI KE UNDANGAN
+   BACK TO INVITATION BUTTON
 ========================================= */
 
 .header-actions {
@@ -1253,7 +1253,7 @@ button[type="submit"]:hover,
     text-decoration: underline;
 }
 
-/* Tampilan HP */
+/* Mobile view */
 @media (max-width: 700px) {
     .header-actions {
         gap: 6px;
@@ -1265,7 +1265,7 @@ button[type="submit"]:hover,
 }
 
 /* =========================================
-   BATAS TINGGI DAFTAR TAMU RESPONSIVE
+   RESPONSIVE GUEST LIST HEIGHT LIMIT
 ========================================= */
 
 @media (max-width: 700px) {
@@ -1274,3 +1274,407 @@ button[type="submit"]:hover,
         overflow-y: auto;
     }
 }
+
+
+/* =====================================================
+   REFINED DESIGN AND TRANSITIONS
+===================================================== */
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-weight: 600;
+    src: url("../assets/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+.login-card h1,
+.dashboard-header h1,
+.section-heading h2,
+.modal-content h2,
+.stat-card h2,
+.sidebar-brand h2 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+}
+
+.login-card h1 { font-size: 34px; }
+.dashboard-header h1 { font-size: 34px; margin-bottom: 2px; }
+.section-heading h2 { font-size: 25px; margin-bottom: 2px; }
+.stat-card h2 { font-size: 36px; line-height: 1; }
+.sidebar-brand h2 { font-size: 20px; margin-bottom: 0; }
+
+.dashboard-header p,
+.section-heading p,
+.sidebar-brand p,
+.menu-heading,
+.stat-card p {
+    font-size: 13px;
+    color: #756880;
+}
+
+.login-area {
+    background: linear-gradient(150deg, #bfa5d4, #eadff0 55%, #f8f3ea);
+}
+
+.login-card { animation: panelIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* 16px stops iPhones from zooming in when a field is tapped */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.search-box input {
+    min-height: 48px;
+    font-size: 16px;
+    background: #fbf8fc;
+}
+
+button[type="submit"],
+#addGuestButton,
+#uploadAlbumButton,
+#addWishlistButton {
+    min-height: 48px;
+    background: linear-gradient(120deg, #8d6cab, #6f5190);
+    font-size: 15px;
+    box-shadow: 0 8px 20px rgba(111, 81, 144, 0.24);
+}
+
+button[type="submit"]:hover,
+#addGuestButton:hover,
+#uploadAlbumButton:hover,
+#addWishlistButton:hover {
+    background: linear-gradient(120deg, #7d5c9b, #5f4380);
+}
+
+button:active { transform: scale(0.97); }
+
+:focus-visible {
+    outline: 3px solid #8d6cab;
+    outline-offset: 2px;
+}
+
+.stat-card {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.stat-card.active {
+    border-color: #8d6cab;
+    box-shadow: 0 10px 26px rgba(111, 81, 144, 0.18);
+}
+
+/* Menu pages and cards slide in when they become visible */
+.dashboard-section:not([hidden]) > * {
+    animation: panelIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.dashboard-section > :nth-child(2) { animation-delay: 0.07s; }
+.dashboard-section > :nth-child(3) { animation-delay: 0.14s; }
+
+.album-card,
+.wishlist-card {
+    animation: panelIn 0.45s ease both;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.album-card:hover,
+.wishlist-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(83, 65, 96, 0.14);
+}
+
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+.sidebar { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.45s; visibility: hidden; }
+.sidebar.drawer-open { visibility: visible; }
+.sidebar-link { min-height: 46px; font-size: 15px; }
+
+.modal { animation: modalFade 0.25s ease; }
+.modal-content { animation: modalIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+@keyframes modalFade {
+    from { opacity: 0; }
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(26px) scale(0.95); }
+}
+
+.modal-actions button { min-height: 46px; font-size: 15px; }
+
+/* ---------- Guest rows ---------- */
+
+.guest-card {
+    border: 1px solid #eee6f1;
+    border-radius: 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.guest-card:hover { border-color: #bfa5d4; }
+.guest-name-button { min-height: 34px; font-size: 15px; color: #5f4380; }
+.guest-status { font-size: 12px; }
+.guest-owner-label { font-size: 12px; color: #756880; }
+.guest-link { font-size: 12px; color: #79559a; }
+.edit-icon-button { width: 36px; height: 36px; font-size: 15px; }
+
+/* ---------- Album and wishlist ---------- */
+
+.album-card h3,
+.wishlist-card h3 { font-size: 16px; overflow-wrap: anywhere; }
+
+.album-card p,
+.wishlist-card p { font-size: 14px; color: #6b5e76; overflow-wrap: anywhere; }
+
+.wishlist-card a { font-size: 14px; color: #6f5190; }
+
+.wishlist-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+select.wishlist-status {
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    font-family: inherit;
+    font-size: 14px;
+    color: #855200;
+    cursor: pointer;
+}
+
+select.wishlist-status.completed { color: #146039; }
+
+.card-delete-button {
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 9px;
+    background: #fde8ea;
+    color: #b02a3b;
+    font-size: 14px;
+}
+
+.wishlist-card .card-delete-button { margin: 0; }
+.card-delete-button:hover { background: #f9d2d6; }
+
+#guestMessage,
+#albumMessage,
+#wishlistMessage,
+#loginMessage { font-size: 15px; }
+
+@media (max-width: 700px) {
+    /* Both header buttons share one full-width row */
+    .dashboard-header { flex-wrap: wrap; }
+    .header-actions { flex-direction: row; width: 100%; gap: 10px; }
+    .header-actions .back-invitation-sidebar { flex: 1; order: -1; }
+
+    .dashboard-header h1 { font-size: 28px; }
+    .header-title p { font-size: 13px; }
+    .logout-button { min-height: 40px; font-size: 13px; }
+    .stat-card p { font-size: 12px; }
+    .stat-card h2 { font-size: 30px; }
+    .guest-name-button { font-size: 14px; }
+    .guest-link { display: none; }
+    .guest-status { font-size: 12px; padding: 5px 9px; }
+    .edit-icon-button { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.album-card img { object-position: center 20%; }
+
+
+/* ---------- Back to invitation buttons ---------- */
+
+.login-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 14px;
+    border: 1px solid #cdb9dc;
+    border-radius: 9px;
+    color: #6f5190;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.login-back-link:hover { background: #f5eff9; }
+
+#loginMessage:empty { display: none; }
+
+.header-actions .back-invitation-sidebar {
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 14px;
+    color: #6f5190;
+}
+
+.header-actions .logout-button { min-height: 44px; }
+
+
+/* ---------- Manage greetings ---------- */
+
+.greeting-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 12px;
+}
+
+.greeting-tools .search-box,
+.greeting-tools .form-group { margin-bottom: 14px; }
+
+#greetingMessage {
+    margin-bottom: 14px;
+    font-size: 15px;
+    color: #6f5190;
+}
+
+#greetingMessage:empty { display: none; }
+
+.greeting-list { display: grid; gap: 12px; }
+
+.greeting-card {
+    padding: 16px;
+    border: 1px solid #e8dfe9;
+    border-radius: 14px;
+    background: #fff;
+    animation: panelIn 0.4s ease both;
+}
+
+.greeting-card.is-hidden {
+    border-style: dashed;
+    border-color: #cdb9dc;
+    background: #f7f3f9;
+}
+
+.greeting-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.greeting-header h3 {
+    font-size: 17px;
+    color: #5f4380;
+    overflow-wrap: anywhere;
+}
+
+.greeting-time { margin-top: 3px; font-size: 13px; color: #756880; }
+.greeting-attendance { margin-top: 6px; font-size: 14px; font-weight: bold; color: #6f5190; }
+
+.greeting-text {
+    margin: 6px 0 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.greeting-actions { display: flex; gap: 10px; }
+
+.greeting-toggle {
+    min-height: 40px;
+    padding: 6px 16px;
+    border-radius: 9px;
+    background: #ede4f4;
+    color: #5f4380;
+    font-size: 14px;
+}
+
+.greeting-toggle:hover { background: #dfd0ea; }
+
+@media (max-width: 700px) {
+    .greeting-tools { grid-template-columns: 1fr; gap: 0; }
+}
+
+
+/* ---------- Album thumbnails, like a phone gallery ---------- */
+
+#albumList.album-list {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 5px;
+}
+
+#albumList > p { grid-column: 1 / -1; }
+
+.album-thumb {
+    aspect-ratio: 1;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #ede4f4;
+    animation: panelIn 0.35s ease both;
+}
+
+.album-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transition: transform 0.4s ease;
+}
+
+.album-thumb:hover img { transform: scale(1.07); }
+
+@media (min-width: 701px) {
+    #albumList.album-list {
+        grid-template-columns: repeat(auto-fill, 120px);
+        gap: 8px;
+    }
+}
+
+/* ---------- Photo preview ---------- */
+
+.photo-modal .modal-content {
+    max-width: 480px;
+    max-height: 94vh;
+    max-height: 94dvh;
+    padding: 14px;
+}
+
+.photo-modal .modal-close {
+    z-index: 1;
+    top: 22px;
+    right: 22px;
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.photo-modal-image {
+    display: block;
+    width: 100%;
+    max-height: 50vh;
+    margin-bottom: 14px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f1eaf5;
+}
+
+.photo-modal .form-group { margin-bottom: 12px; }
+.photo-modal .form-group label { margin-bottom: 5px; font-size: 14px; }
+.photo-modal .form-group textarea { min-height: 68px; }
+
+#photoMessage { margin-bottom: 10px; font-size: 15px; color: #6f5190; }
+#photoMessage:empty { display: none; }
+
+.photo-modal-actions { display: flex; gap: 10px; }
+.photo-modal-actions button { min-height: 48px; font-size: 15px; }
+#photoSaveButton { flex: 1; }

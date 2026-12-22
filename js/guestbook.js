@@ -46,15 +46,16 @@ function renderMessages(messages) {
     list.replaceChildren();
 
     count.textContent = messages.length
-        ? `${messages.length} messages`
-        : "No messages yet.";
+        ? `${messages.length} ucapan`
+        : "Belum ada ucapan.";
 
-    messages.forEach((item) => {
+    messages.forEach((item, index) => {
         const card = document.createElement("article");
         card.className = "guestbook-card";
+        card.style.setProperty("--i", Math.min(index, 8));
 
         const name = document.createElement("h4");
-        name.textContent = item.name || "Guest";
+        name.textContent = item.name || "Tamu";
 
         const attendance = document.createElement("span");
         attendance.className = "guestbook-attendance";
@@ -81,7 +82,7 @@ async function loadMessages() {
         renderMessages(messages);
     } catch (error) {
         console.error("Failed to load messages:", error);
-        showNotice("Messages could not be loaded. Please try again.");
+        showNotice("Ucapan belum bisa dimuat. Silakan coba lagi.");
     }
 }
 
@@ -99,7 +100,7 @@ if (form) {
         const message = messageInput.value.trim();
 
         if (!name || !attendance || !message) {
-            showNotice("Please complete all fields.");
+            showNotice("Mohon lengkapi semua data terlebih dahulu.");
             return;
         }
 
@@ -108,7 +109,7 @@ if (form) {
             message.length > 500 ||
             !["Hadir", "Tidak dapat hadir", "Masih belum pasti"].includes(attendance)
         ) {
-            showNotice("The submitted data does not meet the allowed limits.");
+            showNotice("Data tidak memenuhi ketentuan.");
             return;
         }
 
@@ -118,7 +119,7 @@ if (form) {
 
         if (remaining > 0) {
             showNotice(
-                `Please wait ${Math.ceil(remaining / 1000)} seconds before submitting again.`
+                `Mohon tunggu ${Math.ceil(remaining / 1000)} detik sebelum mengirim lagi.`
             );
             return;
         }
@@ -154,9 +155,10 @@ if (form) {
 
         } catch (error) {
             console.error("Failed to save the message:", error);
-            showNotice("Failed to submit the message. Please try again.");
+            showNotice("Ucapan gagal dikirim. Silakan coba lagi.");
+            lastSubmitTime = 0;
 
-        } finally {
+            // Only re-enable the button when sending failed
             if (submitButton) {
                 submitButton.disabled = false;
             }
@@ -184,7 +186,7 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
     let autoScrollTimeout;
 
     function closeGuestbook() {
-        guestbookContent.hidden = true;
+        window.slidePanel(guestbookContent, false);
 
         toggleGuestbook.classList.remove("is-open");
         toggleGuestbook.setAttribute("aria-expanded", "false");
@@ -192,10 +194,11 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
     }
 
     toggleGuestbook.addEventListener("click", function () {
-        const isOpening = guestbookContent.hidden;
+        const isOpening =
+            toggleGuestbook.getAttribute("aria-expanded") !== "true";
 
         if (isOpening) {
-            guestbookContent.hidden = false;
+            window.slidePanel(guestbookContent, true);
 
             toggleGuestbook.classList.add("is-open");
             toggleGuestbook.setAttribute("aria-expanded", "true");
@@ -204,7 +207,7 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
             // Ignore automatic scrolling when opening the guestbook
             isAutoScrolling = true;
 
-            guestbookContent.scrollIntoView({
+            toggleGuestbook.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
             });
@@ -218,57 +221,17 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
         }
     });
 
-    // Close the guestbook when the page scrolls away from its section
+    // Close the guestbook when the visitor scrolls back up past it.
+    // It stays open when scrolling down, so the page never jumps.
     window.addEventListener("scroll", function () {
         if (guestbookContent.hidden || isAutoScrolling) {
             return;
         }
 
-        const guestbookRect = guestbookContent.getBoundingClientRect();
+        const guestbookRect = toggleGuestbook.getBoundingClientRect();
 
-        if (
-            guestbookRect.bottom < 0 ||
-            guestbookRect.top > window.innerHeight
-        ) {
+        if (guestbookRect.top > window.innerHeight) {
             closeGuestbook();
         }
     }, { passive: true });
 }
-
-
-// Close the Digital Gift card when scrolling to the next section
-window.addEventListener("scroll", function () {
-    const digitalCard = document.getElementById("digitalCardContent");
-    const toggleButton = document.getElementById("toggleDigitalCard");
-    const toggleText = document.getElementById("toggleDigitalCardText");
-    const toggleArrow = document.getElementById("digitalCardArrow");
-
-    const guestbookSection = document.getElementById("guestbook");
-    const closingSection = document.querySelector(".closing");
-
-    if (
-        !digitalCard ||
-        !toggleButton ||
-        !guestbookSection ||
-        !closingSection ||
-        digitalCard.hidden
-    ) {
-        return;
-    }
-
-    const closingRect = closingSection.getBoundingClientRect();
-
-    // Close the card only when the Thank You section starts entering the viewport
-    if (closingRect.top < window.innerHeight) {
-        digitalCard.hidden = true;
-        toggleButton.setAttribute("aria-expanded", "false");
-
-        if (toggleText) {
-            toggleText.textContent = "OPEN DIGITAL CARD";
-        }
-
-        if (toggleArrow) {
-            toggleArrow.textContent = "↓";
-        }
-    }
-}, { passive: true });

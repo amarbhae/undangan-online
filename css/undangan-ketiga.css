@@ -817,3 +817,313 @@ input[type="range"] {
         font-size: 22px;
     }
 }
+
+/* =====================================================
+   CINEMATIC DESIGN AND ANIMATION
+===================================================== */
+
+@font-face {
+    font-family: "Great Vibes";
+    src: url("../assets/fonts/great-vibes-latin-400-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-weight: 500;
+    src: url("../assets/fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-weight: 600;
+    src: url("../assets/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+/* The filter sits on the container, so photo and backdrop change together */
+.photo-container {
+    filter: grayscale(1) brightness(0.65);
+    transition: filter 0.6s linear;
+}
+
+/* Blurred copy of the photo fills the empty space around it */
+.photo-container::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    background: url("../assets/images/amar-mariam.jpg") center / cover;
+    filter: blur(28px) brightness(0.55);
+}
+
+.photo-container img {
+    position: relative;
+    filter: none;
+    transition: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+    animation: slowZoom 26s ease-in-out infinite alternate;
+}
+
+/* On phones the photo fills the screen height */
+@media (max-aspect-ratio: 3/4) {
+    .photo-container img {
+        object-fit: cover;
+        object-position: 62% 40%;
+        height: 86%;
+        top: 5%;
+    }
+}
+
+@keyframes slowZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.08) translateY(-1%); }
+}
+
+.photo-overlay {
+    background:
+        radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(0, 0, 0, 0.55)),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 26%, transparent 60%, rgba(0, 0, 0, 0.7));
+}
+
+.lyric-rain {
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent 92%);
+    mask-image: linear-gradient(transparent, #000 18%, #000 72%, transparent 92%);
+    transition-duration: 1.2s;
+}
+
+.lyric-column {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 16px;
+    will-change: transform;
+}
+
+.couple-names {
+    bottom: auto;
+    align-items: center;
+    padding: 5vh 16px 0;
+    gap: 14px;
+    text-shadow: 0 2px 22px rgba(0, 0, 0, 0.75);
+}
+
+.name-amar,
+.name-mariam {
+    font-family: "Great Vibes", cursive;
+    font-size: clamp(46px, 13vw, 74px);
+    line-height: 1.3;
+}
+
+/* Wide screens: names stand beside the photo, not over the faces */
+@media (min-aspect-ratio: 13/10) {
+    .couple-names {
+        right: auto;
+        bottom: 0;
+        width: calc(50vw - 38vh);
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+        padding: 0 12px;
+    }
+}
+
+.name-and {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 34px;
+}
+
+.fall-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* ---------- Music player ---------- */
+
+.music-panel {
+    bottom: max(22px, env(safe-area-inset-bottom));
+    z-index: 6;
+    padding: 14px 18px;
+    border: 1px solid rgba(233, 204, 145, 0.28);
+    background: rgba(22, 17, 13, 0.74);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.music-panel #playButton {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: linear-gradient(140deg, #f0d08f, #b58440);
+    color: #2a1c0d;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.music-panel #playButton:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 22px rgba(240, 208, 143, 0.45);
+}
+
+.time-labels {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.music-panel input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    height: 22px;
+    background: transparent;
+}
+
+.music-panel input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ecc983 var(--fill, 0%), rgba(255, 255, 255, 0.25) var(--fill, 0%));
+}
+
+.music-panel input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ecc983 var(--fill, 0%), rgba(255, 255, 255, 0.25) var(--fill, 0%));
+}
+
+.music-panel input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: #fff3d6;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.music-panel input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff3d6;
+}
+
+/* The CD sits above the player so it no longer covers the volume */
+.undangan-ketiga .music-switcher {
+    right: max(5vw, calc(50vw - 275px)) !important;
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 96px) !important;
+}
+
+.music-switcher .cd-switch-text text {
+    fill: #7a5320 !important;
+}
+
+/* ---------- Guestbook popup ---------- */
+
+.ucapan-overlay {
+    background:
+        linear-gradient(rgba(20, 13, 9, 0.62), rgba(20, 13, 9, 0.82)),
+        url("../assets/images/cover.jpg") center 30% / cover;
+    transition: opacity 0.7s ease;
+}
+
+.ucapan-overlay.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ucapan-overlay.is-leaving .ucapan-popup {
+    transform: scale(1.06);
+}
+
+.ucapan-popup {
+    padding: 36px 24px 28px;
+    border-radius: 26px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 500;
+    box-shadow: inset 0 0 0 8px #f8f1e7, inset 0 0 0 9px rgba(181, 139, 98, 0.5), 0 24px 70px rgba(0, 0, 0, 0.5);
+    transition: transform 0.7s ease;
+    animation: popupMasuk 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ucapan-icon {
+    line-height: 1;
+    animation: heartBeat 2.4s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+    0%, 40%, 100% { transform: scale(1); }
+    12% { transform: scale(1.18); }
+    24% { transform: scale(1.02); }
+}
+
+.ucapan-popup h2,
+.ucapan-popup h3 {
+    font-family: inherit;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.ucapan-popup p {
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+.ucapan-popup input,
+.ucapan-popup select,
+.ucapan-popup textarea {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ucapan-popup input:focus,
+.ucapan-popup select:focus,
+.ucapan-popup textarea:focus {
+    box-shadow: 0 0 0 3px rgba(167, 123, 80, 0.2);
+}
+
+.ucapan-popup button {
+    min-height: 52px;
+    background: linear-gradient(120deg, #a97a36, #704a22);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#pesanError {
+    font-size: 16px;
+}
+
+#pesanError:empty {
+    display: none;
+}
+
+.check-icon {
+    animation: checkIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes checkIn {
+    from { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+}
+
+:focus-visible {
+    outline: 3px solid #ecc983;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .lyric-rain,
+    .pita-hujan { display: none; }
+}
