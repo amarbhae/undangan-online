@@ -1678,3 +1678,50 @@ select.wishlist-status.completed { color: #146039; }
 .photo-modal-actions { display: flex; gap: 10px; }
 .photo-modal-actions button { min-height: 48px; font-size: 15px; }
 #photoSaveButton { flex: 1; }
+
+
+/* ---------- Photo visibility ---------- */
+
+.album-thumb { position: relative; }
+
+.album-thumb.is-hidden img {
+    filter: grayscale(0.9);
+    opacity: 0.45;
+}
+
+.album-thumb span {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    padding: 4px 2px;
+    border-radius: 6px;
+    background: rgba(58, 45, 68, 0.86);
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.album-visible-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.album-visible-option input {
+    width: 20px;
+    height: 20px;
+    accent-color: #6f5190;
+}
+
+.photo-visibility {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}

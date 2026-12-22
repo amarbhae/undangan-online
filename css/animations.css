@@ -1073,7 +1073,7 @@ body.undangan-kedua .quote-section h5 {
     .gallery-item { width: calc((100% - 32px) / 3); }
 }
 
-/* More than four photos: one large photo above three small ones.
+/* Four photos or more: one large photo above three small ones.
    Both rows move left at the same pace. A photo that leaves the
    queue on the left enters the large frame from the right. */
 .gallery-grid.is-slideshow {

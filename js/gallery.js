@@ -18,8 +18,8 @@ const section = document.getElementById("galeri");
 const grid = document.getElementById("galleryGrid");
 const MAX_PHOTOS = 24;
 
-// Above this number the grid becomes a moving slideshow
-const GRID_LIMIT = 4;
+// From this number of photos the grid becomes a moving slideshow
+const SLIDESHOW_MINIMUM = 4;
 
 let photos = [];
 let current = 0;
@@ -183,7 +183,7 @@ async function loadGallery() {
             "(prefers-reduced-motion: reduce)"
         ).matches;
 
-        if (photos.length > GRID_LIMIT && !reduceMotion) {
+        if (photos.length >= SLIDESHOW_MINIMUM && !reduceMotion) {
             renderSlideshow();
         } else {
             photos.forEach((photo, index) => {

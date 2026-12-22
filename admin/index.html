@@ -390,6 +390,11 @@
 
                             <div id="albumPreview"></div>
 
+                            <label class="album-visible-option">
+                                <input type="checkbox" id="albumVisible" checked>
+                                <span>Langsung tampilkan di undangan</span>
+                            </label>
+
                             <button
                                 type="submit"
                                 id="uploadAlbumButton"
@@ -411,7 +416,7 @@
                             <div>
                                 <h2>Daftar Foto</h2>
                                 <p>
-                                    Klik foto untuk melihat, mengedit, atau menghapus.
+                                    Klik foto untuk mengedit, menampilkan, atau menyembunyikan. Slide berjalan aktif mulai 4 foto tampil.
                                 </p>
                             </div>
 
@@ -702,6 +707,16 @@
             </button>
 
             <img id="photoModalImage" class="photo-modal-image" alt="">
+
+            <div class="photo-visibility">
+                <span id="photoStatus" class="guest-status"></span>
+
+                <button
+                    type="button"
+                    id="photoToggleButton"
+                    class="greeting-toggle"
+                ></button>
+            </div>
 
             <form id="photoForm">
 

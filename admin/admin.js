@@ -765,7 +765,31 @@ function getVisibleGuests() {
     const MAX_IMAGE_LENGTH = 700_000;
     const IMAGE_SIZES = [1280, 1080, 900, 720];
 
-    const albumCollection = collection(db, "album");
+    // Hidden photos live in an admin-only collection, so guests
+    // cannot read them and do not spend data on them.
+    const VISIBLE_ALBUM = "album";
+    const HIDDEN_ALBUM = "album_tersembunyi";
+
+    function getPhotoRef(photo) {
+        return doc(db, photo.hidden ? HIDDEN_ALBUM : VISIBLE_ALBUM, photo.id);
+    }
+
+    async function movePhoto(photo) {
+        const { id, hidden, ...data } = photo;
+        const batch = writeBatch(db);
+
+        // Photos added a moment ago do not have a local date yet
+        data.createdAt = data.createdAt || serverTimestamp();
+
+        // Both steps succeed or fail together, so nothing can get lost
+        batch.set(doc(db, hidden ? VISIBLE_ALBUM : HIDDEN_ALBUM, id), data);
+        batch.delete(getPhotoRef(photo));
+        await batch.commit();
+
+        photo.hidden = !hidden;
+    }
+
+    const albumVisible = document.getElementById("albumVisible");
 
     const albumForm = document.getElementById("albumForm");
     const albumTitle = document.getElementById("albumTitle");
@@ -852,7 +876,10 @@ function getVisibleGuests() {
     }
 
     function renderAlbum() {
-        totalAlbumPhotos.textContent = `${albumPhotos.length} Foto`;
+        const visibleCount = albumPhotos.filter(photo => !photo.hidden).length;
+
+        totalAlbumPhotos.textContent =
+            `${albumPhotos.length} Foto, ${visibleCount} tampil`;
         albumList.replaceChildren();
 
         if (!albumPhotos.length) {
@@ -866,10 +893,15 @@ function getVisibleGuests() {
 
             button.type = "button";
             button.className = "album-thumb";
-            button.setAttribute("aria-label", `Buka foto ${photo.title}`);
+            button.classList.toggle("is-hidden", photo.hidden);
+            button.setAttribute(
+                "aria-label",
+                `Buka foto ${photo.title}${photo.hidden ? ", disembunyikan" : ""}`
+            );
             image.src = photo.imageData;
             image.alt = "";
             button.append(image);
+            if (photo.hidden) button.append(createText("span", "Disembunyikan"));
             button.addEventListener("click", () => openPhotoModal(photo));
             albumList.append(button);
         });
@@ -885,8 +917,20 @@ function getVisibleGuests() {
     const photoSaveButton = document.getElementById("photoSaveButton");
     const photoDeleteButton = document.getElementById("photoDeleteButton");
     const photoMessage = document.getElementById("photoMessage");
+    const photoToggleButton = document.getElementById("photoToggleButton");
+    const photoStatus = document.getElementById("photoStatus");
 
     let selectedPhoto = null;
+
+    function renderPhotoStatus(photo) {
+        photoStatus.textContent = photo.hidden
+            ? "Disembunyikan, hanya ada di admin"
+            : "Tampil di undangan";
+        photoStatus.className = `guest-status ${photo.hidden ? "not-sent" : "sent"}`;
+        photoToggleButton.textContent = photo.hidden
+            ? "Tampilkan di Undangan"
+            : "Sembunyikan";
+    }
 
     function openPhotoModal(photo) {
         selectedPhoto = photo;
@@ -895,6 +939,7 @@ function getVisibleGuests() {
         photoTitle.value = photo.title;
         photoDescription.value = photo.description || "";
         photoMessage.textContent = "";
+        renderPhotoStatus(photo);
         photoModal.hidden = false;
         photoModal.querySelector(".modal-content").scrollTop = 0;
         document.body.style.overflow = "hidden";
@@ -909,6 +954,7 @@ function getVisibleGuests() {
     function setPhotoBusy(busy) {
         photoSaveButton.disabled = busy;
         photoDeleteButton.disabled = busy;
+        photoToggleButton.disabled = busy;
     }
 
     document.getElementById("closePhotoModal")
@@ -944,7 +990,7 @@ function getVisibleGuests() {
         photoMessage.textContent = "Menyimpan...";
 
         try {
-            await updateDoc(doc(db, "album", photo.id), changes);
+            await updateDoc(getPhotoRef(photo), changes);
             Object.assign(photo, changes);
             renderAlbum();
             photoMessage.textContent = "Perubahan tersimpan.";
@@ -956,16 +1002,42 @@ function getVisibleGuests() {
         }
     });
 
+    photoToggleButton.addEventListener("click", async () => {
+        const photo = selectedPhoto;
+
+        if (!photo) return;
+
+        setPhotoBusy(true);
+        photoMessage.textContent = "Menyimpan...";
+
+        try {
+            await movePhoto(photo);
+            renderAlbum();
+
+            if (selectedPhoto === photo) {
+                renderPhotoStatus(photo);
+                photoMessage.textContent = photo.hidden
+                    ? "Foto disembunyikan dari undangan."
+                    : "Foto sekarang tampil di undangan.";
+            }
+        } catch (error) {
+            console.error("Failed to change the photo visibility:", error);
+            photoMessage.textContent = saveErrorMessage(error);
+        } finally {
+            setPhotoBusy(false);
+        }
+    });
+
     photoDeleteButton.addEventListener("click", async () => {
         const photo = selectedPhoto;
 
         if (!photo) return;
-        if (!confirm(`Hapus foto "${photo.title}"? Foto juga hilang dari galeri undangan.`)) return;
+        if (!confirm(`Hapus foto "${photo.title}"? Foto tidak bisa dikembalikan.`)) return;
 
         setPhotoBusy(true);
 
         try {
-            await deleteDoc(doc(db, "album", photo.id));
+            await deleteDoc(getPhotoRef(photo));
             albumPhotos = albumPhotos.filter(item => item.id !== photo.id);
             renderAlbum();
             closePhotoModal();
@@ -980,25 +1052,43 @@ function getVisibleGuests() {
     async function loadAlbum() {
         albumList.replaceChildren(createText("p", "Memuat foto..."));
 
-        try {
+        const load = async (name, hidden) => {
             const snapshot = await getDocs(
-                query(albumCollection, orderBy("createdAt", "desc"))
+                query(collection(db, name), orderBy("createdAt", "desc"))
             );
 
-            albumPhotos = snapshot.docs.map(item => ({
+            return snapshot.docs.map(item => ({
+                ...item.data(),
                 id: item.id,
-                ...item.data()
+                hidden
             }));
+        };
 
-            albumLoaded = true;
-            renderAlbum();
-        } catch (error) {
-            console.error("Failed to load the album:", error);
-            albumList.replaceChildren(createText(
+        const results = await Promise.allSettled([
+            load(VISIBLE_ALBUM, false),
+            load(HIDDEN_ALBUM, true)
+        ]);
+
+        const getTime = photo => photo.createdAt?.toDate?.().getTime() || 0;
+
+        albumPhotos = results
+            .flatMap(result => result.value || [])
+            .sort((a, b) => getTime(b) - getTime(a));
+
+        renderAlbum();
+
+        const failed = results.find(result => result.status === "rejected");
+
+        // Try again the next time the menu is opened when a part failed
+        albumLoaded = !failed;
+
+        if (failed) {
+            console.error("Failed to load the album:", failed.reason);
+            albumList.prepend(createText(
                 "p",
-                error.code === "permission-denied"
-                    ? saveErrorMessage(error)
-                    : "Gagal memuat album. Buka menu ini lagi untuk mencoba ulang."
+                failed.reason.code === "permission-denied"
+                    ? saveErrorMessage(failed.reason)
+                    : "Sebagian foto gagal dimuat. Buka menu ini lagi untuk mencoba ulang."
             ));
         }
     }
@@ -1041,16 +1131,20 @@ function getVisibleGuests() {
                 imageData: await compressImage(file)
             };
 
-            const saved = await addDoc(albumCollection, {
-                ...photo,
-                createdAt: serverTimestamp()
-            });
+            const hidden = !albumVisible.checked;
 
-            albumPhotos.unshift({ id: saved.id, ...photo });
+            const saved = await addDoc(
+                collection(db, hidden ? HIDDEN_ALBUM : VISIBLE_ALBUM),
+                { ...photo, createdAt: serverTimestamp() }
+            );
+
+            albumPhotos.unshift({ ...photo, id: saved.id, hidden });
             albumForm.reset();
             clearPreview();
             renderAlbum();
-            albumMessage.textContent = "Foto tersimpan dan sudah tampil di galeri undangan.";
+            albumMessage.textContent = hidden
+                ? "Foto tersimpan di admin dan belum tampil di undangan."
+                : "Foto tersimpan dan sudah tampil di galeri undangan.";
         } catch (error) {
             console.error("Failed to save the photo:", error);
 
