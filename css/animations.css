@@ -1518,6 +1518,37 @@ body.undangan-kedua:not(.invitation-open) .music-switcher {
     visibility: hidden;
 }
 
+/* ---------- Page 1: Arabic names read from right to left ---------- */
+
+.halaman-pertama .cover .cover-content h1:not(.bismillah),
+.halaman-pertama .hero h2 {
+    flex-direction: row-reverse;
+}
+
+/* Plain ampersand between the Arabic names */
+.halaman-pertama .cover h1 #coverAmpersand,
+.halaman-pertama .hero h2 span:not([id]),
+.halaman-pertama #closingAmpersand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: normal;
+    font-weight: normal;
+    font-size: 32px;
+}
+
+/* The writing effect also starts from the right */
+.halaman-pertama .cover-content > :nth-child(3) {
+    animation-name: nameWipeRight;
+}
+
+@keyframes nameWipeRight {
+    from { clip-path: inset(-20% -10% -20% 100%); }
+    to { clip-path: inset(-20% -10% -20% -10%); }
+}
+
+.halaman-pertama .rv.rv-write:not(.in) {
+    clip-path: inset(-20% -10% -20% 100%);
+}
+
 /* ========================================
    REVEAL ON SCROLL
    Classes are added by animations.js, so everything
