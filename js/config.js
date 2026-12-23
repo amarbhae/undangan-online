@@ -2,7 +2,7 @@ const weddingConfig = {
 
     pria: {
         nama: "Amar Ma'ruf N.M",
-        panggilan:"أمر ",
+        panggilan:"امر ",
         orangTua: "Bapak Sunani (Alm) & Ibu Turiyah (Almh)",
         foto: "assets/images/pria.jpg"
     },
