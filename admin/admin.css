@@ -1813,3 +1813,21 @@ select.wishlist-status.completed { color: #146039; }
 }
 
 #totalCard p { margin: 0; font-size: 15px; }
+
+
+/* ---------- Wishlist buttons always stay inside the card ---------- */
+
+.wishlist-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+}
+
+.wishlist-actions { flex-wrap: wrap; }
+
+.wishlist-actions .wishlist-status {
+    flex: 1 1 165px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+.wishlist-actions .card-delete-button { flex: none; }
