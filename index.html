@@ -28,9 +28,154 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/scroll-intro.css">
+
+    <!-- SCROLL INTRO: HIDDEN ONCE THE GUEST TICKS THE BOX (add ?gulungan=1 to the link to see it again) -->
+    <script>
+        (function () {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const preview = params.get("gulungan") === "1";
+                const key = "amarMariamIntroSeen";
+
+                // Coming back from page 2, page 3, or the admin page
+                const folder = new URL(".", window.location.href).href;
+                const fromInside = document.referrer.startsWith(folder);
+
+                if (
+                    !preview &&
+                    (params.get("buka") === "1" || fromInside || localStorage.getItem(key))
+                ) return;
+
+                document.documentElement.classList.add("show-intro");
+
+                // A plain cream screen while the admin setting is checked
+                if (!preview) document.documentElement.classList.add("intro-checking");
+            } catch (error) {
+                // Without browser storage the intro is skipped, so it never repeats
+            }
+        })();
+    </script>
 </head>
 
 <body class="cover-page halaman-pertama">
+
+    <!-- SCROLL INTRO -->
+    <div
+        class="scroll-intro"
+        id="scrollIntro"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="scrollIntroTitle"
+        tabindex="-1"
+    >
+        <div class="intro-stars" id="introStars" aria-hidden="true"></div>
+
+        <!-- Applies to both the skip and the enter button -->
+        <label class="intro-remember">
+            <input type="checkbox" id="introRemember" checked>
+            <span>Jangan tampilkan lagi</span>
+        </label>
+
+        <button type="button" class="intro-skip" id="introSkip">
+            Lewati <span aria-hidden="true">»</span>
+        </button>
+
+        <div class="intro-viewport" id="introViewport">
+            <div class="intro-scroll">
+
+                <div class="intro-rod" aria-hidden="true"></div>
+
+                <div class="intro-paper" id="introPaper">
+                    <div class="intro-content" id="introContent">
+
+                        <div class="intro-flower" aria-hidden="true"></div>
+
+                        <h1 id="scrollIntroTitle">Takdir yang Telah Tertulis</h1>
+
+                        <p class="intro-lead">
+                            Sebagaimana sabda Baginda Mulia
+                            Rasulullah <span lang="ar">ﷺ</span>
+                        </p>
+
+                        <p class="intro-arabic" lang="ar" dir="rtl">كَتَبَ اللَّهُ مَقَادِيرَ الْخَلَائِقِ قَبْلَ أَنْ يَخْلُقَ السَّمَوَاتِ وَالْأَرْضَ بِخَمْسِينَ أَلْفَ سَنَةٍ</p>
+
+                        <p class="intro-quote">
+                            “Allah telah menuliskan takdir seluruh makhluk
+                            <strong>50.000 tahun</strong> sebelum Dia menciptakan
+                            langit dan bumi.”
+                        </p>
+
+                        <p class="intro-source">HR. Muslim no. 2653</p>
+
+                        <div class="intro-divider" aria-hidden="true"></div>
+
+                        <p class="intro-lead">
+                            Dan di antara takdir yang indah itu,
+                            tertulislah pertemuan kami
+                        </p>
+
+                        <p class="intro-names">Amar &amp; Mariam</p>
+
+                        <div class="intro-divider" aria-hidden="true"></div>
+
+                        <h2>Isi Undangan</h2>
+
+                        <p>Undangan ini terdiri dari 3 halaman:</p>
+
+                        <ol class="intro-pages">
+                            <li>
+                                <strong>Undangan Utama</strong>
+                                <span>Mempelai, waktu, dan lokasi acara</span>
+                            </li>
+                            <li>
+                                <strong>Taman Mawar</strong>
+                                <span>Suasana dan musik yang berbeda</span>
+                            </li>
+                            <li>
+                                <strong>Cerita Kami</strong>
+                                <span>Foto dan musik, setelah mengisi ucapan</span>
+                            </li>
+                        </ol>
+
+                        <h2>Tombol CD</h2>
+
+                        <div class="intro-cd-demo" aria-hidden="true">
+                            <span class="intro-cd"></span>
+                            <i>1</i><i>2</i><i>3</i>
+                        </div>
+
+                        <p>
+                            <strong>Tekan tombol CD</strong> di pojok kanan bawah.
+                            Akan muncul angka 1, 2, dan 3 untuk berpindah halaman
+                            sekaligus mengganti musik.
+                        </p>
+
+                        <p class="intro-small">
+                            Khusus admin: tekan dan tahan tombol CD.
+                        </p>
+
+                        <button type="button" class="intro-enter" id="introEnter">
+                            Lihat Undangan
+                        </button>
+
+                        <p class="intro-signature">dsgn by amr</p>
+
+                    </div>
+                </div>
+
+                <div class="intro-rod is-bottom" id="introRod" aria-hidden="true"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- When the script cannot load, the intro removes itself -->
+    <script
+        src="js/scroll-intro.js"
+        onerror="document.documentElement.classList.remove('show-intro', 'intro-checking')"
+    ></script>
+
     <div class="scroll-hint" id="scrollHint">
         ↓
     </div>

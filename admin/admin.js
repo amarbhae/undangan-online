@@ -10,7 +10,9 @@ import {
 import {
     collection,
     addDoc,
+    getDoc,
     getDocs,
+    setDoc,
     query,
     orderBy,
     serverTimestamp,
@@ -60,6 +62,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const totalGuests = document.getElementById("totalGuests");
     const amarGuests = document.getElementById("amarGuests");
     const mariamGuests = document.getElementById("mariamGuests");
+    const mamahGuests = document.getElementById("mamahGuests");
 
     const refreshButton = document.getElementById("refreshButton");
     const statCards = document.querySelectorAll(".stat-card");
@@ -112,23 +115,24 @@ document.addEventListener("DOMContentLoaded", async function () {
         return INVITATION_BASE_URL + "?to=" + encodeURIComponent(name);
     }
 
+    // Invitation owners: value stored in Firestore and its label
+    const OWNERS = {
+        amar: "Amar",
+        mariam: "Mariam",
+        mamah: "Mamah"
+    };
+
     function getOwnerLabel(owner) {
-        if (owner === "amar") return "Amar";
-        if (owner === "mariam") return "Mariam";
-        return "Belum ditentukan";
+        return OWNERS[owner] || "Belum ditentukan";
     }
 
 function getVisibleGuests() {
     let guests = [...allGuests];
 
     // Filter by invitation owner
-    if (activeView === "amar") {
+    if (OWNERS[activeView]) {
         guests = guests.filter(
-            guest => guest.owner === "amar"
-        );
-    } else if (activeView === "mariam") {
-        guests = guests.filter(
-            guest => guest.owner === "mariam"
+            guest => guest.owner === activeView
         );
     }
 
@@ -179,6 +183,10 @@ function getVisibleGuests() {
 
         mariamGuests.textContent = allGuests.filter(
             guest => guest.owner === "mariam"
+        ).length;
+
+        mamahGuests.textContent = allGuests.filter(
+            guest => guest.owner === "mamah"
         ).length;
     }
 
@@ -239,28 +247,16 @@ function getVisibleGuests() {
             );
         });
 
-        if (view === "amar") {
+        if (OWNERS[view]) {
 
             guestFormCard.hidden = false;
-            guestFormTitle.textContent = "Tambah Tamu Amar";
+            guestFormTitle.textContent = `Tambah Tamu ${OWNERS[view]}`;
             guestFormDescription.textContent = "";
-            guestListTitle.textContent = "Daftar Tamu Amar";
+            guestListTitle.textContent = `Daftar Tamu ${OWNERS[view]}`;
             guestListDescription.textContent =
                 "Klik nama tamu untuk mengelola undangan.";
 
-            guestOwnerInput.value = "amar";
-            guestOwnerGroup.hidden = true;
-
-        } else if (view === "mariam") {
-
-            guestFormCard.hidden = false;
-            guestFormTitle.textContent = "Tambah Tamu Mariam";
-            guestFormDescription.textContent = "";
-            guestListTitle.textContent = "Daftar Tamu Mariam";
-            guestListDescription.textContent =
-                "Klik nama tamu untuk mengelola undangan.";
-
-            guestOwnerInput.value = "mariam";
+            guestOwnerInput.value = view;
             guestOwnerGroup.hidden = true;
 
         } else {
@@ -271,7 +267,7 @@ function getVisibleGuests() {
 
             guestListTitle.textContent = "Semua Tamu";
             guestListDescription.textContent =
-                "Menampilkan seluruh tamu Amar dan Mariam.";
+                "Menampilkan seluruh tamu Amar, Mariam, dan Mamah.";
         }
 
         guestMessage.textContent = "";
@@ -633,6 +629,7 @@ function getVisibleGuests() {
             albumSection.hidden = menu !== "album";
             wishlistSection.hidden = menu !== "wishlist";
             greetingSection.hidden = menu !== "greeting";
+            settingsSection.hidden = menu !== "settings";
 
             // Load each menu the first time it is opened
             if (menu === "album" && !albumLoaded) loadAlbum();
@@ -640,6 +637,7 @@ function getVisibleGuests() {
 
             // Greetings are always reloaded so new ones appear
             if (menu === "greeting") loadGreetings();
+            if (menu === "settings") loadSettings();
 
             if (menu === "guest") {
 
@@ -664,6 +662,12 @@ function getVisibleGuests() {
                 pageTitle.textContent = "Kelola Ucapan";
                 pageDescription.textContent =
                     "Sembunyikan atau hapus ucapan dari tamu.";
+
+            } else if (menu === "settings") {
+
+                pageTitle.textContent = "Pengaturan";
+                pageDescription.textContent =
+                    "Atur tampilan undangan untuk semua tamu.";
             }
         });
     });
@@ -1533,7 +1537,70 @@ function getVisibleGuests() {
 
 
     // =====================================
-    // 19. FIREBASE LOGIN STATE OBSERVER
+    // 19. SETTINGS
+    // Read by js/scroll-intro.js on the invitation page
+    // =====================================
+
+    const settingsRef = doc(db, "pengaturan", "undangan");
+
+    const settingsSection = document.getElementById("settingsSection");
+    const introSetting = document.getElementById("introSetting");
+    const introSettingStatus = document.getElementById("introSettingStatus");
+    const settingsMessage = document.getElementById("settingsMessage");
+
+    function renderIntroSetting() {
+        introSettingStatus.textContent = introSetting.checked
+            ? "Aktif: muncul untuk tamu"
+            : "Nonaktif: tamu langsung ke cover undangan";
+    }
+
+    async function loadSettings() {
+        introSetting.disabled = true;
+        introSettingStatus.textContent = "Memuat pengaturan...";
+        settingsMessage.textContent = "";
+
+        try {
+            const snapshot = await getDoc(settingsRef);
+
+            // The intro is on until the admin turns it off
+            introSetting.checked =
+                !snapshot.exists() || snapshot.data().tampilkanGulungan !== false;
+            introSetting.disabled = false;
+            renderIntroSetting();
+        } catch (error) {
+            console.error("Failed to load the settings:", error);
+            introSettingStatus.textContent = "Pengaturan belum bisa dimuat.";
+            settingsMessage.textContent =
+                error.code === "permission-denied"
+                    ? saveErrorMessage(error)
+                    : "Periksa koneksi, lalu buka menu ini lagi.";
+        }
+    }
+
+    introSetting.addEventListener("change", async () => {
+        const enabled = introSetting.checked;
+
+        introSetting.disabled = true;
+        settingsMessage.textContent = "Menyimpan...";
+
+        try {
+            await setDoc(settingsRef, { tampilkanGulungan: enabled }, { merge: true });
+            settingsMessage.textContent = enabled
+                ? "Tersimpan. Gulungan sekarang aktif."
+                : "Tersimpan. Gulungan sekarang disembunyikan.";
+        } catch (error) {
+            console.error("Failed to save the settings:", error);
+            introSetting.checked = !enabled;
+            settingsMessage.textContent = saveErrorMessage(error);
+        } finally {
+            introSetting.disabled = false;
+            renderIntroSetting();
+        }
+    });
+
+
+    // =====================================
+    // 20. FIREBASE LOGIN STATE OBSERVER
     // =====================================
 
     // Never leave the email and password in the form

@@ -115,6 +115,15 @@
                         <span>💬</span>
                         Kelola Ucapan
                     </button>
+
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="settings"
+                    >
+                        <span>⚙️</span>
+                        Pengaturan
+                    </button>
                 </div>
 
                <div class="sidebar-bottom">
@@ -217,6 +226,18 @@
                             </div>
                         </div>
 
+                        <div
+                            class="stat-card"
+                            id="mamahCard"
+                            data-view="mamah"
+                        >
+                            <div class="stat-icon">🌷</div>
+                            <div>
+                                <p>Tamu Mamah</p>
+                                <h2 id="mamahGuests">0</h2>
+                            </div>
+                        </div>
+
                     </div>
 
 
@@ -266,6 +287,10 @@
 
                                     <option value="mariam">
                                         Mariam
+                                    </option>
+
+                                    <option value="mamah">
+                                        Mamah
                                     </option>
                                 </select>
                             </div>
@@ -609,6 +634,55 @@
                         <p id="greetingMessage" role="status"></p>
 
                         <div id="greetingList" class="greeting-list"></div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    SETTINGS PAGE
+                ================================== -->
+                <section
+                    id="settingsSection"
+                    class="dashboard-section"
+                    hidden
+                >
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Gulungan Pembuka</h2>
+                                <p>Halaman gulungan kertas sebelum cover undangan.</p>
+                            </div>
+                        </div>
+
+                        <label class="setting-row">
+                            <span>
+                                <strong>Tampilkan gulungan</strong>
+                                <small id="introSettingStatus">Memuat pengaturan...</small>
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                id="introSetting"
+                                class="setting-switch"
+                                role="switch"
+                                disabled
+                            >
+                        </label>
+
+                        <p id="settingsMessage" role="status"></p>
+
+                        <a
+                            href="../index.html?gulungan=1"
+                            target="_blank"
+                            rel="noopener"
+                            class="setting-preview"
+                        >
+                            Lihat pratinjau gulungan ↗
+                        </a>
 
                     </div>
 
