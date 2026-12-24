@@ -1127,3 +1127,12 @@ input[type="range"] {
     .lyric-rain,
     .pita-hujan { display: none; }
 }
+
+
+/* Shown only when the greeting cannot be sent */
+.ucapan-popup #bukaTanpaUcapan {
+    margin-top: 10px;
+    border: 1px solid #a97a36;
+    background: transparent;
+    color: #704a22;
+}

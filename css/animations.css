@@ -1304,6 +1304,29 @@ body.undangan-kedua .quote-section h5 {
     line-height: 1.5;
 }
 
+.guestbook-more {
+    display: block;
+    min-height: 44px;
+    margin: 14px auto 0;
+    padding: 9px 26px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.guestbook-more[hidden] {
+    display: none;
+}
+
+.guestbook-more:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
 .guestbook-list::-webkit-scrollbar-thumb {
     background: var(--accent-bright);
 }

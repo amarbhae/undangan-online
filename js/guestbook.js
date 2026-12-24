@@ -2,8 +2,11 @@ import {
     collection,
     addDoc,
     getDocs,
+    getCountFromServer,
     query,
     orderBy,
+    limit,
+    startAfter,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
@@ -42,47 +45,105 @@ function lockGuestbookForm() {
     showNotice("Anda sudah mengirimkan ucapan. Terima kasih🙂");
 }
 
-function renderMessages(messages) {
-    list.replaceChildren();
+function createMessageCard(item, index) {
+    const card = document.createElement("article");
+    card.className = "guestbook-card";
+    card.style.setProperty("--i", Math.min(index, 8));
 
-    count.textContent = messages.length
-        ? `${messages.length} ucapan`
-        : "Belum ada ucapan.";
+    const name = document.createElement("h4");
+    name.textContent = item.name || "Tamu";
 
-    messages.forEach((item, index) => {
-        const card = document.createElement("article");
-        card.className = "guestbook-card";
-        card.style.setProperty("--i", Math.min(index, 8));
+    const attendance = document.createElement("span");
+    attendance.className = "guestbook-attendance";
+    attendance.textContent = item.attendance || "";
 
-        const name = document.createElement("h4");
-        name.textContent = item.name || "Tamu";
+    const message = document.createElement("p");
+    message.textContent = item.message || "";
 
-        const attendance = document.createElement("span");
-        attendance.className = "guestbook-attendance";
-        attendance.textContent = item.attendance || "";
-
-        const message = document.createElement("p");
-        message.textContent = item.message || "";
-
-        card.append(name, attendance, message);
-        list.appendChild(card);
-    });
+    card.append(name, attendance, message);
+    return card;
 }
 
-async function loadMessages() {
+/* ========================================
+   LOAD MESSAGES IN PARTS
+   Nothing is read until the guestbook is opened. Every message
+   costs one read from the daily Firebase quota.
+======================================== */
+
+const PAGE_SIZE = 30;
+
+const moreButton = document.createElement("button");
+moreButton.type = "button";
+moreButton.className = "guestbook-more";
+moreButton.textContent = "Lihat lainnya";
+moreButton.hidden = true;
+moreButton.addEventListener("click", () => loadMessages(false));
+list?.after(moreButton);
+
+let lastMessage = null;
+let messagesLoaded = false;
+let loadingMessages = false;
+
+async function updateCount() {
     try {
-        const messagesQuery = query(
-            guestbookCollection,
-            orderBy("createdAt", "desc")
+        const total = (await getCountFromServer(guestbookCollection)).data().count;
+
+        count.textContent = total ? `${total} ucapan` : "Belum ada ucapan.";
+    } catch (error) {
+        // The list itself is still useful without the total
+        console.error("Failed to count the messages:", error);
+        count.textContent = "";
+    }
+}
+
+async function loadMessages(fromStart = true) {
+    if (loadingMessages) return;
+
+    loadingMessages = true;
+    moreButton.disabled = true;
+    if (fromStart && !messagesLoaded) count.textContent = "Memuat ucapan...";
+
+    try {
+        const parts = [orderBy("createdAt", "desc")];
+
+        if (!fromStart && lastMessage) parts.push(startAfter(lastMessage));
+
+        // One extra message tells whether there are more
+        const snapshot = await getDocs(
+            query(guestbookCollection, ...parts, limit(PAGE_SIZE + 1))
         );
 
-        const snapshot = await getDocs(messagesQuery);
+        // An empty answer from the local cache means the server was not reached
+        if (snapshot.empty && snapshot.metadata?.fromCache) {
+            throw new Error("server-unreachable");
+        }
 
-        const messages = snapshot.docs.map((document) => document.data());
-        renderMessages(messages);
+        const documents = snapshot.docs.slice(0, PAGE_SIZE);
+        const cards = documents.map((document, index) =>
+            createMessageCard(document.data(), index)
+        );
+
+        if (fromStart) list.replaceChildren(...cards);
+        else list.append(...cards);
+
+        lastMessage = documents.at(-1) || lastMessage;
+        moreButton.hidden = snapshot.docs.length <= PAGE_SIZE;
+
+        if (fromStart) {
+            messagesLoaded = true;
+            if (documents.length) updateCount();
+            else count.textContent = "Belum ada ucapan.";
+        }
     } catch (error) {
         console.error("Failed to load messages:", error);
-        showNotice("Ucapan belum bisa dimuat. Silakan coba lagi.");
+
+        if (fromStart && !messagesLoaded) {
+            count.textContent =
+                "Ucapan belum bisa dimuat. Tutup lalu buka lagi untuk mencoba.";
+        }
+    } finally {
+        loadingMessages = false;
+        moreButton.disabled = false;
     }
 }
 
@@ -170,8 +231,6 @@ if (localStorage.getItem(SUBMITTED_KEY) === "true") {
     lockGuestbookForm();
 }
 
-loadMessages();
-
 
 /* ========================================
    OPEN / CLOSE GUESTBOOK ON MANUAL SCROLL
@@ -198,6 +257,8 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
             toggleGuestbook.getAttribute("aria-expanded") !== "true";
 
         if (isOpening) {
+            if (!messagesLoaded) loadMessages();
+
             window.slidePanel(guestbookContent, true);
 
             toggleGuestbook.classList.add("is-open");

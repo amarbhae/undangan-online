@@ -6,7 +6,13 @@ import {
 
 import { db } from "./firebase-config.js";
 
+// Firebase keeps retrying when the server is busy, so waiting has a limit
+const SEND_TIMEOUT = 12_000;
+
 document.addEventListener("DOMContentLoaded", function () {
+
+    // Tells undangan-ketiga.js that this script is running
+    window.page3ValidationReady = true;
 
     // =====================================
     // 1. POPUP ELEMENTS
@@ -152,6 +158,13 @@ if (sudahDiizinkan || sudahTerkirim) {
         tombolKirim.disabled = true;
         tombolKirim.textContent = "Mengirim...";
 
+        const slowTimer = setTimeout(function () {
+            pesanError.textContent =
+                "Server sedang sibuk, ucapan masih dicoba dikirim. " +
+                "Anda boleh langsung membuka halaman ini.";
+            window.offerPage3WithoutGreeting();
+        }, SEND_TIMEOUT);
+
         try {
 
             const docRef = await addDoc(
@@ -167,6 +180,7 @@ if (sudahDiizinkan || sudahTerkirim) {
             localStorage.setItem(SUBMITTED_KEY, "true");
             localStorage.setItem(PENDING_KEY, docRef.id);
 
+            clearTimeout(slowTimer);
             form.style.display = "none";
             formBerhasil.hidden = false;
 
@@ -174,7 +188,9 @@ if (sudahDiizinkan || sudahTerkirim) {
 
         } catch (error) {
 
+            clearTimeout(slowTimer);
             console.error("Gagal mengirim ucapan:", error);
+            window.offerPage3WithoutGreeting();
 
             pesanError.textContent =
                 "Ucapan gagal dikirim. Silakan coba kembali.";

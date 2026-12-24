@@ -429,3 +429,52 @@ timeline.addEventListener("input", () => {
     posisiMusikSebelumnya = posisiBaru;
 
 });
+
+
+/* =====================================================
+   FALLBACK WHEN FIREBASE HAS A PROBLEM
+   Guests can still open page 3 for this visit.
+   validasi-ucapan.js calls this when sending fails.
+===================================================== */
+
+window.offerPage3WithoutGreeting = function () {
+    const form = document.getElementById("formUcapan");
+
+    if (!form || document.getElementById("bukaTanpaUcapan")) return;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.id = "bukaTanpaUcapan";
+    button.textContent = "Buka Tanpa Mengirim";
+
+    button.addEventListener("click", function () {
+        const overlay = document.getElementById("ucapanOverlay");
+
+        document.body.classList.remove("menunggu-validasi");
+        document.body.style.overflow = "";
+        overlay.classList.add("is-leaving");
+        setTimeout(function () {
+            overlay.style.display = "none";
+        }, 700);
+
+        document.dispatchEvent(new Event("mulaiMusikHalamanTiga"));
+    });
+
+    form.appendChild(button);
+};
+
+// The Firebase script did not load at all (blocked or no connection)
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        if (window.page3ValidationReady) return;
+
+        document.getElementById("formUcapan")?.addEventListener("submit", function (event) {
+            event.preventDefault();
+        });
+
+        document.getElementById("pesanError").textContent =
+            "Server ucapan sedang tidak bisa dihubungi.";
+        window.offerPage3WithoutGreeting();
+    }, 8000);
+});
