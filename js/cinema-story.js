@@ -27,14 +27,14 @@
     ======================================== */
 
     const STORY = [
-        { from: 6, to: 15.5, text: "Jauh sebelum kami saling mengenal," },
-        { from: 17, to: 27, text: "Allah telah lebih dulu menuliskan nama kami berdampingan." },
-        { from: 29, to: 37, text: "Kami berjalan di jalan yang berbeda," },
+        { from: 6, to: 14.5, text: "Jauh sebelum kami saling mengenal," },
+        { from: 17, to: 26, text: "Allah telah lebih dulu menuliskan nama kami berdampingan." },
+        { from: 29, to: 35.5, text: "Kami berjalan di jalan yang berbeda," },
         { from: 38, to: 47, text: "dengan keyakinan dan doa yang diam-diam menuju arah yang sama." },
-        { from: 56, to: 66, text: "Hingga tiba waktu terbaik menurut-Nya," },
-        { from: 68, to: 79, text: "dua jalan itu dipertemukan menjadi satu." },
-        { from: 100, to: 111, text: "Semoga Allah menjadikan rumah kami tempat pulang yang tenang," },
-        { from: 113, to: 125, text: "penuh cinta, dan penuh kasih sayang-Nya." },
+        { from: 56, to: 65.5, text: "Hingga tiba waktu terbaik menurut-Nya," },
+        { from: 68, to: 78, text: "dua jalan itu dipertemukan menjadi satu." },
+        { from: 100, to: 110.5, text: "Semoga Allah menjadikan rumah kami tempat pulang yang tenang," },
+        { from: 113, to: 124, text: "penuh cinta, dan penuh kasih sayang-Nya." },
         { from: 158, to: Infinity, text: "Terima kasih telah menjadi bagian dari doa kami.", closing: true }
     ];
 
@@ -55,6 +55,10 @@
     ];
 
     const IDLE_TIME = 6000;
+
+    // How slowly a sentence dims away, in milliseconds.
+    // The next sentence waits until the previous one is gone.
+    const CAPTION_FADE = 2800;
 
 
     /* ========================================
@@ -175,6 +179,9 @@
     ======================================== */
 
     let activeLine = null;
+    let hiddenSince = -Infinity;
+
+    caption.style.setProperty("--fade", CAPTION_FADE + "ms");
 
     function updateCaption(time) {
         const line = STORY.find(function (item) {
@@ -184,13 +191,20 @@
         if (line === activeLine) return;
 
         activeLine = line;
-        caption.classList.remove("is-visible");
+
+        if (caption.classList.contains("is-visible")) {
+            caption.classList.remove("is-visible");
+            hiddenSince = performance.now();
+        }
+
         shade.classList.toggle("is-visible", Boolean(line));
         body.classList.toggle("is-closing", Boolean(line && line.closing));
 
         if (!line) return;
 
-        // Let the previous sentence fade out first
+        // Let the previous sentence dim away completely first
+        const wait = Math.max(0, CAPTION_FADE - (performance.now() - hiddenSince));
+
         setTimeout(function () {
             if (activeLine !== line) return;
 
@@ -204,7 +218,7 @@
             }
 
             caption.classList.add("is-visible");
-        }, 900);
+        }, wait);
     }
 
 
