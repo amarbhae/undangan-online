@@ -1040,6 +1040,7 @@ input[type="range"] {
 }
 
 .ucapan-popup {
+    overflow-x: hidden;
     padding: 36px 24px 28px;
     border-radius: 26px;
     font-family: "Cormorant Garamond", Georgia, serif;
@@ -1049,7 +1050,11 @@ input[type="range"] {
     animation: popupMasuk 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* As wide as the heart itself: a full-width box would grow past the
+   card on every beat and make a scrollbar flash at the bottom */
 .ucapan-icon {
+    width: fit-content;
+    margin-inline: auto;
     line-height: 1;
     animation: heartBeat 2.4s ease-in-out infinite;
 }

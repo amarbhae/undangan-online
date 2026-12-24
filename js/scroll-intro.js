@@ -20,6 +20,10 @@
     const content = document.getElementById("introContent");
     const rod = document.getElementById("introRod");
     const stars = document.getElementById("introStars");
+    const controls = intro.querySelector(".intro-controls");
+    const upButton = document.getElementById("introUp");
+    const downButton = document.getElementById("introDown");
+    const toggleButton = document.getElementById("introToggle");
 
     const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
@@ -27,6 +31,9 @@
 
     const SPEED = 80;          // Pixels per second, slow enough to read along
     const START_DELAY = 1000;  // Let the closed scroll arrive first
+    const MANUAL_SPEED = 640;  // How fast the paper opens ahead of the visitor
+    const STEP = 0.4;          // One press on an arrow, as a share of the screen
+    const HOLD_DELAY = 280;    // Longer than this and the arrow keeps moving
     const ROLL_MAX = 48;       // Thickness of the bottom roll, closed
     const ROLL_MIN = 28;       // Thickness of the bottom roll, open
 
@@ -39,10 +46,17 @@
     const SETTING_TIMEOUT = 2500;
 
     let height = 0;
-    let follow = true;
+    let opened = false;     // The paper is completely unrolled
+    let auto = true;        // The scroll moves by itself
+    let reading = false;    // The visitor scrolls down by hand
+    let glide = 0;          // Distance still to travel after pressing an arrow
+    let holding = 0;        // -1 or 1 while an arrow is held down
+    let position = 0;       // Exact scroll position, browsers round scrollTop
     let closing = false;
     let frame = 0;
     let last = 0;
+    let lastTop = 0;
+    let touchY = 0;
 
     // Scattered stars in the background
     for (let i = 0; i < 60; i++) {
@@ -67,29 +81,110 @@
         );
     }
 
-    function unroll(now) {
-        const full = content.offsetHeight;
-        const delta = Math.min((now - last) / 1000, 0.05);
+    function bottom() {
+        return Math.max(viewport.scrollHeight - viewport.clientHeight, 0);
+    }
 
-        last = now;
-
-        // Start softly; go faster once the visitor scrolls by hand
-        const start = Math.min(0.35 + height / 160, 1);
-
-        height = Math.min(height + SPEED * start * (follow ? 1 : 5) * delta, full);
+    // Unroll the paper a little further
+    function open(distance) {
+        height = Math.min(height + distance, content.offsetHeight);
+        opened = height >= content.offsetHeight;
         render();
 
-        // Keep the bottom roll in view
-        if (follow) {
-            viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight;
+        // Natural height from here, for example after rotating the phone
+        if (opened) paper.style.height = "auto";
+    }
+
+    // Move down (or up), unrolling the paper when its end is reached
+    function move(distance) {
+        const missing = position + distance - bottom();
+
+        if (missing > 0 && !opened) {
+            open(missing);
+            signal(1);
         }
 
-        if (height < full) {
-            frame = requestAnimationFrame(unroll);
-        } else {
-            // Natural height from here, for example after rotating the phone
-            paper.style.height = "auto";
+        position = Math.min(Math.max(position + distance, 0), bottom());
+        viewport.scrollTop = position;
+    }
+
+    function setAuto(value) {
+        auto = value;
+        toggleButton.classList.toggle("is-stopped", !value);
+        toggleButton.setAttribute(
+            "aria-label",
+            value ? "Hentikan gulungan" : "Jalankan gulungan"
+        );
+    }
+
+    function step(now) {
+        const delta = Math.min(Math.max(now - last, 0) / 1000, 0.05);
+
+        last = now;
+        frame = 0;
+
+        if (holding && Math.abs(glide) < 100) glide = holding * 100;
+
+        if (glide) {
+            const distance = glide * (1 - Math.exp(-6 * delta));
+
+            glide = Math.abs(glide) < 1 ? 0 : glide - distance;
+            move(distance);
+
+            // Rewound to the top: start again from the beginning
+            if (auto && position <= 0) glide = 0;
+        } else if (auto) {
+            // Start softly
+            move(SPEED * Math.min(0.35 + height / 160, 1) * delta);
+
+            if (opened && position >= bottom() - 1) setAuto(false);
+        } else if (reading && !opened) {
+            // Keep more than one screen of open paper below the visitor
+            if (bottom() - viewport.scrollTop < viewport.clientHeight * 1.3) {
+                open(MANUAL_SPEED * delta);
+            } else {
+                reading = false;
+            }
         }
+
+        updateEnds();
+
+        if (auto || glide || holding || (reading && !opened)) wake();
+    }
+
+    function wake() {
+        if (frame || closing) return;
+
+        frame = requestAnimationFrame(step);
+    }
+
+    // Start the movement loop with a fresh clock
+    function run() {
+        if (!frame) last = performance.now();
+        wake();
+    }
+
+    // Light up the arrow of the current direction for a moment
+    const signalTimers = new Map();
+
+    function signal(direction) {
+        const button = direction > 0 ? downButton : upButton;
+        const other = direction > 0 ? upButton : downButton;
+
+        other.classList.remove("is-moving");
+        button.classList.add("is-moving");
+        clearTimeout(signalTimers.get(button));
+        signalTimers.set(button, setTimeout(function () {
+            button.classList.remove("is-moving");
+        }, 450));
+    }
+
+    function updateEnds() {
+        upButton.classList.toggle("is-end", viewport.scrollTop <= 1);
+        downButton.classList.toggle(
+            "is-end",
+            opened && viewport.scrollTop >= bottom() - 1
+        );
     }
 
     function finish() {
@@ -125,6 +220,7 @@
         if (closing) return;
 
         closing = true;
+        controls.classList.add("is-gone");
         savePreference();
         cancelAnimationFrame(frame);
 
@@ -151,19 +247,126 @@
         })(begin);
     }
 
-    function takeOver() {
-        follow = false;
+    // The visitor scrolls by hand: stop the automatic movement
+    function takeOver(direction) {
+        if (closing || !direction) return;
+
+        setAuto(false);
+        glide = 0;
+        reading = direction > 0;
+        run();
     }
+
+    function press(direction) {
+        if (closing) return;
+
+        setAuto(false);
+        reading = false;
+
+        // Turning around cancels what is left of the other direction
+        if (glide * direction < 0) glide = 0;
+
+        glide += direction * viewport.clientHeight * STEP;
+        run();
+    }
+
+    // A short press moves one step, holding the button keeps moving
+    function setUpArrow(button, direction) {
+        let timer = 0;
+        let held = false;
+
+        function release() {
+            clearTimeout(timer);
+            if (holding === direction) holding = 0;
+        }
+
+        button.addEventListener("pointerdown", function (event) {
+            if (event.button) return;
+
+            held = false;
+            timer = setTimeout(function () {
+                if (closing) return;
+
+                held = true;
+                holding = direction;
+                setAuto(false);
+                reading = false;
+                glide = 0;
+                run();
+            }, HOLD_DELAY);
+        });
+
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (name) {
+            button.addEventListener(name, release);
+        });
+
+        button.addEventListener("contextmenu", function (event) {
+            event.preventDefault();
+        });
+
+        button.addEventListener("click", function () {
+            if (!held) press(direction);
+            held = false;
+        });
+    }
+
+    setUpArrow(upButton, -1);
+    setUpArrow(downButton, 1);
+
+    toggleButton.addEventListener("click", function () {
+        if (closing) return;
+
+        const atEnd = opened && viewport.scrollTop >= bottom() - 1;
+
+        reading = false;
+        glide = 0;
+        position = viewport.scrollTop;
+        setAuto(!auto);
+
+        // Everything has been read: go back to the top and start again
+        if (auto && atEnd) glide = -position * 1.02;
+        if (auto) run();
+    });
+
+    // Also follows the finger, so the arrows show the manual direction
+    viewport.addEventListener("scroll", function () {
+        const top = Math.min(Math.max(viewport.scrollTop, 0), bottom());
+
+        if (Math.abs(top - lastTop) >= 0.5) signal(top - lastTop);
+        lastTop = top;
+
+        // Moved by the visitor and not by this script
+        if (Math.abs(top - position) > 1.5) position = top;
+
+        if (!closing) updateEnds();
+    }, { passive: true });
 
     document.getElementById("introSkip").addEventListener("click", close);
     document.getElementById("introEnter").addEventListener("click", close);
 
-    viewport.addEventListener("wheel", takeOver, { passive: true });
-    viewport.addEventListener("touchmove", takeOver, { passive: true });
+    viewport.addEventListener("wheel", function (event) {
+        takeOver(event.deltaY);
+    }, { passive: true });
+
+    viewport.addEventListener("touchstart", function (event) {
+        touchY = event.touches[0].clientY;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", function (event) {
+        const y = event.touches[0].clientY;
+
+        takeOver(touchY - y);
+        touchY = y;
+    }, { passive: true });
 
     intro.addEventListener("keydown", function (event) {
         if (event.key === "Escape") close();
-        if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(event.key)) takeOver();
+
+        // Space on a button presses that button
+        if (event.key === " " && event.target.closest("button, input")) return;
+
+        if (["ArrowDown", "PageDown", "End", " "].includes(event.key)) takeOver(1);
+        if (["ArrowUp", "PageUp", "Home"].includes(event.key)) takeOver(-1);
     });
 
     // The intro is on unless the admin has turned it off. When the
@@ -210,17 +413,17 @@
         intro.focus({ preventScroll: true });
 
         if (reduceMotion) {
-            paper.style.height = "auto";
+            open(Infinity);
+            setAuto(false);
+            updateEnds();
             return;
         }
 
         render();
+        updateEnds();
 
         setTimeout(function () {
-            if (closing) return;
-
-            last = performance.now();
-            frame = requestAnimationFrame(unroll);
+            if (auto) run();
         }, START_DELAY);
     }
 

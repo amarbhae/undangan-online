@@ -81,6 +81,20 @@
             Lewati <span aria-hidden="true">»</span>
         </button>
 
+        <!-- Move the scroll up or down, or stop its automatic movement -->
+        <div class="intro-controls" role="group" aria-label="Pengatur gulungan">
+            <button type="button" class="intro-arrow" id="introUp" aria-label="Naikkan gulungan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6 20 18H4Z"/></svg>
+            </button>
+            <button type="button" class="intro-toggle" id="introToggle" aria-label="Hentikan gulungan">
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7ZM13.500 5H17v14h-3.500Z"/></svg>
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 19 12 8 19Z"/></svg>
+            </button>
+            <button type="button" class="intro-arrow" id="introDown" aria-label="Turunkan gulungan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18 4 6H20Z"/></svg>
+            </button>
+        </div>
+
         <div class="intro-viewport" id="introViewport">
             <div class="intro-scroll">
 
@@ -149,10 +163,6 @@
                             <strong>Tekan tombol CD</strong> di pojok kanan bawah.
                             Akan muncul angka 1, 2, dan 3 untuk berpindah halaman
                             sekaligus mengganti musik.
-                        </p>
-
-                        <p class="intro-small">
-                            Khusus admin: tekan dan tahan tombol CD.
                         </p>
 
                         <button type="button" class="intro-enter" id="introEnter">

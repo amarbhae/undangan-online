@@ -1831,3 +1831,72 @@ select.wishlist-status.completed { color: #146039; }
 }
 
 .wishlist-actions .card-delete-button { flex: none; }
+
+
+/* ---------- Editing a wishlist item inside its card ---------- */
+
+.wishlist-card .wishlist-edit-button,
+.wishlist-card .wishlist-cancel-button,
+.wishlist-card .wishlist-save-button {
+    flex: none;
+    min-height: 40px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: #efe6f7;
+    color: #5f4380;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.wishlist-card .wishlist-edit-button:hover,
+.wishlist-card .wishlist-cancel-button:hover { background: #e2d3ef; }
+
+.wishlist-card .wishlist-save-button {
+    flex: 1;
+    background: #6f5190;
+    color: #fff;
+}
+
+.wishlist-card .wishlist-save-button:hover { background: #5f4380; }
+.wishlist-edit-form button:disabled { opacity: 0.6; cursor: wait; }
+
+/* The status has its own row, Edit and Hapus share the one below */
+.wishlist-list { align-items: start; }
+.wishlist-actions .wishlist-status { flex-basis: 100%; }
+
+.wishlist-card .wishlist-actions .wishlist-edit-button,
+.wishlist-card .wishlist-actions .card-delete-button { flex: 1; }
+
+.wishlist-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wishlist-edit-form label {
+    display: block;
+    font-size: 14px;
+    color: #5f4380;
+}
+
+.wishlist-edit-form input,
+.wishlist-edit-form textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 5px;
+    padding: 10px 12px;
+    border: 1px solid #cdb9de;
+    border-radius: 9px;
+    background: #fff;
+    color: #3f3150;
+    font-family: inherit;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.wishlist-card .wishlist-edit-message { margin: 0; }
+.wishlist-card .wishlist-edit-message:empty { display: none; }

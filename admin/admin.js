@@ -1190,86 +1190,185 @@ function getVisibleGuests() {
     let wishlistItems = [];
     let wishlistLoaded = false;
 
-    function renderWishlist() {
+    function updateWishlistTotal() {
         totalWishlist.textContent = `${wishlistItems.length} Wishlist`;
-        wishlistList.replaceChildren();
 
         if (!wishlistItems.length) {
-            wishlistList.append(createText("p", "Belum ada wishlist."));
-            return;
+            wishlistList.replaceChildren(createText("p", "Belum ada wishlist."));
         }
+    }
 
-        wishlistItems.forEach(item => {
-            const card = document.createElement("article");
-            const status = document.createElement("select");
-            const deleteButton = createText("button", "Hapus", "card-delete-button");
+    function renderWishlist() {
+        wishlistList.replaceChildren(...wishlistItems.map(createWishlistCard));
+        updateWishlistTotal();
+    }
 
-            card.className = "wishlist-card";
-            card.append(
-                createText("h3", item.name),
-                createText("p", item.description || "")
-            );
+    // The card turns into a small form; only this card is replaced,
+    // so another card that is being edited keeps its text
+    function createWishlistEditor(item) {
+        const form = document.createElement("form");
+        const nameInput = document.createElement("input");
+        const descriptionInput = document.createElement("textarea");
+        const linkInput = document.createElement("input");
+        const saveButton = createText("button", "Simpan", "wishlist-save-button");
+        const cancelButton = createText("button", "Batal", "wishlist-cancel-button");
+        const message = createText("p", "", "wishlist-edit-message");
+        const actions = document.createElement("div");
 
-            // Only allow normal web links
-            if (/^https?:\/\//i.test(item.link || "")) {
-                const link = createText("a", "Buka referensi ↗");
+        form.className = "wishlist-card wishlist-edit-form";
+        form.setAttribute("aria-label", `Edit ${item.name}`);
 
-                link.href = item.link;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                card.append(link);
+        nameInput.type = "text";
+        nameInput.required = true;
+        nameInput.maxLength = 100;
+        nameInput.value = item.name || "";
+
+        descriptionInput.rows = 3;
+        descriptionInput.maxLength = 500;
+        descriptionInput.value = item.description || "";
+
+        linkInput.type = "url";
+        linkInput.placeholder = "https://...";
+        linkInput.value = item.link || "";
+
+        [
+            ["Nama Wishlist", nameInput],
+            ["Keterangan", descriptionInput],
+            ["Link Referensi (Opsional)", linkInput]
+        ].forEach(([text, input]) => {
+            const label = createText("label", text);
+
+            label.append(input);
+            form.append(label);
+        });
+
+        message.setAttribute("role", "status");
+        saveButton.type = "submit";
+        cancelButton.type = "button";
+        actions.className = "wishlist-actions";
+        actions.append(cancelButton, saveButton);
+        form.append(message, actions);
+
+        cancelButton.addEventListener("click", () => {
+            form.replaceWith(createWishlistCard(item));
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const changes = {
+                name: nameInput.value.trim(),
+                description: descriptionInput.value.trim(),
+                link: linkInput.value.trim()
+            };
+
+            if (!changes.name) {
+                message.textContent = "Nama wishlist wajib diisi.";
+                nameInput.focus();
+                return;
             }
 
-            WISHLIST_STATUSES.forEach(value => {
-                status.append(new Option(value, value, false, value === item.status));
-            });
+            saveButton.disabled = true;
+            cancelButton.disabled = true;
+            message.textContent = "Menyimpan...";
 
-            status.className = "wishlist-status";
-            status.classList.toggle("completed", item.status === "Terpenuhi");
-            status.setAttribute("aria-label", `Status ${item.name}`);
-
-            status.addEventListener("change", async () => {
-                status.disabled = true;
-
-                try {
-                    await updateDoc(doc(db, "wishlist", item.id), {
-                        status: status.value
-                    });
-                    item.status = status.value;
-                    status.classList.toggle("completed", item.status === "Terpenuhi");
-                } catch (error) {
-                    console.error("Failed to update the wishlist:", error);
-                    status.value = item.status;
-                    alert("Gagal mengubah status.");
-                } finally {
-                    status.disabled = false;
-                }
-            });
-
-            deleteButton.type = "button";
-            deleteButton.addEventListener("click", async () => {
-                if (!confirm(`Hapus wishlist "${item.name}"?`)) return;
-
-                deleteButton.disabled = true;
-
-                try {
-                    await deleteDoc(doc(db, "wishlist", item.id));
-                    wishlistItems = wishlistItems.filter(other => other.id !== item.id);
-                    renderWishlist();
-                } catch (error) {
-                    console.error("Failed to delete the wishlist item:", error);
-                    alert("Gagal menghapus wishlist.");
-                    deleteButton.disabled = false;
-                }
-            });
-
-            const actions = document.createElement("div");
-
-            actions.className = "wishlist-actions";
-            actions.append(status, deleteButton);
-            card.append(actions);
-            wishlistList.append(card);
+            try {
+                await updateDoc(doc(db, "wishlist", item.id), changes);
+                Object.assign(item, changes);
+                form.replaceWith(createWishlistCard(item));
+            } catch (error) {
+                console.error("Failed to edit the wishlist item:", error);
+                message.textContent = saveErrorMessage(error);
+                saveButton.disabled = false;
+                cancelButton.disabled = false;
+            }
         });
+
+        return form;
+    }
+
+    function createWishlistCard(item) {
+        const card = document.createElement("article");
+        const status = document.createElement("select");
+        const deleteButton = createText("button", "Hapus", "card-delete-button");
+        const editButton = createText("button", "✎ Edit", "wishlist-edit-button");
+
+        card.className = "wishlist-card";
+        card.append(
+            createText("h3", item.name),
+            createText("p", item.description || "")
+        );
+
+        // Only allow normal web links
+        if (/^https?:\/\//i.test(item.link || "")) {
+            const link = createText("a", "Buka referensi ↗");
+
+            link.href = item.link;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            card.append(link);
+        }
+
+        WISHLIST_STATUSES.forEach(value => {
+            status.append(new Option(value, value, false, value === item.status));
+        });
+
+        status.className = "wishlist-status";
+        status.classList.toggle("completed", item.status === "Terpenuhi");
+        status.setAttribute("aria-label", `Status ${item.name}`);
+
+        status.addEventListener("change", async () => {
+            status.disabled = true;
+
+            try {
+                await updateDoc(doc(db, "wishlist", item.id), {
+                    status: status.value
+                });
+                item.status = status.value;
+                status.classList.toggle("completed", item.status === "Terpenuhi");
+            } catch (error) {
+                console.error("Failed to update the wishlist:", error);
+                status.value = item.status;
+                alert("Gagal mengubah status.");
+            } finally {
+                status.disabled = false;
+            }
+        });
+
+        editButton.type = "button";
+        editButton.setAttribute("aria-label", `Edit ${item.name}`);
+        editButton.addEventListener("click", () => {
+            const editor = createWishlistEditor(item);
+
+            card.replaceWith(editor);
+            editor.querySelector("input").focus();
+        });
+
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", async () => {
+            if (!confirm(`Hapus wishlist "${item.name}"?`)) return;
+
+            deleteButton.disabled = true;
+
+            try {
+                await deleteDoc(doc(db, "wishlist", item.id));
+                wishlistItems = wishlistItems.filter(other => other.id !== item.id);
+                card.remove();
+                updateWishlistTotal();
+            } catch (error) {
+                console.error("Failed to delete the wishlist item:", error);
+                alert("Gagal menghapus wishlist.");
+                deleteButton.disabled = false;
+            }
+        });
+
+        const actions = document.createElement("div");
+
+        actions.className = "wishlist-actions";
+        actions.append(status, editButton, deleteButton);
+        card.append(actions);
+
+        return card;
     }
 
     async function loadWishlist() {
@@ -1326,9 +1425,14 @@ function getVisibleGuests() {
                 createdAt: serverTimestamp()
             });
 
-            wishlistItems.unshift({ id: saved.id, ...item });
+            const added = { id: saved.id, ...item };
+
+            if (!wishlistItems.length) wishlistList.replaceChildren();
+
+            wishlistItems.unshift(added);
+            wishlistList.prepend(createWishlistCard(added));
+            updateWishlistTotal();
             wishlistForm.reset();
-            renderWishlist();
             wishlistMessage.textContent = "Wishlist berhasil ditambahkan.";
         } catch (error) {
             console.error("Failed to save the wishlist item:", error);
