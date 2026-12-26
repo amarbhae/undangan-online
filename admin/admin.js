@@ -458,15 +458,21 @@ function getVisibleGuests() {
         const message =
             `Assalamu’alaikum warahmatullahi wabarakatuh.\n\n` +
 
-            `Kepada Yth. Bapak/Ibu ${targetGuest.name},\n\n` +
+            `Kepada Yth.\nBapak/Ibu *${targetGuest.name}*\n\n` +
 
-            `Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir pada acara kami. Informasi lengkap mengenai acara dapat dilihat melalui tautan undangan berikut:\n\n` +
+            `Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir dan memberikan doa restu pada acara pernikahan kami.\n\n` +
+
+            `Berikut link undangan kami. Untuk info lengkap dari acara, bisa kunjungi:\n\n` +
 
             `${link}\n\n` +
 
-            `Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n` +
+            `_Harap dibuka dengan Chrome._\n\n` +
 
-            `Wassalamu’alaikum warahmatullahi wabarakatuh.`;
+            `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n` +
+
+            `Wassalamu’alaikum warahmatullahi wabarakatuh.\n\n` +
+
+            `*Amar & Mariam*`;
 
         const whatsappURL =
             "https://wa.me/?text=" + encodeURIComponent(message);
