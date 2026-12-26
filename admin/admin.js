@@ -458,9 +458,9 @@ function getVisibleGuests() {
         const message =
             `Assalamu’alaikum warahmatullahi wabarakatuh.\n\n` +
 
-            `Kepada Yth.\nBapak/Ibu *${targetGuest.name}*\n\n` +
+            `Kepada Yth.\nBapak/Ibu/Saudara/i *${targetGuest.name}*\n\n` +
 
-            `Dengan penuh hormat, kami mengundang Bapak/Ibu untuk hadir dan memberikan doa restu pada acara pernikahan kami.\n\n` +
+            `Dengan penuh hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.\n\n` +
 
             `Berikut link undangan kami. Untuk info lengkap dari acara, bisa kunjungi:\n\n` +
 
@@ -468,7 +468,7 @@ function getVisibleGuests() {
 
             `_Harap dibuka dengan Chrome._\n\n` +
 
-            `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu berkenan hadir.\n\n` +
+            `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.\n\n` +
 
             `Wassalamu’alaikum warahmatullahi wabarakatuh.\n\n` +
 
