@@ -1900,3 +1900,37 @@ select.wishlist-status.completed { color: #146039; }
 
 .wishlist-card .wishlist-edit-message { margin: 0; }
 .wishlist-card .wishlist-edit-message:empty { display: none; }
+
+
+/* ---------- Drawer: swipe to close, and never cut off at the bottom ---------- */
+
+.sidebar {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+.drawer-overlay { touch-action: none; }
+
+/* Small grip that shows the menu can be swiped */
+.sidebar::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 4px;
+    height: 46px;
+    border-radius: 4px;
+    background: #d9cbe3;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.sidebar.is-dragging,
+.drawer-overlay.is-dragging {
+    transition: none;
+    user-select: none;
+    -webkit-user-select: none;
+}

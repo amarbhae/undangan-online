@@ -1740,12 +1740,16 @@ function getVisibleGuests() {
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
+            // Show the menu first when entering the dashboard
+            if (!wasLoggedIn) window.openDrawer();
+
             await loadGuests();
 
         } else {
 
             loginArea.hidden = false;
             dashboardArea.hidden = true;
+            window.closeDrawer();
 
             allGuests = [];
             albumPhotos = [];

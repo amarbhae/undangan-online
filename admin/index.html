@@ -879,6 +879,101 @@
         document.querySelectorAll(".sidebar-link").forEach(function (menu) {
             menu.addEventListener("click", closeDrawer);
         });
+
+        // Swipe the menu to the left to close it: it follows the finger
+        const DRAG_START = 8;       // Movement in pixels before it counts as a swipe
+        const CLOSE_PART = 0.25;    // Closes after this share of its width...
+        const CLOSE_SPEED = 0.4;    // ...or after a quick flick, in pixels per ms
+
+        let drag = null;
+        let swallowClick = false;
+
+        function startDrag(event) {
+            swallowClick = false;
+
+            if (!event.isPrimary || event.button) return;
+            if (!sidebar.classList.contains("drawer-open")) return;
+
+            drag = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                time: event.timeStamp,
+                distance: 0,
+                active: false
+            };
+        }
+
+        function moveDrag(event) {
+            if (!drag || event.pointerId !== drag.id) return;
+
+            const x = event.clientX - drag.x;
+            const y = event.clientY - drag.y;
+
+            if (!drag.active) {
+                if (Math.abs(y) > DRAG_START && Math.abs(y) > Math.abs(x)) {
+                    drag = null;
+                    return;
+                }
+
+                if (x > -DRAG_START) return;
+
+                drag.active = true;
+                drag.x = event.clientX;
+                sidebar.classList.add("is-dragging");
+                drawerOverlay.classList.add("is-dragging");
+                event.currentTarget.setPointerCapture(event.pointerId);
+                return;
+            }
+
+            drag.distance = Math.max(-x, 0);
+            sidebar.style.transform = `translateX(${-drag.distance}px)`;
+            drawerOverlay.style.opacity =
+                Math.max(1 - drag.distance / sidebar.offsetWidth, 0);
+        }
+
+        function endDrag(event) {
+            if (!drag || event.pointerId !== drag.id) return;
+
+            const { active, distance, time } = drag;
+            const speed = distance / Math.max(event.timeStamp - time, 1);
+
+            drag = null;
+            if (!active) return;
+
+            // Do not open the menu item under the finger
+            swallowClick = true;
+
+            sidebar.classList.remove("is-dragging");
+            drawerOverlay.classList.remove("is-dragging");
+            sidebar.style.transform = "";
+            drawerOverlay.style.opacity = "";
+
+            if (event.type === "pointercancel") return;
+
+            if (distance > sidebar.offsetWidth * CLOSE_PART || speed > CLOSE_SPEED) {
+                closeDrawer();
+            }
+        }
+
+        [sidebar, drawerOverlay].forEach(function (area) {
+            area.addEventListener("pointerdown", startDrag);
+            area.addEventListener("pointermove", moveDrag);
+            area.addEventListener("pointerup", endDrag);
+            area.addEventListener("pointercancel", endDrag);
+
+            area.addEventListener("dragstart", function (event) {
+                event.preventDefault();
+            });
+
+            area.addEventListener("click", function (event) {
+                if (!swallowClick) return;
+
+                swallowClick = false;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+        });
     </script>
 
 </body>
