@@ -607,6 +607,7 @@
     });
     document.addEventListener("mulaiMusikHalamanTiga", begin);
     audio.addEventListener("play", begin);
+    if (!audio.paused) begin();
 
 
     /* ========================================

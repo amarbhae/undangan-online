@@ -99,6 +99,64 @@ const coupleNames = document.querySelectorAll(
 
 
 /* ========================================
+   PLAY THE MUSIC, ALSO AFTER A FAILED LOAD
+======================================== */
+
+const MUSIC_RETRIES = 4;
+
+let musicWanted = false;
+let musicFailures = 0;
+
+function playWeddingMusic() {
+    musicWanted = true;
+    weddingMusic.volume = 0.5;
+
+    // The load may have failed even before this script was running
+    if (weddingMusic.networkState === weddingMusic.NETWORK_NO_SOURCE) {
+        weddingMusic.load();
+    }
+
+    weddingMusic.play().catch(function(error) {
+        // Usually the browser that wants a touch first
+        console.log("Musik belum dapat diputar:", error);
+    });
+}
+
+if (weddingMusic) {
+    const musicSource = weddingMusic.querySelector("source");
+    const musicAddress = musicSource.src;
+    let resumeAt = 0;
+
+    // The connection dropped: load the file again and continue
+    const reloadMusic = function() {
+        if (musicFailures >= MUSIC_RETRIES) return;
+
+        musicFailures += 1;
+
+        setTimeout(function() {
+            resumeAt = weddingMusic.currentTime || resumeAt;
+            weddingMusic.src = musicAddress + "?ulang=" + Date.now();
+            weddingMusic.load();
+
+            if (musicWanted) playWeddingMusic();
+        }, musicFailures * 1000);
+    };
+
+    musicSource.addEventListener("error", reloadMusic);
+    weddingMusic.addEventListener("error", reloadMusic);
+
+    weddingMusic.addEventListener("loadedmetadata", function() {
+        if (resumeAt) weddingMusic.currentTime = resumeAt;
+        resumeAt = 0;
+    });
+
+    weddingMusic.addEventListener("playing", function() {
+        musicFailures = 0;
+    });
+}
+
+
+/* ========================================
    OPEN INVITATION + MUSIC
 ======================================== */
 
@@ -134,22 +192,14 @@ function bukaHalamanUndangan(withAnimation) {
     });
 
     if (weddingMusic) {
-        weddingMusic.volume = 0.5;
-
-        weddingMusic.play().catch(function(error) {
-            console.log("Musik tidak dapat diputar:", error);
-        });
+        playWeddingMusic();
     }
 }
 
 // Start music when the user interacts with the page
 function mulaiMusik() {
     if (weddingMusic && weddingMusic.paused) {
-        weddingMusic.volume = 0.5;
-
-        weddingMusic.play().catch(function(error) {
-            console.log("Musik belum dapat diputar:", error);
-        });
+        playWeddingMusic();
     }
 }
 
@@ -157,11 +207,7 @@ function mulaiMusik() {
 const paramsMusik = new URLSearchParams(window.location.search);
 
 if (paramsMusik.get("buka") === "1" && weddingMusic) {
-    weddingMusic.volume = 0.5;
-
-    weddingMusic.play().catch(function(error) {
-        console.log("Autoplay dibatasi browser:", error);
-    });
+    playWeddingMusic();
 }
 
 // Marker

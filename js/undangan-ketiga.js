@@ -171,32 +171,193 @@ audio.addEventListener("loadedmetadata", () => {
    8. PLAY AND PAUSE BUTTON
 ========================================== */
 
-playButton.addEventListener("click", async () => {
+// A short network hiccup must not stop the song: loading is tried
+// again by itself, and only then the guest is asked to tap once more
+const RETRY_DELAYS = [500, 1500, 3000, 5000];
+const LOADING_LIMIT = 15000;
 
-    if (audio.paused) {
+const songSource = audio.querySelector("source");
+const songAddress = songSource.src;
 
-        try {
+let wantsMusic = false;     // The guest wants to hear the song
+let loadFailed = false;     // The browser gave up on the file
+let failures = 0;
+let resumeAt = 0;
+let retryTimer = 0;
+let loadingTimer = 0;
+let noteTimer = 0;
+let pressedAt = -Infinity;
 
-            await audio.play();
+const musicNote = document.createElement("p");
 
-            playButton.textContent = "Ⅱ";
+musicNote.id = "musicNote";
+musicNote.className = "music-note";
+musicNote.setAttribute("role", "status");
+document.querySelector(".music-panel").append(musicNote);
 
-        } catch (error) {
+function showMusicNote(text) {
+    musicNote.textContent = text;
+    musicNote.classList.toggle("is-visible", Boolean(text));
+}
 
-            console.error("Musik gagal diputar:", error);
+function updatePlayButton() {
+    playButton.textContent = wantsMusic ? "Ⅱ" : "▶";
+    playButton.setAttribute(
+        "aria-label",
+        wantsMusic ? "Jeda musik" : "Putar musik"
+    );
+}
 
-            alert("Musik gagal diputar. Periksa file MP3.");
+function setLoading(value) {
+    playButton.classList.toggle("is-loading", value);
+    clearTimeout(loadingTimer);
+    clearTimeout(noteTimer);
 
-        }
+    if (!value) return;
 
-    } else {
+    // Nothing arrives at all: treat it as a failed connection
+    loadingTimer = setTimeout(retryMusic, LOADING_LIMIT);
 
-        audio.pause();
+    // Tell the guest that the tap worked
+    noteTimer = setTimeout(function () {
+        if (wantsMusic) showMusicNote("Memuat lagu...");
+    }, 900);
+}
 
-        playButton.textContent = "▶";
+function stopWaiting() {
+    clearTimeout(retryTimer);
+    retryTimer = 0;
+    setLoading(false);
+}
 
+// Load the file again, past a broken copy in the browser's storage
+function reloadSong() {
+    resumeAt = audio.currentTime || resumeAt;
+    loadFailed = false;
+    audio.src = songAddress + "?ulang=" + Date.now();
+    audio.load();
+}
+
+function retryMusic() {
+    if (!wantsMusic || retryTimer) return;
+
+    if (failures >= RETRY_DELAYS.length) {
+        failures = 0;
+        loadFailed = true;
+        pauseMusic();
+        showMusicNote("Lagu belum bisa dimuat. Ketuk ▶ untuk mencoba lagi.");
+        return;
     }
 
+    setLoading(true);
+    showMusicNote("Memuat lagu...");
+
+    retryTimer = setTimeout(function () {
+        retryTimer = 0;
+        if (!wantsMusic) return;
+
+        reloadSong();
+        playMusic();
+    }, RETRY_DELAYS[failures++]);
+}
+
+function playMusic() {
+    wantsMusic = true;
+    updatePlayButton();
+
+    // The load may have failed even before this script was running
+    if (loadFailed || audio.networkState === audio.NETWORK_NO_SOURCE) {
+        reloadSong();
+    }
+
+    if (audio.readyState < 3) setLoading(true);
+
+    audio.play().catch(function (error) {
+        // Paused or reloaded before the song could start: not a problem
+        if (error.name === "AbortError" || !wantsMusic) return;
+
+        if (error.name === "NotAllowedError") {
+            // The browser wants a touch before it plays any sound
+            pauseMusic();
+            showMusicNote("Ketuk layar untuk memutar lagu.");
+            waitForTouch();
+            return;
+        }
+
+        console.warn("The song could not be played:", error);
+        retryMusic();
+    });
+}
+
+function pauseMusic() {
+    wantsMusic = false;
+    stopWaiting();
+    audio.pause();
+    updatePlayButton();
+}
+
+// The first tap anywhere on the page starts the song
+function waitForTouch() {
+    document.addEventListener("click", function start(event) {
+        // These have their own action
+        if (event.target.closest(".music-switcher, .admin-access-overlay")) return;
+
+        document.removeEventListener("click", start);
+        if (!wantsMusic && !event.target.closest("#playButton")) playMusic();
+    });
+}
+
+function songFailed() {
+    loadFailed = true;
+    retryMusic();
+}
+
+audio.addEventListener("error", songFailed);
+songSource.addEventListener("error", songFailed);
+
+audio.addEventListener("loadedmetadata", function () {
+    if (!resumeAt) return;
+
+    // Continue where the connection was lost
+    posisiMusikSebelumnya = resumeAt;
+    audio.currentTime = resumeAt;
+    resumeAt = 0;
+});
+
+audio.addEventListener("waiting", function () {
+    if (wantsMusic) setLoading(true);
+});
+
+audio.addEventListener("playing", function () {
+    failures = 0;
+    stopWaiting();
+    showMusicNote("");
+});
+
+// Paused from outside, for example by a phone call or the lock screen
+audio.addEventListener("pause", function () {
+    if (!wantsMusic || retryTimer || audio.readyState < 2) return;
+
+    wantsMusic = false;
+    stopWaiting();
+    updatePlayButton();
+});
+
+audio.addEventListener("play", function () {
+    wantsMusic = true;
+    updatePlayButton();
+});
+
+playButton.addEventListener("click", function () {
+    // An impatient second tap must not stop the song that is starting
+    if (performance.now() - pressedAt < 600) return;
+
+    pressedAt = performance.now();
+    failures = 0;
+    showMusicNote("");
+
+    if (wantsMusic) pauseMusic();
+    else playMusic();
 });
 
 
@@ -260,10 +421,7 @@ volume.addEventListener("input", () => {
 audio.volume = 0.7;
 paintRange(volume);
 
-audio.pause();
-audio.currentTime = 0;
-
-playButton.textContent = "▶";
+updatePlayButton();
 
 
 /* ==========================================
@@ -272,7 +430,7 @@ playButton.textContent = "▶";
 
 audio.addEventListener("ended", () => {
 
-    playButton.textContent = "▶";
+    pauseMusic();
 
 });
 
@@ -285,7 +443,7 @@ let halamanSudahDimulai = false;
 
 document.addEventListener(
     "mulaiMusikHalamanTiga",
-    async function () {
+    function () {
 
         if (halamanSudahDimulai) return;
 
@@ -300,21 +458,7 @@ document.addEventListener(
         updatePhoto();
 
         // Start the music
-        try {
-
-            await audio.play();
-
-            playButton.textContent = "Ⅱ";
-
-            console.log("Musik Halaman 3 mulai diputar.");
-
-        } catch (error) {
-
-            playButton.textContent = "▶";
-
-            console.warn("Musik gagal diputar:", error);
-
-        }
+        playMusic();
 
     }
 );
@@ -464,14 +608,59 @@ window.offerPage3WithoutGreeting = function () {
     form.appendChild(button);
 };
 
+/* =====================================================
+   GUESTS WHO ALREADY SENT A GREETING
+   The page opens at once, without waiting for Firebase.
+===================================================== */
+
+function greetingAlreadySent() {
+    try {
+        return (
+            localStorage.getItem("izinHalamanTigaAmarMariam") === "true" ||
+            localStorage.getItem("amarMariamGuestbookSubmitted") === "true"
+        );
+    } catch (error) {
+        return false;
+    }
+}
+
+const page3Open = greetingAlreadySent();
+
+if (page3Open) {
+    document.body.classList.remove("menunggu-validasi");
+    document.getElementById("ucapanOverlay").style.display = "none";
+
+    // After the other scripts of this page are ready
+    setTimeout(function () {
+        document.dispatchEvent(new Event("mulaiMusikHalamanTiga"));
+    });
+}
+
+
+// Prefill the name from the invitation link
+document.getElementById("namaUcapan").value =
+    (new URLSearchParams(window.location.search).get("to") || "").slice(0, 60);
+
+
+/* =====================================================
+   SENDING BEFORE FIREBASE IS READY
+   Without this the browser would reload the page and
+   the greeting would be lost.
+===================================================== */
+
+document.getElementById("formUcapan").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (window.page3ValidationReady) return;
+
+    // validasi-ucapan.js sends it as soon as it is ready
+    window.page3GreetingWaiting = true;
+    document.getElementById("kirimUcapan").textContent = "Menghubungkan...";
+});
+
 // The Firebase script did not load at all (blocked or no connection)
 window.addEventListener("load", function () {
     setTimeout(function () {
-        if (window.page3ValidationReady) return;
-
-        document.getElementById("formUcapan")?.addEventListener("submit", function (event) {
-            event.preventDefault();
-        });
+        if (window.page3ValidationReady || page3Open) return;
 
         document.getElementById("pesanError").textContent =
             "Server ucapan sedang tidak bisa dihubungi.";

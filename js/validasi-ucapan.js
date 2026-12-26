@@ -27,13 +27,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const kehadiranInput = document.getElementById("kehadiranUcapan");
     const ucapanInput = document.getElementById("isiUcapan");
 
-    // Prefill the name from the invitation link
-    const guestName = new URLSearchParams(window.location.search).get("to");
-
-    if (guestName) {
-        namaInput.value = guestName.slice(0, 60);
-    }
-
     const pesanError = document.getElementById("pesanError");
     const formBerhasil = document.getElementById("ucapanBerhasil");
     const tombolBuka = document.getElementById("bukaHalaman");
@@ -90,14 +83,6 @@ if (sudahDiizinkan || sudahTerkirim) {
 
     document.body.classList.add("menunggu-validasi");
     document.body.style.overflow = "hidden";
-
-    const audioHalamanTiga =
-        document.getElementById("weddingAudio");
-
-    if (audioHalamanTiga) {
-        audioHalamanTiga.pause();
-        audioHalamanTiga.currentTime = 0;
-    }
 
     console.log("Waiting for visitor validation.");
 
@@ -246,5 +231,12 @@ if (sudahDiizinkan || sudahTerkirim) {
     form.addEventListener("input", function () {
         pesanError.textContent = "";
     });
+
+    // The guest pressed send before this script was ready
+    if (window.page3GreetingWaiting) {
+        window.page3GreetingWaiting = false;
+        tombolKirim.textContent = "Kirim Doa & Ucapan";
+        form.requestSubmit();
+    }
 
 });
