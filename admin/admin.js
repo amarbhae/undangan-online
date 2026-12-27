@@ -176,32 +176,60 @@ function getVisibleGuests() {
 
     // The totals count up from 1 each time the dashboard is entered
     const COUNT_TIME = 1500;    // In milliseconds
-    const COUNT_DELAY = 250;    // Lets the menu slide away first
+
+    // The totals of the previous visit: counting starts with these at
+    // once, and moves on to the new totals when the guests are loaded
+    const TOTALS_KEY = "amarMariamAdminTotals";
 
     let countWaiting = true;    // Not shown yet since entering
     let countFrame = 0;
-    let guestsReady = false;
+    let totalsKnown = false;
 
-    function getTotals() {
+    function readSavedTotals() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(TOTALS_KEY));
+
+            return Array.isArray(saved) && saved.length === 4 &&
+                saved.every(Number.isInteger) ? saved : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function saveTotals() {
+        try {
+            localStorage.setItem(TOTALS_KEY, JSON.stringify(totals));
+        } catch (error) {
+            // Counting then simply starts after loading
+        }
+    }
+
+    // In this order: all, Amar, Mariam, Mamah
+    const totalElements = [totalGuests, amarGuests, mariamGuests, mamahGuests];
+    let totals = [0, 0, 0, 0];
+
+    function readTotals() {
         const ofOwner = owner =>
             allGuests.filter(guest => guest.owner === owner).length;
 
-        return [
-            [totalGuests, allGuests.length],
-            [amarGuests, ofOwner("amar")],
-            [mariamGuests, ofOwner("mariam")],
-            [mamahGuests, ofOwner("mamah")]
+        totals = [
+            allGuests.length,
+            ofOwner("amar"),
+            ofOwner("mariam"),
+            ofOwner("mamah")
         ];
     }
 
     function showTotals(part = 1) {
-        getTotals().forEach(([element, total]) => {
+        totalElements.forEach((element, index) => {
+            const total = totals[index];
+
             element.textContent = total ? Math.max(1, Math.round(total * part)) : 0;
         });
     }
 
     function countUp() {
-        const start = performance.now() + COUNT_DELAY;
+        const start = performance.now();
 
         function step(now) {
             const time = Math.min(Math.max((now - start) / COUNT_TIME, 0), 1);
@@ -212,13 +240,13 @@ function getVisibleGuests() {
         }
 
         countWaiting = false;
-        countFrame = requestAnimationFrame(step);
+        step(start);
     }
 
-    // Wait until the guests are loaded and the open menu no longer
-    // covers the totals, otherwise nobody would see them counting
+    // Wait while the open menu or another page covers the totals,
+    // otherwise nobody would see them counting
     function countWhenVisible() {
-        if (!countWaiting || !guestsReady) return;
+        if (!countWaiting || !totalsKnown) return;
         if (document.querySelector(".sidebar.drawer-open")) return;
         if (!totalGuests.offsetParent) return;
 
@@ -233,19 +261,32 @@ function getVisibleGuests() {
         cancelAnimationFrame(countFrame);
         countFrame = 0;
         countWaiting = true;
-        guestsReady = false;
+        totalsKnown = false;
 
-        [totalGuests, amarGuests, mariamGuests, mamahGuests].forEach(element => {
+        totalElements.forEach(element => {
             element.textContent = 0;
         });
     }
 
-    function updateStatistics() {
-        guestsReady = true;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            countWaiting = false;
-        }
+    // Called at the moment the dashboard appears
+    function startTotals() {
+        const saved = readSavedTotals();
+
+        if (!saved || reduceMotion.matches) return;
+
+        totals = saved;
+        totalsKnown = true;
+        countWhenVisible();
+    }
+
+    function updateStatistics() {
+        readTotals();
+        saveTotals();
+        totalsKnown = true;
+
+        if (reduceMotion.matches) countWaiting = false;
 
         // A running count reads the new totals by itself
         if (countWaiting) countWhenVisible();
@@ -1802,6 +1843,7 @@ function getVisibleGuests() {
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
+            if (!wasLoggedIn) startTotals();
             await loadGuests();
 
         } else {
