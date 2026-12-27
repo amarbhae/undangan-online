@@ -174,20 +174,82 @@ function getVisibleGuests() {
 }
 
 
+    // The totals count up from 1 each time the dashboard is entered
+    const COUNT_TIME = 1500;    // In milliseconds
+    const COUNT_DELAY = 250;    // Lets the menu slide away first
+
+    let countWaiting = true;    // Not shown yet since entering
+    let countFrame = 0;
+    let guestsReady = false;
+
+    function getTotals() {
+        const ofOwner = owner =>
+            allGuests.filter(guest => guest.owner === owner).length;
+
+        return [
+            [totalGuests, allGuests.length],
+            [amarGuests, ofOwner("amar")],
+            [mariamGuests, ofOwner("mariam")],
+            [mamahGuests, ofOwner("mamah")]
+        ];
+    }
+
+    function showTotals(part = 1) {
+        getTotals().forEach(([element, total]) => {
+            element.textContent = total ? Math.max(1, Math.round(total * part)) : 0;
+        });
+    }
+
+    function countUp() {
+        const start = performance.now() + COUNT_DELAY;
+
+        function step(now) {
+            const time = Math.min(Math.max((now - start) / COUNT_TIME, 0), 1);
+
+            // Fast at first, slowing down towards the total
+            showTotals(1 - Math.pow(1 - time, 3));
+            countFrame = time < 1 ? requestAnimationFrame(step) : 0;
+        }
+
+        countWaiting = false;
+        countFrame = requestAnimationFrame(step);
+    }
+
+    // Wait until the guests are loaded and the open menu no longer
+    // covers the totals, otherwise nobody would see them counting
+    function countWhenVisible() {
+        if (!countWaiting || !guestsReady) return;
+        if (document.querySelector(".sidebar.drawer-open")) return;
+        if (!totalGuests.offsetParent) return;
+
+        countUp();
+    }
+
+    document.addEventListener("drawerclosed", () => {
+        requestAnimationFrame(countWhenVisible);
+    });
+
+    function resetTotals() {
+        cancelAnimationFrame(countFrame);
+        countFrame = 0;
+        countWaiting = true;
+        guestsReady = false;
+
+        [totalGuests, amarGuests, mariamGuests, mamahGuests].forEach(element => {
+            element.textContent = 0;
+        });
+    }
+
     function updateStatistics() {
-        totalGuests.textContent = allGuests.length;
+        guestsReady = true;
 
-        amarGuests.textContent = allGuests.filter(
-            guest => guest.owner === "amar"
-        ).length;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            countWaiting = false;
+        }
 
-        mariamGuests.textContent = allGuests.filter(
-            guest => guest.owner === "mariam"
-        ).length;
-
-        mamahGuests.textContent = allGuests.filter(
-            guest => guest.owner === "mamah"
-        ).length;
+        // A running count reads the new totals by itself
+        if (countWaiting) countWhenVisible();
+        else if (!countFrame) showTotals();
     }
 
     async function editGuestName(guest) {
@@ -1740,9 +1802,6 @@ function getVisibleGuests() {
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
-            // Show the menu first when entering the dashboard
-            if (!wasLoggedIn) window.openDrawer();
-
             await loadGuests();
 
         } else {
@@ -1752,6 +1811,7 @@ function getVisibleGuests() {
             window.closeDrawer();
 
             allGuests = [];
+            resetTotals();
             albumPhotos = [];
             wishlistItems = [];
             albumLoaded = false;

@@ -858,6 +858,9 @@
 
             drawerToggle.setAttribute("aria-expanded", "false");
             drawerToggle.innerHTML = "☰";
+
+            // The totals start counting once they can be seen (admin.js)
+            document.dispatchEvent(new Event("drawerclosed"));
         }
 
         drawerToggle.addEventListener("click", function () {
