@@ -2334,12 +2334,55 @@ function getVisibleGuests() {
         return rows;
     }
 
+    // Factory code to shop name, loaded when the log is opened
+    let phoneNames = null;
+
+    async function loadPhoneNames() {
+        if (phoneNames) return;
+
+        try {
+            const { PHONE_NAMES } = await import("./phone-names.js");
+            const names = new Map();
+
+            Object.entries(PHONE_NAMES).forEach(([name, codes]) => {
+                codes.split(",").forEach(code => names.set(code.trim().toLowerCase(), name));
+            });
+
+            phoneNames = names;
+        } catch (error) {
+            // The log is still useful with only the codes
+            console.warn("The phone names could not be loaded:", error);
+        }
+    }
+
+    // "Samsung SM-A546E, Android 14" becomes
+    // "Samsung Galaxy A54 5G (SM-A546E), Android 14"
+    function nameDevice(device) {
+        if (!device || !phoneNames) return device;
+
+        const [phone, ...rest] = device.split(", ");
+
+        // The noted brand is not part of most codes
+        const code = [phone, phone.replace(/^\S+ /, "")]
+            .find(text => phoneNames.has(text.toLowerCase()));
+
+        if (!code) return device;
+
+        const name = phoneNames.get(code.toLowerCase());
+        const label = name.toLowerCase().endsWith(code.toLowerCase())
+            ? name
+            : `${name} (${code})`;
+
+        return [label, ...rest].join(", ");
+    }
+
     function readLogEntry(item) {
         const entry = item.data();
 
         return {
             ...entry,
             action: entry.action || "Membuka halaman",
+            device: nameDevice(entry.device),
             time: entry.createdAt?.toDate?.()
         };
     }
@@ -2388,7 +2431,10 @@ function getVisibleGuests() {
 
             if (more && lastLogDocument) order.push(startAfter(lastLogDocument));
 
-            const snapshot = await getDocs(query(logRef, ...order, limit(LOG_PAGE)));
+            const [snapshot] = await Promise.all([
+                getDocs(query(logRef, ...order, limit(LOG_PAGE))),
+                loadPhoneNames()
+            ]);
             const entries = snapshot.docs.map(readLogEntry);
 
             // Logged out while loading
@@ -2472,6 +2518,8 @@ function getVisibleGuests() {
         const entries = [];
         const rules = [];
         let last = null;
+
+        await loadPhoneNames();
 
         if (day) {
             const nextDay = new Date(day);
