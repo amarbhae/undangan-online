@@ -824,7 +824,7 @@ function getVisibleGuests() {
 
             } else if (menu === "wishlist") {
 
-                pageTitle.textContent = "دُعَاء";
+                pageTitle.textContent = "دعاء";
                 pageDescription.textContent =
                     "Tulis dan simpan do'a-do'a Anda.";
 
@@ -1684,7 +1684,7 @@ function getVisibleGuests() {
     // =====================================
     // 17B. NOTES: THE PAGE "CATATAN"
     // Only visible to the admin. Saved in the collection "doa";
-    // the page "دُعَاء" (Do'a) shows the collection "wishlist".
+    // the page "دعاء" (Do'a) shows the collection "wishlist".
     // =====================================
 
     const prayerCollection = collection(db, "doa");
