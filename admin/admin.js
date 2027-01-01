@@ -580,7 +580,9 @@ function getVisibleGuests() {
 
             `${link}\n\n` +
 
-            `_Harap dibuka dengan Chrome._\n\n` +
+            `*Harap dibuka menggunakan Google Chrome.*\n\n` +
+
+            `*Mohon maaf perihal undangan hanya dibagikan melalui pesan ini.*\n\n` +
 
             `Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.\n\n` +
 
