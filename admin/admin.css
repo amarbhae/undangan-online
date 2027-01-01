@@ -2453,3 +2453,23 @@ select.wishlist-status.completed { color: #146039; }
     .log-print th:nth-child(6) { width: 34%; }
     .log-print tr { break-inside: avoid; }
 }
+
+
+/* ---------- Ring logo: only the ring, no background ---------- */
+
+.login-icon,
+.brand-icon {
+    height: auto;
+    border-radius: 0;
+    background: none;
+}
+
+.login-icon { width: 124px; }
+.brand-icon { width: 60px; }
+
+.login-icon img,
+.brand-icon img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
