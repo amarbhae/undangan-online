@@ -772,6 +772,7 @@ function getVisibleGuests() {
             if (menu === "log") {
                 loadSettings();
                 loadLog();
+                collapseText(document.getElementById("logHelp"), 1);
             }
 
             if (menu === "guest") {
@@ -982,6 +983,30 @@ function getVisibleGuests() {
         if (className) element.className = className;
 
         return element;
+    }
+
+    // Shows the first lines only, with a button for the rest.
+    // Call it when the element is visible, so its height is known.
+    function collapseText(element, lines) {
+        // Already has its button: keep it open or closed as it was
+        if (element.nextElementSibling?.classList.contains("more-button")) return;
+
+        element.classList.add("is-collapsed");
+        element.style.setProperty("--lines", lines);
+
+        if (element.scrollHeight <= element.clientHeight + 2) return;
+
+        const button = createText("button", "Selengkapnya", "more-button");
+
+        button.type = "button";
+        button.setAttribute("aria-expanded", "false");
+        button.addEventListener("click", () => {
+            const closed = element.classList.toggle("is-collapsed");
+
+            button.textContent = closed ? "Selengkapnya" : "Tutup";
+            button.setAttribute("aria-expanded", !closed);
+        });
+        element.after(button);
     }
 
     function saveErrorMessage(error) {
@@ -1936,6 +1961,9 @@ function getVisibleGuests() {
     const SUPER_ADMIN_UID = "6VMdO0HcHGNkXY39KLP8tya4EQg2";
     const MAIN_ADMIN_UID = "bRIFAGkSUXXlkpdHknsZ7Ul03Ph1";
 
+    // Used until the super admin chooses another name
+    const MAIN_ADMIN_NAME = "Mariam";
+
     let currentRole = null;
 
     const roleLabel = document.getElementById("roleLabel");
@@ -1949,15 +1977,19 @@ function getVisibleGuests() {
     // The role and name of an account, or null when it has no access
     async function getAccount(user) {
         if (user.uid === SUPER_ADMIN_UID) return { role: "super", name: "Super Admin" };
-        if (user.uid === MAIN_ADMIN_UID) return { role: "admin", name: "Mariam (Admin)" };
+
+        // The main admin always has access; only the name can be changed
+        const isMain = user.uid === MAIN_ADMIN_UID;
+        const mainAccount = { role: "admin", name: `${MAIN_ADMIN_NAME} (Admin)` };
 
         try {
             const snapshot = await getDoc(doc(db, "admin", user.uid));
 
-            return snapshot.exists()
-                ? { role: "admin", name: `${snapshot.data().name} (Admin)` }
-                : null;
+            if (!snapshot.exists()) return isMain ? mainAccount : null;
+
+            return { role: "admin", name: `${snapshot.data().name} (Admin)` };
         } catch (error) {
+            if (isMain) return mainAccount;
             if (error.code === "permission-denied") return null;
 
             // Only the connection failed; the rules still guard the data
@@ -1976,48 +2008,108 @@ function getVisibleGuests() {
         roleLabel.textContent = role === "super" ? "Super Admin" : "Admin";
     }
 
-    function createAdminRow(id, name) {
+    async function renameAdmin(id, oldName, button) {
+        const name = prompt("Nama admin:", oldName)?.trim().slice(0, 50);
+
+        if (name === undefined || name === oldName) return;
+
+        if (!name) {
+            adminMessage.textContent = "Nama admin tidak boleh kosong.";
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+            await setDoc(doc(db, "admin", id), { name }, { merge: true });
+            noteAdminAction(`Mengubah nama admin ${oldName} menjadi ${name}`);
+            adminMessage.textContent =
+                `Nama admin sekarang ${name}. Berlaku saat ia masuk berikutnya.`;
+            await loadAdmins();
+        } catch (error) {
+            console.error("Failed to rename the admin:", error);
+            adminMessage.textContent = saveErrorMessage(error);
+            button.disabled = false;
+        }
+    }
+
+    async function removeAdmin(id, name, button) {
+        if (!confirm(`Hapus akses admin untuk ${name}?`)) return;
+
+        button.disabled = true;
+
+        try {
+            await deleteDoc(doc(db, "admin", id));
+            noteAdminAction(`Menghapus akses admin ${name}`);
+            adminMessage.textContent = `Akses ${name} sudah dihapus.`;
+            await loadAdmins();
+        } catch (error) {
+            console.error("Failed to remove the admin:", error);
+            adminMessage.textContent = saveErrorMessage(error);
+            button.disabled = false;
+        }
+    }
+
+    // kind: "super" (fixed), "main" (name only), or "added"
+    function createAdminRow(id, name, kind) {
         const row = document.createElement("div");
         const text = document.createElement("div");
-        const removeButton = createText("button", "Hapus akses", "card-delete-button");
+        const actions = document.createElement("div");
+        const label = {
+            super: "Super admin",
+            main: "Admin utama",
+            added: "Admin tambahan"
+        }[kind];
 
-        text.append(createText("strong", name), createText("small", id));
+        text.append(
+            createText("strong", name),
+            createText("span", label, `admin-kind is-${kind}`),
+            createText("small", `UID: ${id}`)
+        );
         row.className = "admin-row";
-        row.append(text, removeButton);
+        actions.className = "admin-row-actions";
+        row.append(text);
 
-        removeButton.type = "button";
-        removeButton.setAttribute("aria-label", `Hapus akses ${name}`);
-        removeButton.addEventListener("click", async () => {
-            if (!confirm(`Hapus akses admin untuk ${name}?`)) return;
+        if (kind === "super") return row;
 
-            removeButton.disabled = true;
+        const editButton = createText("button", "✎ Edit nama", "log-button");
 
-            try {
-                await deleteDoc(doc(db, "admin", id));
-                noteAdminAction(`Menghapus akses admin ${name}`);
-                adminMessage.textContent = `Akses ${name} sudah dihapus.`;
-                loadAdmins();
-            } catch (error) {
-                console.error("Failed to remove the admin:", error);
-                adminMessage.textContent = saveErrorMessage(error);
-                removeButton.disabled = false;
-            }
-        });
+        editButton.type = "button";
+        editButton.setAttribute("aria-label", `Edit nama ${name}`);
+        editButton.addEventListener("click", () => renameAdmin(id, name, editButton));
+        actions.append(editButton);
 
+        if (kind === "added") {
+            const removeButton = createText("button", "Hapus", "card-delete-button");
+
+            removeButton.type = "button";
+            removeButton.setAttribute("aria-label", `Hapus akses ${name}`);
+            removeButton.addEventListener("click", () => removeAdmin(id, name, removeButton));
+            actions.append(removeButton);
+        }
+
+        row.append(actions);
         return row;
     }
 
     async function loadAdmins() {
         try {
             const snapshot = await getDocs(collection(db, "admin"));
-            const rows = snapshot.docs.map(item =>
-                createAdminRow(item.id, item.data().name || "Admin")
+            const names = new Map(
+                snapshot.docs.map(item => [item.id, item.data().name || "Admin"])
             );
+            const mainName = names.get(MAIN_ADMIN_UID) || MAIN_ADMIN_NAME;
 
-            adminList.replaceChildren(...rows);
-            if (!rows.length) {
-                adminList.append(createText("p", "Belum ada admin tambahan."));
-            }
+            names.delete(MAIN_ADMIN_UID);
+
+            // Logged out while loading
+            if (currentRole !== "super") return;
+
+            adminList.replaceChildren(
+                createAdminRow(SUPER_ADMIN_UID, "Super Admin", "super"),
+                createAdminRow(MAIN_ADMIN_UID, mainName, "main"),
+                ...[...names].map(([id, name]) => createAdminRow(id, name, "added"))
+            );
         } catch (error) {
             console.error("Failed to load the admins:", error);
             adminList.replaceChildren(createText(
@@ -2237,6 +2329,7 @@ function getVisibleGuests() {
             : "Belum ada catatan.";
 
         logList.replaceChildren(...createLogRows(shown));
+        logList.querySelectorAll(".log-row small").forEach(text => collapseText(text, 2));
 
         if (logEntries.length && !shown.length) {
             logList.append(createText("p", "Tidak ada yang cocok."));

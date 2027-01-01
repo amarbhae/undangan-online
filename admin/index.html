@@ -735,7 +735,7 @@
 
                         <button type="button" id="moreLogButton" class="log-button log-more" hidden>Lihat lainnya</button>
 
-                        <p class="setting-help">
+                        <p class="setting-help" id="logHelp">
                             Nama diambil dari link undangan. Kalau link diteruskan ke orang lain, yang tercatat tetap nama di link itu. Aksi yang sama dari HP yang sama dalam 30 menit dicatat sekali. HP atau nama lain tetap dicatat. Menyalin rekening atau membuka QRIS belum tentu sudah mengirim, jadi cocokkan dengan mutasi bank.
                         </p>
 
@@ -867,12 +867,14 @@
 
                         <div class="section-heading">
                             <div>
-                                <h2>Akun Admin</h2>
+                                <h2>Daftar Admin</h2>
                                 <p>Admin biasa bisa mengelola tamu, album, wishlist, ucapan, dan gulungan.</p>
                             </div>
                         </div>
 
                         <div id="adminList" class="admin-list"></div>
+
+                        <h3 class="admin-form-title">Tambah Admin</h3>
 
                         <form id="adminForm" class="admin-form">
                             <label>

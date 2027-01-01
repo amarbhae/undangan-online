@@ -2243,3 +2243,62 @@ select.wishlist-status.completed { color: #146039; }
 
 /* A line through the eye while the password is hidden */
 .show-password[aria-pressed="true"] .eye-line { display: none; }
+
+
+/* ---------- Long texts: first lines only ---------- */
+
+.is-collapsed {
+    display: -webkit-box !important;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines, 2);
+    line-clamp: var(--lines, 2);
+}
+
+.more-button {
+    min-height: 32px;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    color: #6f5190;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+
+/* ---------- Admin list ---------- */
+
+.admin-kind {
+    display: inline-block;
+    margin: 4px 0;
+    padding: 2px 10px;
+    border-radius: 14px;
+    background: #e6f5ec;
+    color: #1f6f47;
+    font-size: 13px;
+}
+
+.admin-kind.is-super { background: #6f5190; color: #fff; }
+.admin-kind.is-main { background: #efe6f7; color: #5f4380; }
+.admin-row small { display: block; }
+
+.admin-row > .admin-row-actions {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-row-actions button { min-height: 42px; margin: 0; }
+
+.admin-form-title {
+    margin: 22px 0 12px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #5f4380;
+}
