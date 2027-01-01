@@ -607,7 +607,6 @@
     });
     document.addEventListener("mulaiMusikHalamanTiga", begin);
     audio.addEventListener("play", begin);
-    if (!audio.paused) begin();
 
 
     /* ========================================
@@ -678,4 +677,11 @@
         run();
         keepScreenOn();
     });
+
+    // The song may already be playing. Last, because everything above
+    // must be ready first
+    if (!audio.paused) {
+        begin();
+        keepScreenOn();
+    }
 })();
