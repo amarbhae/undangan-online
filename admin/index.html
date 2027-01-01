@@ -34,13 +34,31 @@
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Masukkan password"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Masukkan password"
+                            autocomplete="new-password"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="showPassword"
+                            class="show-password"
+                            aria-label="Lihat password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3.200"/>
+                                <path class="eye-line" d="M4 20 20 4"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" id="loginButton">

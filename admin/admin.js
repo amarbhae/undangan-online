@@ -817,9 +817,25 @@ function getVisibleGuests() {
     // 13. LOGIN
     // =====================================
 
+    const showPasswordButton = document.getElementById("showPassword");
+
+    function setPasswordVisible(visible) {
+        passwordInput.type = visible ? "text" : "password";
+        showPasswordButton.setAttribute("aria-pressed", visible);
+        showPasswordButton.setAttribute(
+            "aria-label",
+            visible ? "Sembunyikan password" : "Lihat password"
+        );
+    }
+
+    showPasswordButton.addEventListener("click", () => {
+        setPasswordVisible(passwordInput.type === "password");
+    });
+
     loginForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
+        setPasswordVisible(false);
 
         loginButton.disabled = true;
         loginMessage.textContent = "Sedang masuk...";
@@ -2574,6 +2590,7 @@ function getVisibleGuests() {
         loginForm.reset();
         emailInput.value = "";
         passwordInput.value = "";
+        setPasswordVisible(false);
         loginMessage.textContent = "";
     }
 

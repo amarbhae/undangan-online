@@ -2201,3 +2201,45 @@ select.wishlist-status.completed { color: #146039; }
 .couple-actions button { flex: 1 1 auto; min-height: 44px; margin: 0; }
 .couple-actions button[hidden] { display: none; }
 .couple-actions .couple-save { background: #6f5190; color: #fff; }
+
+
+/* ---------- Show or hide the password ---------- */
+
+.password-field { position: relative; }
+.form-group .password-field input { padding-right: 52px; }
+.password-field input::-ms-reveal { display: none; }
+
+.login-card .show-password {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 44px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    box-shadow: none;
+    color: #82699f;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.show-password:focus-visible { outline: 2px solid #82699f; outline-offset: -4px; }
+
+.show-password svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* A line through the eye while the password is hidden */
+.show-password[aria-pressed="true"] .eye-line { display: none; }
