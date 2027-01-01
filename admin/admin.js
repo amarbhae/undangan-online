@@ -50,6 +50,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const guestSection = document.getElementById("guestSection");
     const albumSection = document.getElementById("albumSection");
     const wishlistSection = document.getElementById("wishlistSection");
+    const prayerSection = document.getElementById("prayerSection");
 
     const guestForm = document.getElementById("guestForm");
     const guestFormCard = guestForm.closest(".content-card");
@@ -741,17 +742,25 @@ function getVisibleGuests() {
     // 12. SIDEBAR NAVIGATION
     // =====================================
 
-    // "Album Foto" does not open a page, it shows Galeri and Foto Mempelai
-    const photoGroup = document.getElementById("photoGroup");
-    const photoSubmenu = document.getElementById("photoSubmenu");
+    // These do not open a page, they show the items below them
+    const menuGroups = [
+        { button: "photoGroup", submenu: "photoSubmenu", menus: ["album", "couple"] },
+        { button: "wishlistGroup", submenu: "wishlistSubmenu", menus: ["wishlist", "prayer"] }
+    ].map(({ button, submenu, menus }) => ({
+        button: document.getElementById(button),
+        submenu: document.getElementById(submenu),
+        menus
+    }));
 
-    function openPhotoGroup(open) {
-        photoGroup.setAttribute("aria-expanded", open);
-        photoSubmenu.classList.toggle("is-open", open);
+    function openMenuGroup(group, open) {
+        group.button.setAttribute("aria-expanded", open);
+        group.submenu.classList.toggle("is-open", open);
     }
 
-    photoGroup.addEventListener("click", () => {
-        openPhotoGroup(photoGroup.getAttribute("aria-expanded") !== "true");
+    menuGroups.forEach(group => {
+        group.button.addEventListener("click", () => {
+            openMenuGroup(group, group.button.getAttribute("aria-expanded") !== "true");
+        });
     });
 
     sidebarLinks.forEach(link => {
@@ -765,15 +774,19 @@ function getVisibleGuests() {
             link.classList.add("active");
 
             const menu = link.dataset.menu;
-            const inPhotoGroup = menu === "album" || menu === "couple";
 
-            // Stays open on its own pages, closes on the others
-            photoGroup.classList.toggle("has-active", inPhotoGroup);
-            openPhotoGroup(inPhotoGroup);
+            // A group stays open on its own pages, closes on the others
+            menuGroups.forEach(group => {
+                const isInside = group.menus.includes(menu);
+
+                group.button.classList.toggle("has-active", isInside);
+                openMenuGroup(group, isInside);
+            });
 
             guestSection.hidden = menu !== "guest";
             albumSection.hidden = menu !== "album";
             wishlistSection.hidden = menu !== "wishlist";
+            prayerSection.hidden = menu !== "prayer";
             greetingSection.hidden = menu !== "greeting";
             settingsSection.hidden = menu !== "settings";
             logSection.hidden = menu !== "log";
@@ -782,6 +795,7 @@ function getVisibleGuests() {
             // Load each menu the first time it is opened
             if (menu === "album" && !albumLoaded) loadAlbum();
             if (menu === "wishlist" && !wishlistLoaded) loadWishlist();
+            if (menu === "prayer" && !prayersLoaded) loadPrayers();
 
             // Greetings are always reloaded so new ones appear
             if (menu === "greeting") loadGreetings();
@@ -810,9 +824,15 @@ function getVisibleGuests() {
 
             } else if (menu === "wishlist") {
 
-                pageTitle.textContent = "Wishlist";
+                pageTitle.textContent = "Do'a";
                 pageDescription.textContent =
                     "Catat daftar keinginan dan kebutuhan pernikahan.";
+
+            } else if (menu === "prayer") {
+
+                pageTitle.textContent = "Catatan";
+                pageDescription.textContent =
+                    "Tulis, ubah, dan hapus catatan Anda.";
 
             } else if (menu === "greeting") {
 
@@ -1661,6 +1681,233 @@ function getVisibleGuests() {
 
 
     // =====================================
+    // 17B. NOTES: THE PAGE "CATATAN"
+    // Only visible to the admin. Saved in the collection "doa";
+    // the page "Do'a" shows the collection "wishlist".
+    // =====================================
+
+    const prayerCollection = collection(db, "doa");
+
+    const prayerForm = document.getElementById("prayerForm");
+    const prayerTitle = document.getElementById("prayerTitle");
+    const prayerText = document.getElementById("prayerText");
+    const prayerMessage = document.getElementById("prayerMessage");
+    const prayerList = document.getElementById("prayerList");
+    const totalPrayers = document.getElementById("totalPrayers");
+    const addPrayerButton = document.getElementById("addPrayerButton");
+
+    let prayers = [];
+    let prayersLoaded = false;
+
+    function updatePrayerTotal() {
+        totalPrayers.textContent = `${prayers.length} Catatan`;
+
+        if (!prayers.length) {
+            prayerList.replaceChildren(createText("p", "Belum ada catatan."));
+        }
+    }
+
+    // The card turns into a small form, like in the wishlist
+    function createPrayerEditor(prayer) {
+        const form = document.createElement("form");
+        const titleInput = document.createElement("input");
+        const textInput = document.createElement("textarea");
+        const titleLabel = createText("label", "Judul (Opsional)");
+        const textLabel = createText("label", "Catatan");
+        const saveButton = createText("button", "Simpan", "wishlist-save-button");
+        const cancelButton = createText("button", "Batal", "wishlist-cancel-button");
+        const message = createText("p", "", "wishlist-edit-message");
+        const actions = document.createElement("div");
+
+        form.className = "wishlist-card wishlist-edit-form";
+        form.setAttribute("aria-label", "Edit catatan");
+
+        titleInput.type = "text";
+        titleInput.maxLength = 100;
+        titleInput.value = prayer.title || "";
+
+        textInput.rows = 6;
+        textInput.maxLength = 3000;
+        textInput.dir = "auto";
+        textInput.required = true;
+        textInput.value = prayer.text || "";
+
+        titleLabel.append(titleInput);
+        textLabel.append(textInput);
+        message.setAttribute("role", "status");
+        saveButton.type = "submit";
+        cancelButton.type = "button";
+        actions.className = "wishlist-actions";
+        actions.append(cancelButton, saveButton);
+        form.append(titleLabel, textLabel, message, actions);
+
+        cancelButton.addEventListener("click", () => {
+            form.replaceWith(createPrayerCard(prayer));
+        });
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const changes = {
+                title: titleInput.value.trim(),
+                text: textInput.value.trim()
+            };
+
+            if (!changes.text) {
+                message.textContent = "Catatan wajib diisi.";
+                textInput.focus();
+                return;
+            }
+
+            saveButton.disabled = true;
+            cancelButton.disabled = true;
+            message.textContent = "Menyimpan...";
+
+            try {
+                await updateDoc(doc(db, "doa", prayer.id), changes);
+                Object.assign(prayer, changes);
+                form.replaceWith(createPrayerCard(prayer));
+            } catch (error) {
+                console.error("Failed to edit the prayer note:", error);
+                message.textContent = saveErrorMessage(error);
+                saveButton.disabled = false;
+                cancelButton.disabled = false;
+            }
+        });
+
+        return form;
+    }
+
+    function createPrayerCard(prayer) {
+        const card = document.createElement("article");
+        const text = createText("p", prayer.text || "", "prayer-text");
+        const editButton = createText("button", "✎ Edit", "wishlist-edit-button");
+        const deleteButton = createText("button", "Hapus", "card-delete-button");
+        const actions = document.createElement("div");
+
+        card.className = "wishlist-card";
+        text.dir = "auto";
+
+        if (prayer.title) card.append(createText("h3", prayer.title));
+
+        card.append(text);
+
+        if (prayer.time) {
+            card.append(createText(
+                "p",
+                prayer.time.toLocaleDateString("id-ID", {
+                    day: "numeric", month: "long", year: "numeric"
+                }),
+                "prayer-date"
+            ));
+        }
+
+        editButton.type = "button";
+        editButton.addEventListener("click", () => {
+            const editor = createPrayerEditor(prayer);
+
+            card.replaceWith(editor);
+            editor.querySelector("textarea").focus();
+        });
+
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", async () => {
+            if (!confirm(`Hapus catatan "${(prayer.title || prayer.text).slice(0, 60)}"?`)) return;
+
+            deleteButton.disabled = true;
+
+            try {
+                await deleteDoc(doc(db, "doa", prayer.id));
+                prayers = prayers.filter(other => other.id !== prayer.id);
+                card.remove();
+                updatePrayerTotal();
+            } catch (error) {
+                console.error("Failed to delete the prayer note:", error);
+                alert("Gagal menghapus catatan.");
+                deleteButton.disabled = false;
+            }
+        });
+
+        actions.className = "wishlist-actions";
+        actions.append(editButton, deleteButton);
+        card.append(actions);
+
+        return card;
+    }
+
+    async function loadPrayers() {
+        prayerList.replaceChildren(createText("p", "Memuat catatan..."));
+        addPrayerButton.disabled = true;
+
+        try {
+            const snapshot = await getDocs(
+                query(prayerCollection, orderBy("createdAt", "desc"))
+            );
+
+            prayers = snapshot.docs.map(item => {
+                const { title, text, createdAt } = item.data();
+
+                return { id: item.id, title, text, time: createdAt?.toDate?.() };
+            });
+
+            prayersLoaded = true;
+            prayerList.replaceChildren(...prayers.map(createPrayerCard));
+            updatePrayerTotal();
+        } catch (error) {
+            console.error("Failed to load the prayer notes:", error);
+            prayerList.replaceChildren(createText(
+                "p",
+                error.code === "permission-denied"
+                    ? saveErrorMessage(error)
+                    : "Gagal memuat catatan. Buka menu ini lagi untuk mencoba ulang."
+            ));
+        } finally {
+            addPrayerButton.disabled = false;
+        }
+    }
+
+    prayerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const note = {
+            title: prayerTitle.value.trim(),
+            text: prayerText.value.trim()
+        };
+
+        if (!currentUser) return;
+
+        if (!note.text) {
+            prayerMessage.textContent = "Catatan wajib diisi.";
+            return;
+        }
+
+        addPrayerButton.disabled = true;
+        prayerMessage.textContent = "Menyimpan catatan...";
+
+        try {
+            const saved = await addDoc(prayerCollection, {
+                ...note,
+                createdAt: serverTimestamp()
+            });
+            const added = { id: saved.id, ...note, time: new Date() };
+
+            if (!prayers.length) prayerList.replaceChildren();
+
+            prayers.unshift(added);
+            prayerList.prepend(createPrayerCard(added));
+            updatePrayerTotal();
+            prayerForm.reset();
+            prayerMessage.textContent = "Catatan berhasil disimpan.";
+        } catch (error) {
+            console.error("Failed to save the prayer note:", error);
+            prayerMessage.textContent = saveErrorMessage(error);
+        } finally {
+            addPrayerButton.disabled = false;
+        }
+    });
+
+
+    // =====================================
     // 18. MANAGE GREETINGS
     // Hidden greetings are moved to an admin-only collection,
     // so guests cannot read them in any way.
@@ -2409,6 +2656,7 @@ function getVisibleGuests() {
                 !logFilter.value ||
                 entry.role === logFilter.value ||
                 entry.action === logFilter.value ||
+                (logFilter.value === "nama" && entry.action.startsWith("Mengubah nama ucapan")) ||
                 (logFilter.value === "kado" && GIFT_ACTIONS.includes(entry.action))
             ) &&
             `${entry.name} ${entry.action} ${entry.device || ""}`.toLowerCase().includes(search)
@@ -2998,6 +3246,11 @@ function getVisibleGuests() {
             closePhotoModal();
             albumList.replaceChildren();
             wishlistList.replaceChildren();
+            prayers = [];
+            prayersLoaded = false;
+            prayerList.replaceChildren();
+            prayerForm.reset();
+            prayerMessage.textContent = "";
             greetings = [];
             greetingList.replaceChildren();
         }

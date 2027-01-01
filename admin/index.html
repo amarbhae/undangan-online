@@ -146,14 +146,40 @@
                         </div>
                     </div>
 
+                    <!-- Only opens and closes the two items below it -->
                     <button
                         type="button"
-                        class="sidebar-link"
-                        data-menu="wishlist"
+                        class="sidebar-link sidebar-group"
+                        id="wishlistGroup"
+                        aria-expanded="false"
+                        aria-controls="wishlistSubmenu"
                     >
                         <span>🎁</span>
                         Wishlist
+                        <svg class="group-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
+
+                    <div class="sidebar-submenu" id="wishlistSubmenu">
+                        <div>
+                            <button
+                                type="button"
+                                class="sidebar-link is-sub"
+                                data-menu="wishlist"
+                            >
+                                <span>🤲</span>
+                                Do'a
+                            </button>
+
+                            <button
+                                type="button"
+                                class="sidebar-link is-sub"
+                                data-menu="prayer"
+                            >
+                                <span>📝</span>
+                                Catatan
+                            </button>
+                        </div>
+                    </div>
 
                     <button
                         type="button"
@@ -522,7 +548,7 @@
 
 
                 <!-- =================================
-                    WISHLIST PAGE
+                    WISHLIST PAGE: "DO'A" IN THE MENU
                 ================================== -->
                 <section
                     id="wishlistSection"
@@ -638,6 +664,85 @@
                         >
                             <p>Belum ada wishlist.</p>
                         </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    NOTES PAGE: "CATATAN" IN THE MENU
+                ================================== -->
+                <section
+                    id="prayerSection"
+                    class="dashboard-section"
+                    hidden
+                >
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Tulis Catatan</h2>
+                                <p>
+                                    Hanya terlihat oleh admin, tidak tampil
+                                    di undangan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <form id="prayerForm">
+
+                            <div class="form-group">
+                                <label for="prayerTitle">
+                                    Judul (Opsional)
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="prayerTitle"
+                                    maxlength="100"
+                                    placeholder="Contoh: Do'a sebelum akad"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prayerText">
+                                    Catatan
+                                </label>
+
+                                <textarea
+                                    id="prayerText"
+                                    maxlength="3000"
+                                    placeholder="Tulis catatan di sini..."
+                                    rows="5"
+                                    dir="auto"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <button type="submit" id="addPrayerButton">
+                                + Simpan Catatan
+                            </button>
+
+                            <p id="prayerMessage" role="status"></p>
+
+                        </form>
+
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Daftar Catatan</h2>
+                                <p>Catatan terbaru ada di paling atas.</p>
+                            </div>
+
+                            <span id="totalPrayers">0 Catatan</span>
+                        </div>
+
+                        <div id="prayerList" class="wishlist-list"></div>
 
                     </div>
 
@@ -762,6 +867,7 @@
                                 <option value="tamu">Tamu saja</option>
                                 <option value="admin">Admin saja</option>
                                 <option value="Mengirim ucapan">Mengirim ucapan</option>
+                                <option value="nama">Ubah nama ucapan</option>
                                 <option value="kado">Rekening &amp; QRIS</option>
                             </select>
                         </div>

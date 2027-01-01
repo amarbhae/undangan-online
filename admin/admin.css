@@ -1902,6 +1902,35 @@ select.wishlist-status.completed { color: #146039; }
 .wishlist-card .wishlist-edit-message:empty { display: none; }
 
 
+/* ---------- Prayer notes: same cards as the wishlist ---------- */
+
+#addPrayerButton { width: 100%; }
+
+#prayerMessage {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+#totalPrayers {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #f8f3ea;
+    color: #82699f;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+/* Keeps the lines as they were typed */
+.wishlist-card .prayer-text {
+    font-size: 16px;
+    color: #3f3150;
+    white-space: pre-line;
+}
+
+.wishlist-card .prayer-date { font-size: 13px; }
+
+
 /* ---------- Drawer: swipe to close, and never cut off at the bottom ---------- */
 
 .sidebar {

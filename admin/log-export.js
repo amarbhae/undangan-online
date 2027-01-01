@@ -23,7 +23,7 @@ const timeFormat = new Intl.DateTimeFormat("id-ID", {
 
 export function getCategory(entry) {
     if (entry.page === "Halaman admin") return "Admin";
-    if (entry.action === "Mengirim ucapan") return "Ucapan";
+    if (/ucapan/.test(entry.action)) return "Ucapan";
     if (/rekening|QRIS/.test(entry.action)) return "Rekening & QRIS";
     if (/lokasi|kalender/.test(entry.action)) return "Lokasi & Kalender";
 

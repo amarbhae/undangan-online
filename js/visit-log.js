@@ -259,5 +259,17 @@
     // Used by the greeting forms after a greeting has been saved
     window.noteGreeting = function (name) {
         noteActivity("Mengirim ucapan", name);
+
+        // The form was filled with the name from the link: note it when
+        // the guest sent the greeting under another name. The entry itself
+        // keeps the name from the link, so it is clear who it was.
+        const tidy = text => text.replace(/[+\s]+/g, " ").trim();
+        const linkName = tidy(
+            (new URLSearchParams(window.location.search).get("to") || "").slice(0, 60)
+        );
+
+        if (linkName && tidy(name) !== linkName) {
+            noteActivity(`Mengubah nama ucapan menjadi "${tidy(name)}"`);
+        }
     };
 })();
