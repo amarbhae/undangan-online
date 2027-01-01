@@ -824,7 +824,7 @@ function getVisibleGuests() {
 
             } else if (menu === "wishlist") {
 
-                pageTitle.textContent = "Do'a";
+                pageTitle.textContent = "دُعَاء";
                 pageDescription.textContent =
                     "Catat daftar keinginan dan kebutuhan pernikahan.";
 
@@ -1683,7 +1683,7 @@ function getVisibleGuests() {
     // =====================================
     // 17B. NOTES: THE PAGE "CATATAN"
     // Only visible to the admin. Saved in the collection "doa";
-    // the page "Do'a" shows the collection "wishlist".
+    // the page "دُعَاء" (Do'a) shows the collection "wishlist".
     // =====================================
 
     const prayerCollection = collection(db, "doa");
