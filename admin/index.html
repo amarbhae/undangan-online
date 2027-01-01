@@ -153,13 +153,15 @@
                         id="wishlistGroup"
                         aria-expanded="false"
                         aria-controls="wishlistSubmenu"
+                        data-super-only
+                        hidden
                     >
                         <span>🎁</span>
                         Wishlist
                         <svg class="group-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
 
-                    <div class="sidebar-submenu" id="wishlistSubmenu">
+                    <div class="sidebar-submenu" id="wishlistSubmenu" data-super-only hidden>
                         <div>
                             <button
                                 type="button"
@@ -563,7 +565,7 @@
                             <div>
                                 <h2>Tambah Do'a</h2>
                                 <p>
-                                    Hanya terlihat oleh admin, tidak tampil
+                                    Hanya terlihat oleh super admin, tidak tampil
                                     di undangan.
                                 </p>
                             </div>
@@ -685,7 +687,7 @@
                             <div>
                                 <h2>Tulis Catatan</h2>
                                 <p>
-                                    Hanya terlihat oleh admin, tidak tampil
+                                    Hanya terlihat oleh super admin, tidak tampil
                                     di undangan.
                                 </p>
                             </div>
@@ -1015,7 +1017,7 @@
                         <div class="section-heading">
                             <div>
                                 <h2>Daftar Admin</h2>
-                                <p>Admin biasa bisa mengelola tamu, album, wishlist, ucapan, dan gulungan.</p>
+                                <p>Admin biasa bisa mengelola tamu, album, ucapan, dan gulungan.</p>
                             </div>
                         </div>
 
