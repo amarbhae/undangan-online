@@ -2302,3 +2302,26 @@ select.wishlist-status.completed { color: #146039; }
     font-weight: 600;
     color: #5f4380;
 }
+
+
+/* ---------- Menu item that belongs to the one above it ---------- */
+
+.sidebar-menu .sidebar-link.is-sub {
+    position: relative;
+    width: calc(100% - 34px);
+    margin-left: 34px;
+    font-size: 15px;
+}
+
+.sidebar-link.is-sub::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: -13px;
+    width: 11px;
+    height: calc(50% + 14px);
+    border: solid #d9cbe3;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 9px;
+    pointer-events: none;
+}
