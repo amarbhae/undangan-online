@@ -124,6 +124,13 @@ document.addEventListener("DOMContentLoaded", async function () {
         mamah: "Mamah"
     };
 
+    // For the activity log: "Iin (tamu Amar)"
+    function describeGuest(guest) {
+        const owner = OWNERS[guest.owner];
+
+        return `${guest.name} (tamu${owner ? ` ${owner}` : ""})`;
+    }
+
     function getOwnerLabel(owner) {
         return OWNERS[owner] || "Belum ditentukan";
     }
@@ -315,7 +322,7 @@ function getVisibleGuests() {
                 name: trimmedName
             });
 
-            noteAdminAction(`Mengubah nama tamu ${currentName} menjadi ${trimmedName}`);
+            noteAdminAction(`Mengubah nama ${describeGuest(guest)} menjadi ${trimmedName}`);
             guest.name = trimmedName;
 
             allGuests = allGuests.map(item =>
@@ -591,7 +598,7 @@ function getVisibleGuests() {
             "noopener,noreferrer"
         );
 
-        noteAdminAction(`Membuka WhatsApp untuk mengundang ${targetGuest.name}`);
+        noteAdminAction(`Mengirim undangan ke ${describeGuest(targetGuest)}`);
 
         // Update the guest status to sent
 
@@ -644,7 +651,7 @@ function getVisibleGuests() {
                 doc(db, "daftar_tamu", selectedGuest.id)
             );
 
-            noteAdminAction(`Menghapus tamu ${selectedGuest.name}`);
+            noteAdminAction(`Menghapus ${describeGuest(selectedGuest)}`);
 
             allGuests = allGuests.filter(
                 item => item.id !== selectedGuest.id
@@ -690,7 +697,7 @@ function getVisibleGuests() {
                 createdAt: serverTimestamp()
             });
 
-            noteAdminAction(`Menambah tamu ${name}`);
+            noteAdminAction(`Menambah ${describeGuest({ name, owner })}`);
 
             allGuests.unshift({
                 id: docRef.id,
@@ -1942,7 +1949,7 @@ function getVisibleGuests() {
     // The role and name of an account, or null when it has no access
     async function getAccount(user) {
         if (user.uid === SUPER_ADMIN_UID) return { role: "super", name: "Super Admin" };
-        if (user.uid === MAIN_ADMIN_UID) return { role: "admin", name: "Amar (Admin)" };
+        if (user.uid === MAIN_ADMIN_UID) return { role: "admin", name: "Mariam (Admin)" };
 
         try {
             const snapshot = await getDoc(doc(db, "admin", user.uid));
