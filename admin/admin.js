@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const loginMessage = document.getElementById("loginMessage");
     const logoutButton = document.getElementById("logoutButton");
 
-    const sidebarLinks = document.querySelectorAll(".sidebar-link");
+    const sidebarLinks = document.querySelectorAll(".sidebar-link[data-menu]");
     const pageTitle = document.getElementById("pageTitle");
     const pageDescription = document.getElementById("pageDescription");
 
@@ -738,6 +738,19 @@ function getVisibleGuests() {
     // 12. SIDEBAR NAVIGATION
     // =====================================
 
+    // "Album Foto" does not open a page, it shows Galeri and Foto Mempelai
+    const photoGroup = document.getElementById("photoGroup");
+    const photoSubmenu = document.getElementById("photoSubmenu");
+
+    function openPhotoGroup(open) {
+        photoGroup.setAttribute("aria-expanded", open);
+        photoSubmenu.classList.toggle("is-open", open);
+    }
+
+    photoGroup.addEventListener("click", () => {
+        openPhotoGroup(photoGroup.getAttribute("aria-expanded") !== "true");
+    });
+
     sidebarLinks.forEach(link => {
 
         link.addEventListener("click", () => {
@@ -749,6 +762,11 @@ function getVisibleGuests() {
             link.classList.add("active");
 
             const menu = link.dataset.menu;
+            const inPhotoGroup = menu === "album" || menu === "couple";
+
+            // Stays open on its own pages, closes on the others
+            photoGroup.classList.toggle("has-active", inPhotoGroup);
+            openPhotoGroup(inPhotoGroup);
 
             guestSection.hidden = menu !== "guest";
             albumSection.hidden = menu !== "album";
@@ -783,7 +801,7 @@ function getVisibleGuests() {
 
             } else if (menu === "album") {
 
-                pageTitle.textContent = "Album Foto";
+                pageTitle.textContent = "Galeri";
                 pageDescription.textContent =
                     "Tambahkan dan kelola foto kenangan Amar & Mariam.";
 

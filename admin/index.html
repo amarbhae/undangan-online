@@ -107,25 +107,42 @@
                         Input Tamu
                     </button>
 
+                    <!-- Only opens and closes the two items below it -->
                     <button
                         type="button"
-                        class="sidebar-link"
-                        data-menu="album"
+                        class="sidebar-link sidebar-group"
+                        id="photoGroup"
+                        aria-expanded="false"
+                        aria-controls="photoSubmenu"
                     >
                         <span>📸</span>
                         Album Foto
+                        <svg class="group-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
 
-                    <button
-                        type="button"
-                        class="sidebar-link is-sub"
-                        data-menu="couple"
-                        data-super-only
-                        hidden
-                    >
-                        <span>🖼️</span>
-                        Foto Mempelai
-                    </button>
+                    <div class="sidebar-submenu" id="photoSubmenu">
+                        <div>
+                            <button
+                                type="button"
+                                class="sidebar-link is-sub"
+                                data-menu="album"
+                            >
+                                <span>🏞️</span>
+                                Galeri
+                            </button>
+
+                            <button
+                                type="button"
+                                class="sidebar-link is-sub"
+                                data-menu="couple"
+                                data-super-only
+                                hidden
+                            >
+                                <span>🖼️</span>
+                                Foto Mempelai
+                            </button>
+                        </div>
+                    </div>
 
                     <button
                         type="button"
@@ -1091,7 +1108,7 @@
             }
         });
 
-        document.querySelectorAll(".sidebar-link").forEach(function (menu) {
+        document.querySelectorAll(".sidebar-link[data-menu]").forEach(function (menu) {
             menu.addEventListener("click", closeDrawer);
         });
 

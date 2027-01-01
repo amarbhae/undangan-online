@@ -2304,9 +2304,45 @@ select.wishlist-status.completed { color: #146039; }
 }
 
 
-/* ---------- Menu item that belongs to the one above it ---------- */
+/* ---------- Album Foto with its two items ---------- */
 
-.sidebar-menu .sidebar-link.is-sub {
+.group-arrow {
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-group[aria-expanded="true"] .group-arrow { transform: rotate(180deg); }
+
+.sidebar-group.has-active {
+    color: #82699f;
+    font-weight: bold;
+}
+
+.sidebar-submenu {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.3s ease, visibility 0.3s;
+}
+
+.sidebar-submenu.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.sidebar-submenu > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.sidebar-submenu .sidebar-link.is-sub {
     position: relative;
     width: calc(100% - 34px);
     margin-left: 34px;
@@ -2316,12 +2352,23 @@ select.wishlist-status.completed { color: #146039; }
 .sidebar-link.is-sub::before {
     content: "";
     position: absolute;
-    top: -14px;
+    top: -30px;
     left: -13px;
     width: 11px;
-    height: calc(50% + 14px);
+    height: calc(50% + 30px);
     border: solid #d9cbe3;
     border-width: 0 0 2px 2px;
     border-bottom-left-radius: 9px;
     pointer-events: none;
 }
+
+/* A little closer together, so the menu fits on a phone,
+   and no gray scrollbar beside it */
+.sidebar-menu { padding-top: 22px; }
+.sidebar-link { margin-bottom: 4px; }
+
+.sidebar {
+    scrollbar-width: none;
+}
+
+.sidebar::-webkit-scrollbar { display: none; }
