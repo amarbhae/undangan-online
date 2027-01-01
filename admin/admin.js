@@ -826,7 +826,7 @@ function getVisibleGuests() {
 
                 pageTitle.textContent = "دُعَاء";
                 pageDescription.textContent =
-                    "Catat daftar keinginan dan kebutuhan pernikahan.";
+                    "Tulis dan simpan do'a-do'a Anda.";
 
             } else if (menu === "prayer") {
 
@@ -1406,11 +1406,12 @@ function getVisibleGuests() {
     // Only visible to the admin
     // =====================================
 
-    const WISHLIST_STATUSES = [
-        "Belum Terpenuhi",
-        "Sedang Diproses",
-        "Terpenuhi"
-    ];
+    // The saved status and how it is shown
+    const WISHLIST_STATUSES = {
+        "Belum Terpenuhi": "Belum Terkabul",
+        "Sedang Diproses": "Masih Dipanjatkan",
+        "Terpenuhi": "Terkabul"
+    };
 
     const wishlistCollection = collection(db, "wishlist");
 
@@ -1428,10 +1429,10 @@ function getVisibleGuests() {
     let wishlistLoaded = false;
 
     function updateWishlistTotal() {
-        totalWishlist.textContent = `${wishlistItems.length} Wishlist`;
+        totalWishlist.textContent = `${wishlistItems.length} Do'a`;
 
         if (!wishlistItems.length) {
-            wishlistList.replaceChildren(createText("p", "Belum ada wishlist."));
+            wishlistList.replaceChildren(createText("p", "Belum ada do'a."));
         }
     }
 
@@ -1469,7 +1470,7 @@ function getVisibleGuests() {
         linkInput.value = item.link || "";
 
         [
-            ["Nama Wishlist", nameInput],
+            ["Do'a", nameInput],
             ["Keterangan", descriptionInput],
             ["Link Referensi (Opsional)", linkInput]
         ].forEach(([text, input]) => {
@@ -1500,7 +1501,7 @@ function getVisibleGuests() {
             };
 
             if (!changes.name) {
-                message.textContent = "Nama wishlist wajib diisi.";
+                message.textContent = "Do'a wajib diisi.";
                 nameInput.focus();
                 return;
             }
@@ -1546,8 +1547,8 @@ function getVisibleGuests() {
             card.append(link);
         }
 
-        WISHLIST_STATUSES.forEach(value => {
-            status.append(new Option(value, value, false, value === item.status));
+        Object.entries(WISHLIST_STATUSES).forEach(([value, label]) => {
+            status.append(new Option(label, value, false, value === item.status));
         });
 
         status.className = "wishlist-status";
@@ -1583,7 +1584,7 @@ function getVisibleGuests() {
 
         deleteButton.type = "button";
         deleteButton.addEventListener("click", async () => {
-            if (!confirm(`Hapus wishlist "${item.name}"?`)) return;
+            if (!confirm(`Hapus do'a "${item.name}"?`)) return;
 
             deleteButton.disabled = true;
 
@@ -1594,7 +1595,7 @@ function getVisibleGuests() {
                 updateWishlistTotal();
             } catch (error) {
                 console.error("Failed to delete the wishlist item:", error);
-                alert("Gagal menghapus wishlist.");
+                alert("Gagal menghapus do'a.");
                 deleteButton.disabled = false;
             }
         });
@@ -1609,7 +1610,7 @@ function getVisibleGuests() {
     }
 
     async function loadWishlist() {
-        wishlistList.replaceChildren(createText("p", "Memuat wishlist..."));
+        wishlistList.replaceChildren(createText("p", "Memuat do'a..."));
 
         try {
             const snapshot = await getDocs(
@@ -1629,7 +1630,7 @@ function getVisibleGuests() {
                 "p",
                 error.code === "permission-denied"
                     ? saveErrorMessage(error)
-                    : "Gagal memuat wishlist. Buka menu ini lagi untuk mencoba ulang."
+                    : "Gagal memuat do'a. Buka menu ini lagi untuk mencoba ulang."
             ));
         }
     }
@@ -1642,12 +1643,12 @@ function getVisibleGuests() {
         if (!currentUser) return;
 
         if (!name) {
-            wishlistMessage.textContent = "Nama wishlist wajib diisi.";
+            wishlistMessage.textContent = "Do'a wajib diisi.";
             return;
         }
 
         addWishlistButton.disabled = true;
-        wishlistMessage.textContent = "Menyimpan wishlist...";
+        wishlistMessage.textContent = "Menyimpan do'a...";
 
         try {
             const item = {
@@ -1670,7 +1671,7 @@ function getVisibleGuests() {
             wishlistList.prepend(createWishlistCard(added));
             updateWishlistTotal();
             wishlistForm.reset();
-            wishlistMessage.textContent = "Wishlist berhasil ditambahkan.";
+            wishlistMessage.textContent = "Do'a berhasil ditambahkan.";
         } catch (error) {
             console.error("Failed to save the wishlist item:", error);
             wishlistMessage.textContent = saveErrorMessage(error);
