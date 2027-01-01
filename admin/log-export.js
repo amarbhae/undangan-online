@@ -36,9 +36,10 @@ function countByGuest(entries) {
 
     entries.filter(entry => entry.role === "tamu").forEach(entry => {
         const guest = guests.get(entry.name) ||
-            { name: entry.name, actions: {}, last: entry.time };
+            { name: entry.name, actions: {}, devices: new Set(), last: entry.time };
 
         guest.actions[entry.action] = (guest.actions[entry.action] || 0) + 1;
+        if (entry.device) guest.devices.add(entry.device);
         if (entry.time > guest.last) guest.last = entry.time;
         guests.set(entry.name, guest);
     });
@@ -146,7 +147,7 @@ function createStyles() {
 }
 
 function createLogSheet(entries, note) {
-    const header = ["No", "Hari", "Tanggal", "Jam", "Nama", "Peran", "Kategori", "Keterangan", "Halaman"];
+    const header = ["No", "Hari", "Tanggal", "Jam", "Nama", "Peran", "Kategori", "Keterangan", "Halaman", "Perangkat"];
     const rows = entries.map((entry, index) => {
         const date = toExcelDate(entry.time);
         const category = getCategory(entry);
@@ -160,7 +161,8 @@ function createLogSheet(entries, note) {
             [entry.role === "admin" ? "Admin" : "Tamu", STYLE.center],
             [category, STYLE.category + CATEGORIES.findIndex(item => item.name === category)],
             [entry.action, STYLE.text],
-            [entry.page, STYLE.center]
+            [entry.page, STYLE.center],
+            [entry.device || "", STYLE.text]
         ];
     });
 
@@ -172,7 +174,7 @@ function createLogSheet(entries, note) {
             header.map(text => [text, STYLE.header]),
             ...rows
         ],
-        widths: [6, 11, 13, 9, 30, 10, 20, 52, 16],
+        widths: [6, 11, 13, 9, 30, 10, 20, 52, 16, 46],
         headerRow: 4,
         lastRow: rows.length + 4
     });
@@ -198,7 +200,8 @@ function createGuestSheet(entries, note) {
             [guest.name, STYLE.text],
             ...columns.map(([, action]) => [guest.actions[action] || "", STYLE.center]),
             [Math.floor(last), STYLE.date],
-            [last % 1, STYLE.time]
+            [last % 1, STYLE.time],
+            [[...guest.devices].join("; "), STYLE.text]
         ];
     });
 
@@ -207,11 +210,11 @@ function createGuestSheet(entries, note) {
             [["Ringkasan per Tamu", STYLE.title]],
             [[`${note} Angka menunjukkan berapa kali aksinya tercatat.`, STYLE.note]],
             [],
-            ["No", "Nama Tamu", ...columns.map(([title]) => title), "Tanggal terakhir", "Jam terakhir"]
+            ["No", "Nama Tamu", ...columns.map(([title]) => title), "Tanggal terakhir", "Jam terakhir", "Perangkat"]
                 .map(text => [text, STYLE.header]),
             ...rows
         ],
-        widths: [6, 32, 12, 12, 12, 12, 12, 12, 12, 12, 14, 12],
+        widths: [6, 32, 12, 12, 12, 12, 12, 12, 12, 12, 14, 12, 50],
         headerRow: 4,
         lastRow: rows.length + 4
     });
@@ -329,7 +332,7 @@ export function printLog(entries, note) {
     const body = createElement("tbody");
     const headRow = createElement("tr");
 
-    ["No", "Tanggal", "Jam", "Nama", "Kategori", "Keterangan", "Halaman"].forEach(text => {
+    ["No", "Tanggal", "Jam", "Nama", "Kategori", "Keterangan", "Halaman", "Perangkat"].forEach(text => {
         headRow.append(createElement("th", text));
     });
 
@@ -343,7 +346,8 @@ export function printLog(entries, note) {
             entry.name,
             getCategory(entry),
             entry.action,
-            entry.page
+            entry.page,
+            entry.device || ""
         ].forEach(text => row.append(createElement("td", text)));
 
         body.append(row);

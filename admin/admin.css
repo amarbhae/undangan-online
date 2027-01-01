@@ -2123,6 +2123,8 @@ select.wishlist-status.completed { color: #146039; }
     overflow-wrap: anywhere;
 }
 
+.log-row .log-device { font-size: 14px; color: #6f5190; }
+
 .log-page {
     padding: 3px 11px;
     border-radius: 16px;
@@ -2450,7 +2452,9 @@ select.wishlist-status.completed { color: #146039; }
         print-color-adjust: exact;
     }
 
-    .log-print th:nth-child(6) { width: 34%; }
+    .log-print td:nth-child(3) { white-space: nowrap; }
+    .log-print th:nth-child(6) { width: 26%; }
+    .log-print th:nth-child(8) { width: 18%; }
     .log-print tr { break-inside: avoid; }
 }
 

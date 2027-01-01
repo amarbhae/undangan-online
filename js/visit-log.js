@@ -3,9 +3,11 @@
    Notes which invitation opened which page, and the main
    actions: sending a greeting, opening the map, saving the
    date, copying an account number, and opening the QRIS,
-   so the couple can return the kindness. Only the name from the invitation link, the
-   action, the page, and the time are stored: nothing about
-   the phone or the location.
+   so the couple can return the kindness. Stored are the name
+   from the invitation link, the action, the page, the time,
+   and the kind of device (brand, type, system, browser), to
+   find out on which phones a problem happens. Never stored:
+   the location, the phone number, or an address of the phone.
    Shown to the super admin in the menu "Log Aktivitas".
 ===================================================== */
 
@@ -61,6 +63,134 @@
         }
     }
 
+    // Model codes that do not contain the name of the brand
+    const PHONE_BRANDS = [
+        [/^(SM|GT)-/i, "Samsung"],
+        [/^CPH\d/i, "OPPO"],
+        [/^RMX\d/i, "realme"],
+        [/^V\d{4}/i, "vivo"],
+        [/^I2\d{3}$/i, "iQOO"],
+        [/^(Redmi|POCO|Mi )/i, "Xiaomi"],
+        [/^M?2\d{3,}[A-Z]/i, "Xiaomi"],
+        [/^Pixel/i, "Google"]
+    ];
+
+    // The first match counts: most browsers also call themselves Chrome or Safari
+    const BROWSERS = [
+        [/Instagram ([\d]+)/, "Instagram"],
+        [/FBAV\/(\d+)/, "Facebook"],
+        [/SamsungBrowser\/(\d+)/, "Samsung Internet"],
+        [/MiuiBrowser\/(\d+)/, "Mi Browser"],
+        [/HeyTapBrowser\/(\d+)/, "Browser OPPO/realme"],
+        [/VivoBrowser\/(\d+)/, "Browser vivo"],
+        [/UCBrowser\/(\d+)/, "UC Browser"],
+        [/(?:OPR|OPT)\/(\d+)/, "Opera"],
+        [/Edg(?:A|iOS)?\/(\d+)/, "Edge"],
+        [/(?:Firefox|FxiOS)\/(\d+)/, "Firefox"],
+        [/(?:Chrome|CriOS)\/(\d+)/, "Chrome"],
+        [/Version\/(\d+).*Safari/, "Safari"]
+    ];
+
+    function getBrowser(agent) {
+        for (const [pattern, browser] of BROWSERS) {
+            const match = agent.match(pattern);
+
+            if (match) return `${browser} ${match[1]}`;
+        }
+
+        return "Browser lain";
+    }
+
+    // Example: "Samsung SM-A546E, Android 14, Chrome 140".
+    // An iPhone never tells its type, only that it is an iPhone.
+    async function readDevice() {
+        const agent = navigator.userAgent;
+        const browser = getBrowser(agent);
+
+        if (/iPhone/.test(agent)) return `iPhone, ${browser}`;
+
+        // An iPad calls itself a Mac, but a Mac has no touch screen
+        if (/iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) {
+            return `iPad, ${browser}`;
+        }
+
+        if (!/Android/.test(agent)) {
+            const system = /Windows/.test(agent) ? "Windows"
+                : /Macintosh/.test(agent) ? "Mac"
+                : /CrOS/.test(agent) ? "Chromebook"
+                : /Linux/.test(agent) ? "Linux"
+                : "sistem lain";
+
+            return `Komputer ${system}, ${browser}`;
+        }
+
+        // Chrome hides the type in the ordinary text ("Android 10; K")
+        // and only gives the real one when it is asked for
+        let model = "";
+        let version = "";
+
+        try {
+            const details = await navigator.userAgentData
+                ?.getHighEntropyValues(["model", "platformVersion"]);
+
+            model = details?.model || "";
+            version = (details?.platformVersion || "").split(".")[0];
+        } catch (error) {
+            // The ordinary text below is used
+        }
+
+        if (!model) {
+            const match = agent.match(/Android (\d+)[^;)]*; ([^;)]+)/);
+            const text = (match?.[2] || "").replace(/ Build\/.*/, "").trim();
+
+            // "K" is the placeholder; Firefox writes "Mobile" or "Tablet"
+            if (text && !/^(K|Mobile|Tablet|wv|rv:.*)$/.test(text)) {
+                model = text;
+                version = version || match[1];
+            }
+        }
+
+        const brand = PHONE_BRANDS.find(([pattern]) => pattern.test(model))?.[1];
+
+        if (!model) return `HP Android (tipe tidak diketahui), ${browser}`;
+
+        const phone = brand && !model.toLowerCase().startsWith(brand.toLowerCase())
+            ? `${brand} ${model}`
+            : model;
+
+        return `${phone}, Android${version ? ` ${version}` : ""}, ${browser}`;
+    }
+
+    // Read once, so it is ready when a button is pressed
+    const device = readDevice().catch(function () {
+        return "";
+    });
+
+    function sendEntry(fields) {
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (part) {
+            return part.toString(16).padStart(2, "0");
+        }).join("");
+
+        return fetch(LOG_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({
+                writes: [{
+                    update: {
+                        name: `${PROJECT}/log_aktivitas/${id}`,
+                        fields
+                    },
+                    updateTransforms: [{
+                        fieldPath: "createdAt",
+                        setToServerValue: "REQUEST_TIME"
+                    }],
+                    currentDocument: { exists: false }
+                }]
+            })
+        });
+    }
+
     // The Firestore rules only accept the actions used in this file
     async function noteActivity(action, typedName) {
         const settings = await window.invitationSettings;
@@ -80,34 +210,25 @@
 
         if (Date.now() - (readVisits()[key] || 0) < QUIET_TIME) return;
 
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (part) {
-            return part.toString(16).padStart(2, "0");
-        }).join("");
+        const fields = {
+            name: { stringValue: name },
+            role: { stringValue: adminName ? "admin" : "tamu" },
+            action: { stringValue: action },
+            page: { stringValue: page }
+        };
+        const deviceName = (await device).slice(0, 120);
 
         try {
-            const response = await fetch(LOG_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                keepalive: true,
-                body: JSON.stringify({
-                    writes: [{
-                        update: {
-                            name: `${PROJECT}/log_aktivitas/${id}`,
-                            fields: {
-                                name: { stringValue: name },
-                                role: { stringValue: adminName ? "admin" : "tamu" },
-                                action: { stringValue: action },
-                                page: { stringValue: page }
-                            }
-                        },
-                        updateTransforms: [{
-                            fieldPath: "createdAt",
-                            setToServerValue: "REQUEST_TIME"
-                        }],
-                        currentDocument: { exists: false }
-                    }]
-                })
-            });
+            let response = await sendEntry(
+                deviceName
+                    ? { ...fields, device: { stringValue: deviceName } }
+                    : fields
+            );
+
+            // Older Firestore rules refuse the device: note the rest
+            if (response.status === 403 && deviceName) {
+                response = await sendEntry(fields);
+            }
 
             if (response.ok) saveVisit(key);
         } catch (error) {

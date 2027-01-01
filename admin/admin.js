@@ -2284,6 +2284,10 @@ function getVisibleGuests() {
             createText("strong", entry.name),
             createText("small", entry.action)
         );
+
+        // Entries from before this was noted have no device
+        if (entry.device) text.append(createText("small", entry.device, "log-device"));
+
         side.append(
             createText("time", entry.time ? logTime.format(entry.time) : "Baru saja"),
             createText(
@@ -2351,7 +2355,7 @@ function getVisibleGuests() {
                 entry.action === logFilter.value ||
                 (logFilter.value === "kado" && GIFT_ACTIONS.includes(entry.action))
             ) &&
-            `${entry.name} ${entry.action}`.toLowerCase().includes(search)
+            `${entry.name} ${entry.action} ${entry.device || ""}`.toLowerCase().includes(search)
         );
     }
 
@@ -2366,7 +2370,7 @@ function getVisibleGuests() {
             : "Belum ada catatan.";
 
         logList.replaceChildren(...createLogRows(shown));
-        logList.querySelectorAll(".log-row small").forEach(text => collapseText(text, 2));
+        logList.querySelectorAll(".log-row small:not(.log-device)").forEach(text => collapseText(text, 2));
 
         if (logEntries.length && !shown.length) {
             logList.append(createText("p", "Tidak ada yang cocok."));
