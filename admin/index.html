@@ -735,6 +735,23 @@
                             <button type="button" id="refreshLogButton" class="log-button">↻ Refresh</button>
                         </div>
 
+                        <!-- Print or save the log, for one day or everything -->
+                        <div class="log-export">
+                            <select id="logPeriod" aria-label="Periode cetak dan export">
+                                <option value="all">Semua hari</option>
+                                <option value="today">Hari ini</option>
+                                <option value="yesterday">Kemarin</option>
+                                <option value="date">Pilih tanggal...</option>
+                            </select>
+
+                            <input type="date" id="logDate" aria-label="Tanggal" hidden>
+
+                            <button type="button" id="printLogButton" class="log-button">🖨️ Cetak</button>
+                            <button type="button" id="exportLogButton" class="log-button log-excel">📊 Export Excel</button>
+                        </div>
+
+                        <p id="logExportMessage" class="setting-message" role="status"></p>
+
                         <div class="log-tools">
                             <input type="search" id="logSearch" placeholder="Cari nama atau aksi..." aria-label="Cari di log">
 

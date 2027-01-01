@@ -15,6 +15,7 @@ import {
     setDoc,
     query,
     orderBy,
+    where,
     limit,
     startAfter,
     serverTimestamp,
@@ -2327,9 +2328,21 @@ function getVisibleGuests() {
         return rows;
     }
 
-    function renderLog() {
+    function readLogEntry(item) {
+        const entry = item.data();
+
+        return {
+            ...entry,
+            action: entry.action || "Membuka halaman",
+            time: entry.createdAt?.toDate?.()
+        };
+    }
+
+    // The entries that match the search field and the filter
+    function filterLog(entries) {
         const search = logSearch.value.trim().toLowerCase();
-        const shown = logEntries.filter(entry =>
+
+        return entries.filter(entry =>
             (
                 !logFilter.value ||
                 entry.role === logFilter.value ||
@@ -2338,6 +2351,10 @@ function getVisibleGuests() {
             ) &&
             `${entry.name} ${entry.action}`.toLowerCase().includes(search)
         );
+    }
+
+    function renderLog() {
+        const shown = filterLog(logEntries);
         const guests = new Set(
             logEntries.filter(entry => entry.role === "tamu").map(entry => entry.name)
         );
@@ -2366,15 +2383,7 @@ function getVisibleGuests() {
             if (more && lastLogDocument) order.push(startAfter(lastLogDocument));
 
             const snapshot = await getDocs(query(logRef, ...order, limit(LOG_PAGE)));
-            const entries = snapshot.docs.map(item => {
-                const entry = item.data();
-
-                return {
-                    ...entry,
-                    action: entry.action || "Membuka halaman",
-                    time: entry.createdAt?.toDate?.()
-                };
-            });
+            const entries = snapshot.docs.map(readLogEntry);
 
             // Logged out while loading
             if (currentRole !== "super") return;
@@ -2403,8 +2412,155 @@ function getVisibleGuests() {
         logFilter.value = "";
         logList.replaceChildren();
         logMessage.textContent = "";
+        logExportMessage.textContent = "";
+        document.querySelector(".log-print")?.remove();
+        logPeriod.value = "all";
+        logDate.hidden = true;
+        logDate.value = "";
         moreLogButton.hidden = true;
     }
+
+
+    // ---------- Print and Excel ----------
+
+    const logPeriod = document.getElementById("logPeriod");
+    const logDate = document.getElementById("logDate");
+    const printLogButton = document.getElementById("printLogButton");
+    const exportLogButton = document.getElementById("exportLogButton");
+    const logExportMessage = document.getElementById("logExportMessage");
+
+    const logFullDate = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+    // For the file name: 2027-01-09
+    function toDateText(date) {
+        return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+            .map(part => String(part).padStart(2, "0"))
+            .join("-");
+    }
+
+    // The chosen day, or null for everything
+    function getChosenDay() {
+        const day = new Date();
+
+        if (logPeriod.value === "all") return null;
+
+        if (logPeriod.value === "date") {
+            const [year, month, date] = logDate.value.split("-").map(Number);
+
+            return new Date(year, month - 1, date);
+        }
+
+        if (logPeriod.value === "yesterday") day.setDate(day.getDate() - 1);
+        day.setHours(0, 0, 0, 0);
+
+        return day;
+    }
+
+    // Reads everything from the chosen period, not only what is on the screen
+    async function readLogPeriod(day) {
+        const entries = [];
+        const rules = [];
+        let last = null;
+
+        if (day) {
+            const nextDay = new Date(day);
+
+            nextDay.setDate(nextDay.getDate() + 1);
+            rules.push(where("createdAt", ">=", day), where("createdAt", "<", nextDay));
+        }
+
+        for (;;) {
+            const snapshot = await getDocs(query(
+                logRef,
+                ...rules,
+                orderBy("createdAt", "desc"),
+                ...(last ? [startAfter(last)] : []),
+                limit(500)
+            ));
+
+            entries.push(...snapshot.docs.map(readLogEntry));
+            last = snapshot.docs[snapshot.docs.length - 1];
+
+            if (snapshot.docs.length < 500) return entries;
+        }
+    }
+
+    async function exportLog(print) {
+        if (logPeriod.value === "date" && !logDate.value) {
+            logExportMessage.textContent = "Pilih tanggalnya dulu.";
+            logDate.focus();
+            return;
+        }
+
+        printLogButton.disabled = true;
+        exportLogButton.disabled = true;
+        logExportMessage.textContent = "Menyiapkan data...";
+
+        try {
+            const day = getChosenDay();
+            const [exporter, all] = await Promise.all([
+                import("./log-export.js"),
+                readLogPeriod(day)
+            ]);
+
+            // Oldest first, easier to read on paper
+            const entries = filterLog(all).filter(entry => entry.time).reverse();
+
+            if (currentRole !== "super") return;
+
+            if (!entries.length) {
+                logExportMessage.textContent = "Tidak ada catatan untuk pilihan ini.";
+                return;
+            }
+
+            const filters = [
+                logFilter.value && logFilter.selectedOptions[0].textContent,
+                logSearch.value.trim() && `pencarian "${logSearch.value.trim()}"`
+            ].filter(Boolean).join(", ");
+            const note = `Periode: ${day ? logFullDate.format(day) : "semua hari"}. ` +
+                `Jumlah: ${entries.length} catatan.` +
+                (filters ? ` Saringan: ${filters}.` : "");
+
+            if (print) {
+                logExportMessage.textContent = "";
+                exporter.printLog(entries, note);
+                return;
+            }
+
+            const link = document.createElement("a");
+
+            link.href = URL.createObjectURL(exporter.createWorkbook(entries, note));
+            link.download = day
+                ? `log-aktivitas-${toDateText(day)}.xlsx`
+                : `log-aktivitas-semua-sampai-${toDateText(new Date())}.xlsx`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+
+            logExportMessage.textContent =
+                `${entries.length} catatan disimpan ke ${link.download}.`;
+        } catch (error) {
+            console.error("Failed to export the log:", error);
+            logExportMessage.textContent =
+                "Data belum bisa disiapkan. Periksa koneksi, lalu coba lagi.";
+        } finally {
+            printLogButton.disabled = false;
+            exportLogButton.disabled = false;
+        }
+    }
+
+    logPeriod.addEventListener("change", () => {
+        logDate.hidden = logPeriod.value !== "date";
+        logDate.max = toDateText(new Date());
+        logExportMessage.textContent = "";
+    });
+
+    printLogButton.addEventListener("click", () => exportLog(true));
+    exportLogButton.addEventListener("click", () => exportLog(false));
 
     logSearch.addEventListener("input", renderLog);
     logFilter.addEventListener("change", renderLog);
