@@ -767,7 +767,12 @@
                         </div>
 
                         <p id="logMessage" class="setting-message" role="status"></p>
-                        <div id="logList" class="log-list"></div>
+
+                        <div class="log-view">
+                            <div id="logList" class="log-list"></div>
+                            <!-- Two lines: the entry between them opens by itself -->
+                            <div id="logMarker" class="log-marker" aria-hidden="true" hidden></div>
+                        </div>
 
                         <button type="button" id="moreLogButton" class="log-button log-more" hidden>Lihat lainnya</button>
 

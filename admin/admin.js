@@ -2277,6 +2277,7 @@ function getVisibleGuests() {
 
     function createLogRow(entry) {
         const row = document.createElement("div");
+        const card = document.createElement("div");
         const text = document.createElement("div");
         const side = document.createElement("div");
 
@@ -2298,11 +2299,23 @@ function getVisibleGuests() {
         );
 
         row.className = "log-row";
+        card.className = "log-card";
         side.className = "log-side";
-        row.append(text, side);
+        card.append(text, side);
+        row.append(card);
 
         return row;
     }
+
+    // Opens the long text of the entry between the two lines
+    import("./log-reader.js")
+        .then(({ startLogReader }) => {
+            startLogReader(logList, document.getElementById("logMarker"));
+        })
+        .catch(error => {
+            // "Selengkapnya" still opens the text by hand
+            console.warn("The log reader could not be loaded:", error);
+        });
 
     function getDayName(time) {
         const yesterday = new Date();
