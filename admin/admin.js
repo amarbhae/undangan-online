@@ -1406,12 +1406,12 @@ function getVisibleGuests() {
     // Only visible to the admin
     // =====================================
 
-    // The saved status and how it is shown
-    const WISHLIST_STATUSES = {
-        "Belum Terpenuhi": "Belum Terkabul",
-        "Sedang Diproses": "Masih Dipanjatkan",
-        "Terpenuhi": "Terkabul"
-    };
+    // The same words as in the form in index.html
+    const WISHLIST_STATUSES = [
+        "Belum Terpenuhi",
+        "Sedang Diproses",
+        "Terpenuhi"
+    ];
 
     const wishlistCollection = collection(db, "wishlist");
 
@@ -1547,8 +1547,8 @@ function getVisibleGuests() {
             card.append(link);
         }
 
-        Object.entries(WISHLIST_STATUSES).forEach(([value, label]) => {
-            status.append(new Option(label, value, false, value === item.status));
+        WISHLIST_STATUSES.forEach(value => {
+            status.append(new Option(value, value, false, value === item.status));
         });
 
         status.className = "wishlist-status";
