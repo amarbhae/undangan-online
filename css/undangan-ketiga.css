@@ -853,7 +853,7 @@ input[type="range"] {
     content: "";
     position: absolute;
     inset: -40px;
-    background: url("../assets/images/amar-mariam.jpg") center / cover;
+    background: var(--couple-photo, url("../assets/images/amar-mariam.jpg")) center / cover;
     filter: blur(28px) brightness(0.55);
 }
 

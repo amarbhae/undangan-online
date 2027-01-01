@@ -39,10 +39,7 @@
 
     const STORAGE_KEY = "amarMariamIntroSeen";
 
-    // Public setting, changed from the admin page (menu "Pengaturan")
-    const SETTING_URL =
-        "https://firestore.googleapis.com/v1/projects/undangan-amariam" +
-        "/databases/(default)/documents/pengaturan/undangan";
+    // Longest wait for the admin setting (menu "Pengaturan")
     const SETTING_TIMEOUT = 2500;
 
     let height = 0;
@@ -372,25 +369,15 @@
     // The intro is on unless the admin has turned it off. When the
     // setting cannot be read in time, the intro is shown.
     async function isEnabled() {
-        const controller = new AbortController();
-        const timer = setTimeout(function () { controller.abort(); }, SETTING_TIMEOUT);
+        // Read once for the whole page by js/page-access.js
+        const settings = await Promise.race([
+            window.invitationSettings,
+            new Promise(function (resolve) {
+                setTimeout(resolve, SETTING_TIMEOUT);
+            })
+        ]);
 
-        try {
-            const response = await fetch(SETTING_URL, {
-                signal: controller.signal,
-                cache: "no-store"
-            });
-
-            if (!response.ok) return true;
-
-            const setting = await response.json();
-
-            return setting.fields?.tampilkanGulungan?.booleanValue !== false;
-        } catch (error) {
-            return true;
-        } finally {
-            clearTimeout(timer);
-        }
+        return settings?.tampilkanGulungan?.booleanValue !== false;
     }
 
     // Turned off by the admin: fade from cream straight into the cover

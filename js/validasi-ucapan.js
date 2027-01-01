@@ -165,6 +165,8 @@ if (sudahDiizinkan || sudahTerkirim) {
             localStorage.setItem(SUBMITTED_KEY, "true");
             localStorage.setItem(PENDING_KEY, docRef.id);
 
+            window.noteGreeting?.(name);
+
             clearTimeout(slowTimer);
             form.style.display = "none";
             formBerhasil.hidden = false;

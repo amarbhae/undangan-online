@@ -15,6 +15,8 @@ import {
     setDoc,
     query,
     orderBy,
+    limit,
+    startAfter,
     serverTimestamp,
     deleteDoc,
     updateDoc,
@@ -313,6 +315,7 @@ function getVisibleGuests() {
                 name: trimmedName
             });
 
+            noteAdminAction(`Mengubah nama tamu ${currentName} menjadi ${trimmedName}`);
             guest.name = trimmedName;
 
             allGuests = allGuests.map(item =>
@@ -588,6 +591,8 @@ function getVisibleGuests() {
             "noopener,noreferrer"
         );
 
+        noteAdminAction(`Membuka WhatsApp untuk mengundang ${targetGuest.name}`);
+
         // Update the guest status to sent
 
         if (!targetGuest.sent) {
@@ -639,6 +644,8 @@ function getVisibleGuests() {
                 doc(db, "daftar_tamu", selectedGuest.id)
             );
 
+            noteAdminAction(`Menghapus tamu ${selectedGuest.name}`);
+
             allGuests = allGuests.filter(
                 item => item.id !== selectedGuest.id
             );
@@ -682,6 +689,8 @@ function getVisibleGuests() {
                 sent: false,
                 createdAt: serverTimestamp()
             });
+
+            noteAdminAction(`Menambah tamu ${name}`);
 
             allGuests.unshift({
                 id: docRef.id,
@@ -739,6 +748,8 @@ function getVisibleGuests() {
             wishlistSection.hidden = menu !== "wishlist";
             greetingSection.hidden = menu !== "greeting";
             settingsSection.hidden = menu !== "settings";
+            logSection.hidden = menu !== "log";
+            coupleSection.hidden = menu !== "couple";
 
             // Load each menu the first time it is opened
             if (menu === "album" && !albumLoaded) loadAlbum();
@@ -746,7 +757,15 @@ function getVisibleGuests() {
 
             // Greetings are always reloaded so new ones appear
             if (menu === "greeting") loadGreetings();
-            if (menu === "settings") loadSettings();
+            if (menu === "settings") {
+                loadSettings();
+                if (currentRole === "super") loadAdmins();
+            }
+            if (menu === "couple") loadCouplePhotos();
+            if (menu === "log") {
+                loadSettings();
+                loadLog();
+            }
 
             if (menu === "guest") {
 
@@ -777,6 +796,18 @@ function getVisibleGuests() {
                 pageTitle.textContent = "Pengaturan";
                 pageDescription.textContent =
                     "Atur tampilan undangan untuk semua tamu.";
+
+            } else if (menu === "couple") {
+
+                pageTitle.textContent = "Foto Mempelai";
+                pageDescription.textContent =
+                    "Ganti foto mempelai di setiap halaman undangan.";
+
+            } else if (menu === "log") {
+
+                pageTitle.textContent = "Log Aktivitas";
+                pageDescription.textContent =
+                    "Lihat siapa yang membuka undangan dan halaman admin.";
             }
         });
     });
@@ -800,7 +831,10 @@ function getVisibleGuests() {
                 passwordInput.value
             );
 
-            loginMessage.textContent = "";
+            // Keep the message for an account without access
+            if (loginMessage.textContent === "Sedang masuk...") {
+                loginMessage.textContent = "";
+            }
 
         } catch (error) {
             console.error("Login gagal:", error);
@@ -1125,6 +1159,9 @@ function getVisibleGuests() {
 
         try {
             await movePhoto(photo);
+            noteAdminAction(
+                `${photo.hidden ? "Menyembunyikan" : "Menampilkan"} foto "${photo.title}"`
+            );
             renderAlbum();
 
             if (selectedPhoto === photo) {
@@ -1151,6 +1188,7 @@ function getVisibleGuests() {
 
         try {
             await deleteDoc(getPhotoRef(photo));
+            noteAdminAction(`Menghapus foto "${photo.title}"`);
             albumPhotos = albumPhotos.filter(item => item.id !== photo.id);
             renderAlbum();
             closePhotoModal();
@@ -1251,6 +1289,7 @@ function getVisibleGuests() {
                 { ...photo, createdAt: serverTimestamp() }
             );
 
+            noteAdminAction(`Menambah foto "${photo.title}"`);
             albumPhotos.unshift({ ...photo, id: saved.id, hidden });
             albumForm.reset();
             clearPreview();
@@ -1597,6 +1636,10 @@ function getVisibleGuests() {
         await batch.commit();
 
         greeting.hidden = !greeting.hidden;
+        noteAdminAction(
+            `${greeting.hidden ? "Menyembunyikan" : "Menampilkan"} ucapan ` +
+            `${greeting.data.name || "tamu"}`
+        );
     }
 
     function createGreetingCard(greeting) {
@@ -1662,6 +1705,7 @@ function getVisibleGuests() {
                     greeting.hidden ? HIDDEN_GREETINGS : VISIBLE_GREETINGS,
                     greeting.id
                 ));
+                noteAdminAction(`Menghapus ucapan ${name || "tamu"}`);
                 greetings = greetings.filter(item => item !== greeting);
             }, `Ucapan ${name} dihapus.`);
         });
@@ -1751,65 +1795,774 @@ function getVisibleGuests() {
 
     // =====================================
     // 19. SETTINGS
-    // Read by js/scroll-intro.js on the invitation page
+    // Every admin: the scroll intro. Super admin: also pages 2 and 3.
+    // Read by js/page-access.js and js/scroll-intro.js
+    // on the invitation pages
     // =====================================
 
     const settingsRef = doc(db, "pengaturan", "undangan");
-
     const settingsSection = document.getElementById("settingsSection");
-    const introSetting = document.getElementById("introSetting");
-    const introSettingStatus = document.getElementById("introSettingStatus");
     const settingsMessage = document.getElementById("settingsMessage");
+    const pagesMessage = document.getElementById("pagesMessage");
 
-    function renderIntroSetting() {
-        introSettingStatus.textContent = introSetting.checked
-            ? "Aktif: muncul untuk tamu"
-            : "Nonaktif: tamu langsung ke cover undangan";
+    // Every setting is on until the super admin turns it off
+    const SETTINGS = [
+        {
+            field: "halaman2",
+            name: "Halaman 2",
+            id: "page2Setting",
+            message: pagesMessage,
+            on: "Aktif: bisa dibuka tamu",
+            off: "Nonaktif: tamu diarahkan ke halaman 1"
+        },
+        {
+            field: "halaman3",
+            name: "Halaman 3",
+            id: "page3Setting",
+            message: pagesMessage,
+            on: "Aktif: bisa dibuka tamu",
+            off: "Nonaktif: tamu diarahkan ke halaman 1"
+        },
+        {
+            field: "tampilkanGulungan",
+            name: "Gulungan",
+            id: "introSetting",
+            message: settingsMessage,
+            on: "Aktif: muncul untuk tamu",
+            off: "Nonaktif: tamu langsung ke cover undangan"
+        },
+        {
+            field: "catatAktivitas",
+            name: "Pencatatan",
+            id: "logSetting",
+            message: document.getElementById("logSettingMessage"),
+            on: "Aktif: kunjungan tamu dicatat",
+            off: "Nonaktif: kunjungan tamu tidak dicatat"
+        }
+    ];
+
+    SETTINGS.forEach(setting => {
+        setting.input = document.getElementById(setting.id);
+        setting.status = document.getElementById(`${setting.id}Status`);
+        setting.input.addEventListener("change", () => saveSetting(setting));
+    });
+
+    function renderSetting(setting) {
+        setting.status.textContent = setting.input.checked ? setting.on : setting.off;
     }
 
     async function loadSettings() {
-        introSetting.disabled = true;
-        introSettingStatus.textContent = "Memuat pengaturan...";
-        settingsMessage.textContent = "";
+        SETTINGS.forEach(setting => {
+            setting.input.disabled = true;
+            setting.status.textContent = "Memuat pengaturan...";
+            setting.message.textContent = "";
+        });
 
         try {
             const snapshot = await getDoc(settingsRef);
+            const saved = snapshot.exists() ? snapshot.data() : {};
 
-            // The intro is on until the admin turns it off
-            introSetting.checked =
-                !snapshot.exists() || snapshot.data().tampilkanGulungan !== false;
-            introSetting.disabled = false;
-            renderIntroSetting();
+            SETTINGS.forEach(setting => {
+                setting.input.checked = saved[setting.field] !== false;
+                setting.input.disabled = false;
+                renderSetting(setting);
+            });
         } catch (error) {
             console.error("Failed to load the settings:", error);
-            introSettingStatus.textContent = "Pengaturan belum bisa dimuat.";
-            settingsMessage.textContent =
-                error.code === "permission-denied"
-                    ? saveErrorMessage(error)
-                    : "Periksa koneksi, lalu buka menu ini lagi.";
+
+            SETTINGS.forEach(setting => {
+                setting.status.textContent = "Pengaturan belum bisa dimuat.";
+                setting.message.textContent =
+                    error.code === "permission-denied"
+                        ? saveErrorMessage(error)
+                        : "Periksa koneksi, lalu buka menu ini lagi.";
+            });
         }
     }
 
-    introSetting.addEventListener("change", async () => {
-        const enabled = introSetting.checked;
+    async function saveSetting(setting) {
+        const { input, message, name } = setting;
+        const enabled = input.checked;
 
-        introSetting.disabled = true;
-        settingsMessage.textContent = "Menyimpan...";
+        input.disabled = true;
+        message.textContent = "Menyimpan...";
 
         try {
-            await setDoc(settingsRef, { tampilkanGulungan: enabled }, { merge: true });
-            settingsMessage.textContent = enabled
-                ? "Tersimpan. Gulungan sekarang aktif."
-                : "Tersimpan. Gulungan sekarang disembunyikan.";
+            await setDoc(settingsRef, { [setting.field]: enabled }, { merge: true });
+            noteAdminAction(`${enabled ? "Mengaktifkan" : "Menonaktifkan"} ${name}`);
+            message.textContent =
+                `Tersimpan. ${name} sekarang ${enabled ? "aktif" : "nonaktif"}.`;
         } catch (error) {
-            console.error("Failed to save the settings:", error);
-            introSetting.checked = !enabled;
-            settingsMessage.textContent = saveErrorMessage(error);
+            console.error("Failed to save the setting:", error);
+            input.checked = !enabled;
+            message.textContent = saveErrorMessage(error);
         } finally {
-            introSetting.disabled = false;
-            renderIntroSetting();
+            input.disabled = false;
+            renderSetting(setting);
+        }
+    }
+
+
+    // =====================================
+    // 19B. ADMIN ACCOUNTS (SUPER ADMIN ONLY)
+    // A document "admin/{User UID}" gives an account access.
+    // The real protection is in the Firestore rules.
+    // =====================================
+
+    // Keep both the same as in the Firestore rules
+    const SUPER_ADMIN_UID = "6VMdO0HcHGNkXY39KLP8tya4EQg2";
+    const MAIN_ADMIN_UID = "bRIFAGkSUXXlkpdHknsZ7Ul03Ph1";
+
+    let currentRole = null;
+
+    const roleLabel = document.getElementById("roleLabel");
+    const adminList = document.getElementById("adminList");
+    const adminForm = document.getElementById("adminForm");
+    const adminName = document.getElementById("adminName");
+    const adminUid = document.getElementById("adminUid");
+    const addAdminButton = document.getElementById("addAdminButton");
+    const adminMessage = document.getElementById("adminMessage");
+
+    // The role and name of an account, or null when it has no access
+    async function getAccount(user) {
+        if (user.uid === SUPER_ADMIN_UID) return { role: "super", name: "Super Admin" };
+        if (user.uid === MAIN_ADMIN_UID) return { role: "admin", name: "Amar (Admin)" };
+
+        try {
+            const snapshot = await getDoc(doc(db, "admin", user.uid));
+
+            return snapshot.exists()
+                ? { role: "admin", name: `${snapshot.data().name} (Admin)` }
+                : null;
+        } catch (error) {
+            if (error.code === "permission-denied") return null;
+
+            // Only the connection failed; the rules still guard the data
+            console.error("Failed to check the account:", error);
+            return { role: "admin", name: "Admin" };
+        }
+    }
+
+    function showRole(role) {
+        currentRole = role;
+
+        document.querySelectorAll("[data-super-only]").forEach(element => {
+            element.hidden = role !== "super";
+        });
+
+        roleLabel.textContent = role === "super" ? "Super Admin" : "Admin";
+    }
+
+    function createAdminRow(id, name) {
+        const row = document.createElement("div");
+        const text = document.createElement("div");
+        const removeButton = createText("button", "Hapus akses", "card-delete-button");
+
+        text.append(createText("strong", name), createText("small", id));
+        row.className = "admin-row";
+        row.append(text, removeButton);
+
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", `Hapus akses ${name}`);
+        removeButton.addEventListener("click", async () => {
+            if (!confirm(`Hapus akses admin untuk ${name}?`)) return;
+
+            removeButton.disabled = true;
+
+            try {
+                await deleteDoc(doc(db, "admin", id));
+                noteAdminAction(`Menghapus akses admin ${name}`);
+                adminMessage.textContent = `Akses ${name} sudah dihapus.`;
+                loadAdmins();
+            } catch (error) {
+                console.error("Failed to remove the admin:", error);
+                adminMessage.textContent = saveErrorMessage(error);
+                removeButton.disabled = false;
+            }
+        });
+
+        return row;
+    }
+
+    async function loadAdmins() {
+        try {
+            const snapshot = await getDocs(collection(db, "admin"));
+            const rows = snapshot.docs.map(item =>
+                createAdminRow(item.id, item.data().name || "Admin")
+            );
+
+            adminList.replaceChildren(...rows);
+            if (!rows.length) {
+                adminList.append(createText("p", "Belum ada admin tambahan."));
+            }
+        } catch (error) {
+            console.error("Failed to load the admins:", error);
+            adminList.replaceChildren(createText(
+                "p",
+                error.code === "permission-denied"
+                    ? "Daftar admin belum bisa dibuka. Pasang dulu aturan Firestore yang baru."
+                    : "Daftar admin belum bisa dimuat. Periksa koneksi, lalu buka menu ini lagi."
+            ));
+        }
+    }
+
+    adminForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = adminName.value.trim();
+        const uid = adminUid.value.trim();
+
+        if (!name) {
+            adminMessage.textContent = "Nama admin wajib diisi.";
+            return;
+        }
+
+        // An email address or a cut-off UID would never work
+        if (!/^[A-Za-z0-9]{20,128}$/.test(uid)) {
+            adminMessage.textContent =
+                "User UID tidak sesuai. Isinya huruf dan angka, bukan alamat email.";
+            return;
+        }
+
+        if (uid === SUPER_ADMIN_UID) {
+            adminMessage.textContent = "Akun ini sudah menjadi super admin.";
+            return;
+        }
+
+        if (uid === MAIN_ADMIN_UID) {
+            adminMessage.textContent = "Akun ini sudah menjadi admin utama.";
+            return;
+        }
+
+        addAdminButton.disabled = true;
+        adminMessage.textContent = "Menyimpan...";
+
+        try {
+            await setDoc(doc(db, "admin", uid), { name, createdAt: serverTimestamp() });
+            adminForm.reset();
+            noteAdminAction(`Memberi akses admin ke ${name}`);
+            adminMessage.textContent = `${name} sekarang bisa masuk sebagai admin.`;
+            await loadAdmins();
+        } catch (error) {
+            console.error("Failed to add the admin:", error);
+            adminMessage.textContent = saveErrorMessage(error);
+        } finally {
+            addAdminButton.disabled = false;
         }
     });
+
+
+    // =====================================
+    // 19C. ACTIVITY LOG
+    // Visits of guests are written by js/visit-log.js
+    // =====================================
+
+    const LOG_PAGE = 100;
+    const ADMIN_QUIET_TIME = 30 * 60 * 1000;
+    const ADMIN_VISIT_KEY = "amarMariamAdminVisit";
+
+    const logSection = document.getElementById("logSection");
+    const logList = document.getElementById("logList");
+    const logSummary = document.getElementById("logSummary");
+    const logMessage = document.getElementById("logMessage");
+    const logSearch = document.getElementById("logSearch");
+    const logFilter = document.getElementById("logFilter");
+    const refreshLogButton = document.getElementById("refreshLogButton");
+    const moreLogButton = document.getElementById("moreLogButton");
+    const clearLogButton = document.getElementById("clearLogButton");
+
+    const logRef = collection(db, "log_aktivitas");
+    const logTime = new Intl.DateTimeFormat("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+    const logDay = new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+    });
+
+    // Shown together by the filter "Rekening & QRIS"
+    const GIFT_ACTIONS = [
+        "Menyalin rekening SeaBank",
+        "Menyalin rekening BCA",
+        "Membuka QRIS",
+        "Mengunduh QRIS"
+    ];
+
+    let logEntries = [];
+    let lastLogDocument = null;
+    let accountName = "Admin";
+
+    async function noteAdminVisit(name) {
+        accountName = name;
+
+        try {
+            // The invitation pages mark visits from this browser as admin
+            localStorage.setItem("amarMariamAdminName", name);
+
+            const last = JSON.parse(localStorage.getItem(ADMIN_VISIT_KEY)) || {};
+
+            if (last.name === name && Date.now() - last.time < ADMIN_QUIET_TIME) return;
+        } catch (error) {
+            // Without browser storage every login is noted
+        }
+
+        if (!await noteAdminAction("Masuk ke admin")) return;
+
+        try {
+            localStorage.setItem(
+                ADMIN_VISIT_KEY,
+                JSON.stringify({ name, time: Date.now() })
+            );
+        } catch (error) {
+            // Without browser storage every login is noted
+        }
+    }
+
+    // Resolves to true when the action has been noted
+    async function noteAdminAction(action) {
+        try {
+            await addDoc(logRef, {
+                name: accountName.slice(0, 60),
+                role: "admin",
+                action: action.slice(0, 200),
+                page: "Halaman admin",
+                createdAt: serverTimestamp()
+            });
+
+            return true;
+        } catch (error) {
+            // Never in the way of the work itself
+            console.warn("The action could not be noted:", error);
+            return false;
+        }
+    }
+
+    function createLogRow(entry) {
+        const row = document.createElement("div");
+        const text = document.createElement("div");
+        const side = document.createElement("div");
+
+        text.append(
+            createText("strong", entry.name),
+            createText("small", entry.action)
+        );
+        side.append(
+            createText("time", entry.time ? logTime.format(entry.time) : "Baru saja"),
+            createText(
+                "span",
+                entry.page,
+                `log-page${entry.role === "admin" ? " is-admin" : ""}`
+            )
+        );
+
+        row.className = "log-row";
+        side.className = "log-side";
+        row.append(text, side);
+
+        return row;
+    }
+
+    function getDayName(time) {
+        const yesterday = new Date();
+
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        if (!time || time.toDateString() === new Date().toDateString()) return "Hari ini";
+        if (time.toDateString() === yesterday.toDateString()) return "Kemarin";
+
+        return logDay.format(time);
+    }
+
+    // The rows with a heading for each day
+    function createLogRows(entries) {
+        const rows = [];
+        let currentDay = "";
+
+        entries.forEach(entry => {
+            const day = getDayName(entry.time);
+
+            if (day !== currentDay) {
+                currentDay = day;
+                rows.push(createText("h3", day, "log-day"));
+            }
+
+            rows.push(createLogRow(entry));
+        });
+
+        return rows;
+    }
+
+    function renderLog() {
+        const search = logSearch.value.trim().toLowerCase();
+        const shown = logEntries.filter(entry =>
+            (
+                !logFilter.value ||
+                entry.role === logFilter.value ||
+                entry.action === logFilter.value ||
+                (logFilter.value === "kado" && GIFT_ACTIONS.includes(entry.action))
+            ) &&
+            `${entry.name} ${entry.action}`.toLowerCase().includes(search)
+        );
+        const guests = new Set(
+            logEntries.filter(entry => entry.role === "tamu").map(entry => entry.name)
+        );
+
+        logSummary.textContent = logEntries.length
+            ? `${guests.size} nama tamu dalam ${logEntries.length} catatan terbaru.`
+            : "Belum ada catatan.";
+
+        logList.replaceChildren(...createLogRows(shown));
+
+        if (logEntries.length && !shown.length) {
+            logList.append(createText("p", "Tidak ada yang cocok."));
+        }
+    }
+
+    async function loadLog(more = false) {
+        refreshLogButton.disabled = true;
+        moreLogButton.disabled = true;
+        logMessage.textContent = more ? "Memuat..." : "";
+        if (!more) logSummary.textContent = "Memuat log...";
+
+        try {
+            const order = [orderBy("createdAt", "desc")];
+
+            if (more && lastLogDocument) order.push(startAfter(lastLogDocument));
+
+            const snapshot = await getDocs(query(logRef, ...order, limit(LOG_PAGE)));
+            const entries = snapshot.docs.map(item => {
+                const entry = item.data();
+
+                return {
+                    ...entry,
+                    action: entry.action || "Membuka halaman",
+                    time: entry.createdAt?.toDate?.()
+                };
+            });
+
+            // Logged out while loading
+            if (currentRole !== "super") return;
+
+            logEntries = more ? [...logEntries, ...entries] : entries;
+            lastLogDocument = snapshot.docs[snapshot.docs.length - 1] || lastLogDocument;
+            moreLogButton.hidden = snapshot.docs.length < LOG_PAGE;
+            logMessage.textContent = "";
+            renderLog();
+        } catch (error) {
+            console.error("Failed to load the log:", error);
+            logSummary.textContent = "Log belum bisa dimuat.";
+            logMessage.textContent = error.code === "permission-denied"
+                ? "Akses ditolak. Pasang dulu aturan Firestore yang baru."
+                : "Periksa koneksi, lalu tekan Refresh.";
+        } finally {
+            refreshLogButton.disabled = false;
+            moreLogButton.disabled = false;
+        }
+    }
+
+    function clearLogView() {
+        logEntries = [];
+        lastLogDocument = null;
+        logSearch.value = "";
+        logFilter.value = "";
+        logList.replaceChildren();
+        logMessage.textContent = "";
+        moreLogButton.hidden = true;
+    }
+
+    logSearch.addEventListener("input", renderLog);
+    logFilter.addEventListener("change", renderLog);
+    refreshLogButton.addEventListener("click", () => loadLog());
+    moreLogButton.addEventListener("click", () => loadLog(true));
+
+    clearLogButton.addEventListener("click", async () => {
+        if (!confirm("Hapus semua log aktivitas? Ini tidak bisa dibatalkan.")) return;
+
+        clearLogButton.disabled = true;
+        logMessage.textContent = "Menghapus...";
+
+        try {
+            // A batch holds at most 500 changes
+            for (;;) {
+                const snapshot = await getDocs(query(logRef, limit(400)));
+
+                if (!snapshot.docs.length) break;
+
+                const batch = writeBatch(db);
+
+                snapshot.docs.forEach(item => {
+                    batch.delete(doc(db, "log_aktivitas", item.id));
+                });
+                await batch.commit();
+            }
+
+            clearLogView();
+            renderLog();
+            logMessage.textContent = "Semua log sudah dihapus.";
+        } catch (error) {
+            console.error("Failed to clear the log:", error);
+            logMessage.textContent = "Belum semua log terhapus. Coba lagi.";
+        } finally {
+            clearLogButton.disabled = false;
+        }
+    });
+
+
+    // =====================================
+    // 19D. COUPLE PHOTOS
+    // Shown by js/couple-photos.js. The setting "foto_<name>" holds
+    // the time of the last change, 0 means the original photo.
+    // =====================================
+
+    const COUPLE_PHOTOS = "foto_mempelai";
+
+    const COUPLE_SLOTS = [
+        { name: "wanita1", label: "Mempelai wanita, halaman 1", file: "wanita.jpg", width: 900, height: 1200 },
+        { name: "pria1", label: "Mempelai pria, halaman 1", file: "pria.jpg", width: 900, height: 1200 },
+        { name: "wanita2", label: "Mempelai wanita, halaman 2", file: "wanita.jpg", width: 900, height: 1200 },
+        { name: "pria2", label: "Mempelai pria, halaman 2", file: "pria.jpg", width: 900, height: 1200 },
+        { name: "berdua3", label: "Foto berdua, halaman 3", file: "amar-mariam.jpg", width: 1080, height: 1440 }
+    ];
+
+    const coupleSection = document.getElementById("coupleSection");
+    const coupleList = document.getElementById("coupleList");
+    const coupleMessage = document.getElementById("coupleMessage");
+
+    // Draws the chosen part of the photo; the sliders run from 0 to 100
+    function drawCrop(canvas, image, zoom, left, top) {
+        const scale = zoom / 100 * Math.max(
+            canvas.width / image.naturalWidth,
+            canvas.height / image.naturalHeight
+        );
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        const context = canvas.getContext("2d");
+
+        context.fillStyle = "#FFFFFF";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.imageSmoothingQuality = "high";
+        context.drawImage(
+            image,
+            (canvas.width - width) * left / 100,
+            (canvas.height - height) * top / 100,
+            width,
+            height
+        );
+    }
+
+    function exportCrop(canvas) {
+        for (const quality of [0.86, 0.78, 0.68, 0.55, 0.4]) {
+            const data = canvas.toDataURL("image/jpeg", quality);
+
+            if (data.length <= 420_000) return data;
+        }
+
+        throw new Error("image-too-large");
+    }
+
+    function createSlider(text, minimum, maximum, value) {
+        const label = createText("label", text, "couple-slider");
+        const input = document.createElement("input");
+
+        input.type = "range";
+        input.min = minimum;
+        input.max = maximum;
+        input.value = value;
+        label.append(input);
+
+        return { label, input };
+    }
+
+    // The card turns into an editor to place the new photo
+    function openCoupleEditor(card, slot, image, current) {
+        const canvas = document.createElement("canvas");
+        const zoom = createSlider("Perbesar", 100, 300, 100);
+        const left = createSlider("Geser kiri dan kanan", 0, 100, 50);
+        const top = createSlider("Geser atas dan bawah", 0, 100, 30);
+        const message = createText("p", "", "setting-message");
+        const cancelButton = createText("button", "Batal", "log-button");
+        const saveButton = createText("button", "Simpan foto", "log-button couple-save");
+        const actions = document.createElement("div");
+
+        function draw() {
+            drawCrop(
+                canvas,
+                image,
+                Number(zoom.input.value),
+                Number(left.input.value),
+                Number(top.input.value)
+            );
+        }
+
+        canvas.width = slot.width;
+        canvas.height = slot.height;
+        canvas.className = "couple-preview";
+        draw();
+
+        [zoom, left, top].forEach(({ input }) => input.addEventListener("input", draw));
+
+        message.setAttribute("role", "status");
+        cancelButton.type = "button";
+        saveButton.type = "button";
+        actions.className = "couple-actions";
+        actions.append(cancelButton, saveButton);
+
+        cancelButton.addEventListener("click", () => {
+            card.replaceWith(createCoupleCard(slot, current));
+        });
+
+        saveButton.addEventListener("click", async () => {
+            saveButton.disabled = true;
+            cancelButton.disabled = true;
+            message.textContent = "Menyimpan foto...";
+
+            try {
+                const imageData = exportCrop(canvas);
+                const batch = writeBatch(db);
+
+                // Photo and setting change together
+                batch.set(doc(db, COUPLE_PHOTOS, slot.name), {
+                    imageData,
+                    updatedAt: serverTimestamp()
+                });
+                batch.set(settingsRef, { [`foto_${slot.name}`]: Date.now() }, { merge: true });
+                await batch.commit();
+
+                noteAdminAction(`Mengganti foto: ${slot.label}`);
+                card.replaceWith(createCoupleCard(slot, imageData));
+                coupleMessage.textContent = `Tersimpan. ${slot.label} sudah diganti.`;
+            } catch (error) {
+                console.error("Failed to save the couple photo:", error);
+                message.textContent = error.message === "image-too-large"
+                    ? "Foto terlalu besar. Coba foto lain."
+                    : saveErrorMessage(error);
+                saveButton.disabled = false;
+                cancelButton.disabled = false;
+            }
+        });
+
+        card.replaceChildren(
+            createText("h3", slot.label),
+            canvas,
+            zoom.label,
+            left.label,
+            top.label,
+            message,
+            actions
+        );
+    }
+
+    // "current" is the chosen photo, or an empty text for the original
+    function createCoupleCard(slot, current) {
+        const card = document.createElement("div");
+        const image = document.createElement("img");
+        const fileInput = document.createElement("input");
+        const changeButton = createText("button", "Ganti foto", "log-button");
+        const resetButton = createText("button", "Kembalikan foto asli", "card-delete-button");
+        const message = createText("p", "", "setting-message");
+        const actions = document.createElement("div");
+
+        image.src = current || `../assets/images/${slot.file}`;
+        image.alt = slot.label;
+        image.className = "couple-preview";
+        image.style.aspectRatio = `${slot.width} / ${slot.height}`;
+
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+        fileInput.hidden = true;
+
+        changeButton.type = "button";
+        changeButton.addEventListener("click", () => fileInput.click());
+
+        fileInput.addEventListener("change", async () => {
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            coupleMessage.textContent = "";
+
+            try {
+                openCoupleEditor(card, slot, await loadImage(file), current);
+            } catch (error) {
+                message.textContent = "Format foto tidak bisa dibaca. Gunakan JPG atau PNG.";
+                fileInput.value = "";
+            }
+        });
+
+        resetButton.type = "button";
+        resetButton.hidden = !current;
+        resetButton.addEventListener("click", async () => {
+            if (!confirm(`Kembalikan foto asli untuk ${slot.label.toLowerCase()}?`)) return;
+
+            resetButton.disabled = true;
+
+            try {
+                const batch = writeBatch(db);
+
+                batch.set(settingsRef, { [`foto_${slot.name}`]: 0 }, { merge: true });
+                batch.delete(doc(db, COUPLE_PHOTOS, slot.name));
+                await batch.commit();
+
+                noteAdminAction(`Mengembalikan foto asli: ${slot.label}`);
+                card.replaceWith(createCoupleCard(slot, ""));
+                coupleMessage.textContent = `${slot.label} kembali ke foto asli.`;
+            } catch (error) {
+                console.error("Failed to restore the photo:", error);
+                message.textContent = saveErrorMessage(error);
+                resetButton.disabled = false;
+            }
+        });
+
+        message.setAttribute("role", "status");
+        actions.className = "couple-actions";
+        actions.append(changeButton, resetButton);
+        card.className = "couple-card";
+        card.append(
+            createText("h3", slot.label),
+            image,
+            createText("small", current ? "Foto pengganti" : "Foto asli"),
+            message,
+            actions,
+            fileInput
+        );
+
+        return card;
+    }
+
+    async function loadCouplePhotos() {
+        coupleList.replaceChildren(createText("p", "Memuat foto..."));
+        coupleMessage.textContent = "";
+
+        try {
+            const snapshot = await getDoc(settingsRef);
+            const settings = snapshot.exists() ? snapshot.data() : {};
+
+            const photos = await Promise.all(COUPLE_SLOTS.map(async slot => {
+                if (!settings[`foto_${slot.name}`]) return "";
+
+                const photo = await getDoc(doc(db, COUPLE_PHOTOS, slot.name));
+
+                return photo.exists() ? photo.data().imageData : "";
+            }));
+
+            // Logged out while loading
+            if (currentRole !== "super") return;
+
+            coupleList.replaceChildren(
+                ...COUPLE_SLOTS.map((slot, index) => createCoupleCard(slot, photos[index]))
+            );
+        } catch (error) {
+            console.error("Failed to load the couple photos:", error);
+            coupleList.replaceChildren(createText(
+                "p",
+                error.code === "permission-denied"
+                    ? "Akses ditolak. Pasang dulu aturan Firestore yang baru."
+                    : "Foto belum bisa dimuat. Periksa koneksi, lalu buka menu ini lagi."
+            ));
+        }
+    }
 
 
     // =====================================
@@ -1840,10 +2593,27 @@ function getVisibleGuests() {
 
         if (user) {
 
+            const account = await getAccount(user);
+
+            // Logged out again while the account was being checked
+            if (currentUser !== user) return;
+
+            if (!account) {
+                await signOut(auth);
+                loginMessage.textContent =
+                    "Akun ini belum diberi akses admin. Hubungi super admin.";
+                return;
+            }
+
+            showRole(account.role);
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
-            if (!wasLoggedIn) startTotals();
+            if (!wasLoggedIn) {
+                startTotals();
+                noteAdminVisit(account.name);
+            }
+
             await loadGuests();
 
         } else {
@@ -1851,6 +2621,15 @@ function getVisibleGuests() {
             loginArea.hidden = false;
             dashboardArea.hidden = true;
             window.closeDrawer();
+
+            // The next account may not be allowed to see the settings
+            showRole(null);
+            adminList.replaceChildren();
+            adminMessage.textContent = "";
+            clearLogView();
+            coupleList.replaceChildren();
+            coupleMessage.textContent = "";
+            document.querySelector('.sidebar-link[data-menu="guest"]').click();
 
             allGuests = [];
             resetTotals();

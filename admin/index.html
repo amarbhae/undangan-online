@@ -73,7 +73,7 @@
 
                     <div>
                         <h2>Amar & Mariam</h2>
-                        <p>Admin Dashboard</p>
+                        <p id="roleLabel">Admin Dashboard</p>
                     </div>
                 </div>
 
@@ -123,6 +123,28 @@
                     >
                         <span>⚙️</span>
                         Pengaturan
+                    </button>
+
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="couple"
+                        data-super-only
+                        hidden
+                    >
+                        <span>🖼️</span>
+                        Foto Mempelai
+                    </button>
+
+                    <button
+                        type="button"
+                        class="sidebar-link"
+                        data-menu="log"
+                        data-super-only
+                        hidden
+                    >
+                        <span>📋</span>
+                        Log Aktivitas
                     </button>
                 </div>
 
@@ -641,6 +663,100 @@
 
 
                 <!-- =================================
+                    COUPLE PHOTO PAGE (SUPER ADMIN)
+                ================================== -->
+                <section id="coupleSection" class="dashboard-section" hidden>
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Foto Mempelai</h2>
+                                <p>Foto asli tetap tersimpan dan bisa dikembalikan kapan saja.</p>
+                            </div>
+                        </div>
+
+                        <p id="coupleMessage" class="setting-message" role="status"></p>
+                        <div id="coupleList" class="couple-list"></div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    ACTIVITY LOG PAGE (SUPER ADMIN)
+                ================================== -->
+                <section id="logSection" class="dashboard-section" hidden>
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Catatan Aktivitas</h2>
+                                <p id="logSummary">Memuat log...</p>
+                            </div>
+
+                            <button type="button" id="refreshLogButton" class="log-button">↻ Refresh</button>
+                        </div>
+
+                        <div class="log-tools">
+                            <input type="search" id="logSearch" placeholder="Cari nama atau aksi..." aria-label="Cari di log">
+
+                            <select id="logFilter" aria-label="Saring log">
+                                <option value="">Semua</option>
+                                <option value="tamu">Tamu saja</option>
+                                <option value="admin">Admin saja</option>
+                                <option value="Mengirim ucapan">Mengirim ucapan</option>
+                                <option value="kado">Rekening &amp; QRIS</option>
+                            </select>
+                        </div>
+
+                        <p id="logMessage" class="setting-message" role="status"></p>
+                        <div id="logList" class="log-list"></div>
+
+                        <button type="button" id="moreLogButton" class="log-button log-more" hidden>Lihat lainnya</button>
+
+                        <p class="setting-help">
+                            Nama diambil dari link undangan. Kalau link diteruskan ke orang lain, yang tercatat tetap nama di link itu. Aksi yang sama dari HP yang sama dalam 30 menit dicatat sekali. HP atau nama lain tetap dicatat. Menyalin rekening atau membuka QRIS belum tentu sudah mengirim, jadi cocokkan dengan mutasi bank.
+                        </p>
+
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Pencatatan</h2>
+                                <p>Yang dicatat hanya nama, aksi, halaman, dan waktu.</p>
+                            </div>
+                        </div>
+
+                        <label class="setting-row">
+                            <span>
+                                <strong>Catat kunjungan tamu</strong>
+                                <small id="logSettingStatus">Memuat pengaturan...</small>
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                id="logSetting"
+                                class="setting-switch"
+                                role="switch"
+                                disabled
+                            >
+                        </label>
+
+                        <p id="logSettingMessage" class="setting-message" role="status"></p>
+
+                        <button type="button" id="clearLogButton" class="card-delete-button log-clear">Hapus semua log</button>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
                     SETTINGS PAGE
                 ================================== -->
                 <section
@@ -648,6 +764,49 @@
                     class="dashboard-section"
                     hidden
                 >
+
+                    <div class="content-card" data-super-only hidden>
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Halaman Undangan</h2>
+                                <p>Halaman yang dimatikan hilang dari CD, dan link langsungnya menuju halaman 1.</p>
+                            </div>
+                        </div>
+
+                        <label class="setting-row">
+                            <span>
+                                <strong>Halaman 2</strong>
+                                <small id="page2SettingStatus">Memuat pengaturan...</small>
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                id="page2Setting"
+                                class="setting-switch"
+                                role="switch"
+                                disabled
+                            >
+                        </label>
+
+                        <label class="setting-row">
+                            <span>
+                                <strong>Halaman 3</strong>
+                                <small id="page3SettingStatus">Memuat pengaturan...</small>
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                id="page3Setting"
+                                class="setting-switch"
+                                role="switch"
+                                disabled
+                            >
+                        </label>
+
+                        <p id="pagesMessage" class="setting-message" role="status"></p>
+
+                    </div>
 
                     <div class="content-card">
 
@@ -673,7 +832,7 @@
                             >
                         </label>
 
-                        <p id="settingsMessage" role="status"></p>
+                        <p id="settingsMessage" class="setting-message" role="status"></p>
 
                         <a
                             href="../index.html?gulungan=1"
@@ -683,6 +842,39 @@
                         >
                             Lihat pratinjau gulungan ↗
                         </a>
+
+                    </div>
+
+                    <div class="content-card" data-super-only hidden>
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Akun Admin</h2>
+                                <p>Admin biasa bisa mengelola tamu, album, wishlist, ucapan, dan gulungan.</p>
+                            </div>
+                        </div>
+
+                        <div id="adminList" class="admin-list"></div>
+
+                        <form id="adminForm" class="admin-form">
+                            <label>
+                                Nama admin
+                                <input type="text" id="adminName" maxlength="60" placeholder="Contoh: Mariam" autocomplete="off" required>
+                            </label>
+
+                            <label>
+                                User UID
+                                <input type="text" id="adminUid" maxlength="128" placeholder="Salin dari Firebase Authentication" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                            </label>
+
+                            <button type="submit" id="addAdminButton">Tambah Admin</button>
+                        </form>
+
+                        <p id="adminMessage" class="setting-message" role="status"></p>
+
+                        <p class="setting-help">
+                            Buat dulu akunnya di Firebase Console: Authentication → Users → Add user, lalu salin User UID-nya ke sini.
+                        </p>
 
                     </div>
 

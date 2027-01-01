@@ -91,6 +91,7 @@
     let photoWidth = 0;
     let photoTop = 0;
     let photoHeight = 0;
+    let customPhoto = false;
 
     // Where the faces are on the screen for "cover" and "contain"
     function locateFaces() {
@@ -113,7 +114,9 @@
         photoTop = top;
         photoHeight = imageHeight;
 
-        faces = FACES.map(function (face) {
+        // In a photo chosen by the super admin the faces are elsewhere
+        customPhoto = photo.classList.contains("is-custom");
+        faces = (customPhoto ? [] : FACES).map(function (face) {
             return {
                 x: left + face.x * imageWidth,
                 y: top + face.y * imageHeight,
@@ -315,7 +318,8 @@
             x = random(0.02, 0.98) * width;
             y = random(0.14, 0.94) * height;
 
-            const free = clearOfFaces(x, y) === 1 && BODIES.every(function (part) {
+            // Unknown photo: stay low, near the feet and the ground
+            const free = customPhoto ? y > height * 0.68 : clearOfFaces(x, y) === 1 && BODIES.every(function (part) {
                 return Math.hypot(
                     x - photoLeft - part.x * photoWidth,
                     y - photoTop - part.y * photoHeight
@@ -421,8 +425,9 @@
         const wide = width > height;
         const x = wide
             ? (photoLeft + photoWidth + width) / 2
-            : photoLeft + photoWidth * 0.515;
-        const top = wide ? height * 0.24 : photoTop + photoHeight * 0.155;
+            : customPhoto ? width * 0.84 : photoLeft + photoWidth * 0.515;
+        const top = wide ? height * 0.24
+            : customPhoto ? height * 0.2 : photoTop + photoHeight * 0.155;
         const radius = wide ? Math.min(width * 0.045, 58) : photoWidth * 0.05;
         const ease = 1 - Math.pow(1 - amount, 3);
         const size = radius * 300 / 64;

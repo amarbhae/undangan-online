@@ -202,6 +202,7 @@ if (form) {
                 createdAt: serverTimestamp()
             });
 
+            window.noteGreeting?.(name);
             form.reset();
 
             // Mark this browser after a successful submission
