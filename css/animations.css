@@ -649,6 +649,58 @@ body.undangan-kedua {
     color: var(--ink-soft);
 }
 
+/* Page 2: the whole greeting fits on the first screen, above the
+   arrow and the menu. Letters and spaces follow the height of the
+   screen (svh: with the address bar visible).
+   Older browsers without svh keep the sizes above. */
+@supports (height: 1svh) {
+    .undangan-kedua .hero {
+        --space: clamp(4px, 1.5svh, 16px);
+        padding: clamp(18px, 4svh, 70px) 20px 122px;
+    }
+
+    .undangan-kedua .hero > * { margin: 0; }
+
+    .undangan-kedua .hero .shalawat {
+        font-size: clamp(20px, 3.7svh, 27px);
+        line-height: 1.7;
+    }
+
+    .undangan-kedua .hero .subtitle { margin-top: var(--space); }
+
+    .undangan-kedua .hero .hero-nama { margin-top: calc(var(--space) * 0.8); }
+
+    .undangan-kedua .hero .hero-nama #heroGroom,
+    .undangan-kedua .hero .hero-nama #heroBride {
+        font-size: clamp(36px, min(15vw, 8.1svh), 66px);
+    }
+
+    .undangan-kedua .hero .hero-nama .hero-ampersand {
+        font-size: clamp(22px, 4.6svh, 36px);
+    }
+
+    .undangan-kedua .hero .date {
+        margin-top: var(--space);
+        font-size: clamp(16px, 2.8svh, 20px);
+    }
+
+    /* Extra space between the names and the greeting */
+    .undangan-kedua .hero .date + .subtitle { margin-top: calc(var(--space) * 2.4); }
+
+    .undangan-kedua .hero h4 {
+        margin-top: calc(var(--space) * 0.6);
+        font-size: clamp(16px, min(5.3vw, 3.1svh), 23px);
+        line-height: 1.4;
+    }
+
+    .undangan-kedua .hero > p:last-of-type {
+        max-width: 38ch;
+        margin-top: calc(var(--space) * 0.6);
+        font-size: clamp(15px, 2.6svh, 19px);
+        line-height: 1.5;
+    }
+}
+
 .scroll-hint {
     top: auto;
     right: auto;
@@ -660,6 +712,15 @@ body.undangan-kedua {
     background: var(--card);
     border-color: var(--line);
     z-index: 20;
+}
+
+/* Small and just above the menu, so it never covers the text */
+.undangan-kedua .scroll-hint {
+    bottom: 84px;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    font-size: 17px;
 }
 
 /* Corner leaves and roses, only on the calmer sections.
