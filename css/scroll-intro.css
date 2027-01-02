@@ -322,7 +322,10 @@
 }
 
 .intro-content h2 { margin-bottom: 8px; font-size: 27px; }
-.intro-content h1 { font-size: clamp(27px, 8.6vw, 40px); }
+.intro-content h1 { font-size: clamp(23px, 7.6vw, 40px); }
+
+/* The title always breaks in the same place: two balanced lines */
+.intro-content h1 span { display: block; white-space: nowrap; }
 .intro-content p { margin: 0 auto 12px; }
 
 /* Opening blossom */
