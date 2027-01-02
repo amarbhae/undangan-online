@@ -3,7 +3,8 @@
    Notes which invitation opened which page, and the main
    actions: sending a greeting, opening the map, saving the
    date, copying an account number, and opening the QRIS,
-   so the couple can return the kindness. Stored are the name
+   so the couple can return the kindness. Also noted is who
+   opens the developer tools of the browser. Stored are the name
    from the invitation link, the action, the page, the time,
    and the kind of device (brand, type, system, browser), to
    find out on which phones a problem happens. Never stored:
@@ -197,6 +198,9 @@
         });
     }
 
+    // Being sent right now, so a quick second press is not noted twice
+    const sending = new Set();
+
     // The Firestore rules only accept the actions used in this file
     async function noteActivity(action, typedName) {
         const settings = await window.invitationSettings;
@@ -214,7 +218,10 @@
         ).slice(0, 60);
         const key = `${action}|${page}|${name}`;
 
+        if (sending.has(key)) return;
         if (Date.now() - (readVisits()[key] || 0) < QUIET_TIME) return;
+
+        sending.add(key);
 
         const fields = {
             name: { stringValue: name },
@@ -241,6 +248,8 @@
             if (response.ok) saveVisit(key);
         } catch (error) {
             // The log must never disturb the invitation
+        } finally {
+            sending.delete(key);
         }
     }
 
@@ -269,6 +278,54 @@
             noteActivity("Membuka QRIS");
         } else if (event.target.closest(".qris-download-button")) {
             noteActivity("Mengunduh QRIS");
+        }
+    });
+
+    // The browser does not tell that its developer tools are open. What can
+    // be seen are the keys, and a right click after which the page suddenly
+    // gets smaller while the window stays the same ("Inspect").
+    const CODE_VIEW = "Membuka pemeriksa kode (F12)";
+    let menuView = null;
+
+    document.addEventListener("keydown", function (event) {
+        const isMac = /Macintosh/.test(navigator.userAgent);
+        const withTools = isMac
+            ? event.metaKey && event.altKey
+            : event.ctrlKey && event.shiftKey;
+        const withSource = isMac ? withTools : event.ctrlKey && !event.shiftKey && !event.altKey;
+
+        if (
+            event.key === "F12" ||
+            (withTools && ["KeyI", "KeyJ", "KeyC", "KeyK"].includes(event.code))
+        ) {
+            noteActivity(CODE_VIEW);
+        } else if (withSource && event.code === "KeyU") {
+            noteActivity("Melihat sumber halaman");
+        }
+    }, true);
+
+    document.addEventListener("contextmenu", function () {
+        if (!window.matchMedia("(pointer: fine)").matches) return;
+
+        menuView = {
+            time: Date.now(),
+            inner: [window.innerWidth, window.innerHeight],
+            outer: `${window.outerWidth} ${window.outerHeight} ${window.devicePixelRatio}`
+        };
+    }, true);
+
+    window.addEventListener("resize", function () {
+        if (!menuView || Date.now() - menuView.time > 15000) return;
+
+        // Zooming or resizing the window is something else
+        const isSameWindow = menuView.outer ===
+            `${window.outerWidth} ${window.outerHeight} ${window.devicePixelRatio}`;
+        const isSmaller = menuView.inner[0] - window.innerWidth > 120 ||
+            menuView.inner[1] - window.innerHeight > 120;
+
+        if (isSameWindow && isSmaller) {
+            menuView = null;
+            noteActivity(CODE_VIEW);
         }
     });
 

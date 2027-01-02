@@ -2881,6 +2881,7 @@ function getVisibleGuests() {
                 entry.role === logFilter.value ||
                 entry.action === logFilter.value ||
                 (logFilter.value === "nama" && entry.action.startsWith("Mengubah nama ucapan")) ||
+                (logFilter.value === "kode" && /pemeriksa kode|sumber halaman/.test(entry.action)) ||
                 (logFilter.value === "kado" && GIFT_ACTIONS.includes(entry.action))
             ) &&
             `${entry.name} ${entry.action} ${entry.device || ""}`.toLowerCase().includes(search)
