@@ -2698,14 +2698,29 @@ function getVisibleGuests() {
 
     // Resolves to true when the action has been noted
     async function noteAdminAction(action) {
+        const entry = {
+            name: accountName.slice(0, 60),
+            role: "admin",
+            action: action.slice(0, 200),
+            page: "Halaman admin",
+            createdAt: serverTimestamp()
+        };
+
+        // One admin account is used on several phones, so the phone shows
+        // who it was. Not for the super admin, who reads the log.
+        const isSuperAdmin = currentRole === "super";
+
         try {
-            await addDoc(logRef, {
-                name: accountName.slice(0, 60),
-                role: "admin",
-                action: action.slice(0, 200),
-                page: "Halaman admin",
-                createdAt: serverTimestamp()
-            });
+            const device = isSuperAdmin ? "" : ((await window.adminDevice) || "").slice(0, 120);
+
+            try {
+                await addDoc(logRef, device ? { ...entry, device } : entry);
+            } catch (error) {
+                // Older Firestore rules refuse the device: note the rest
+                if (!device || error.code !== "permission-denied") throw error;
+
+                await addDoc(logRef, entry);
+            }
 
             return true;
         } catch (error) {

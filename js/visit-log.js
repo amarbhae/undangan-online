@@ -166,6 +166,12 @@
         return "";
     });
 
+    // The admin page only needs the device; admin.js writes its own log
+    if (/\/admin\//.test(path)) {
+        window.adminDevice = device;
+        return;
+    }
+
     function sendEntry(fields) {
         const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (part) {
             return part.toString(16).padStart(2, "0");
@@ -216,7 +222,9 @@
             action: { stringValue: action },
             page: { stringValue: page }
         };
-        const deviceName = (await device).slice(0, 120);
+        // The super admin reads the log, so the own phone is not noted
+        const isSuperAdmin = /Super Admin\)?$/.test(adminName || "");
+        const deviceName = isSuperAdmin ? "" : (await device).slice(0, 120);
 
         try {
             let response = await sendEntry(
