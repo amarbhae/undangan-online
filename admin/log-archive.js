@@ -6,6 +6,7 @@
 ===================================================== */
 
 const RENAME = /^Mengubah nama (.+) \(tamu[^)]*\) menjadi (.+)$/;
+const SENT = /^Mengirim undangan ke (.+) \(tamu ?([^)]*)\)$/;
 
 function toDayText(time) {
     return [time.getFullYear(), time.getMonth() + 1, time.getDate()]
@@ -29,6 +30,19 @@ export function findRenames(entries) {
         .map(entry => entry.action.match(RENAME).slice(1));
 }
 
+// Guests who got an invitation: [name, label of the owner]
+export function findSent(entries) {
+    const sent = new Map();
+
+    entries.forEach(entry => {
+        const match = entry.page === "Halaman admin" && entry.action.match(SENT);
+
+        if (match) sent.set(match[0], match.slice(1));
+    });
+
+    return [...sent.values()];
+}
+
 // Entries of the log become one document
 export function packEntries(entries) {
     const counts = new Map();
@@ -48,7 +62,8 @@ export function packEntries(entries) {
     return {
         data: JSON.stringify({
             counts: [...counts].map(([key, count]) => [...JSON.parse(key), count]),
-            renames: findRenames(entries)
+            renames: findRenames(entries),
+            sent: findSent(entries)
         })
     };
 }
@@ -57,6 +72,7 @@ export function packEntries(entries) {
 export function unpackEntries(documents) {
     const entries = [];
     const renames = [];
+    const sent = [];
 
     documents.forEach(({ data }) => {
         const pack = JSON.parse(data);
@@ -71,7 +87,8 @@ export function unpackEntries(documents) {
             });
         });
         renames.push(...pack.renames);
+        sent.push(...(pack.sent || []));
     });
 
-    return { entries, renames };
+    return { entries, renames, sent };
 }

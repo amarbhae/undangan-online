@@ -1,8 +1,9 @@
 /* =====================================================
    OPENED INVITATIONS
    For every owner (Amar, Mariam, Mamah): how many guests
-   have opened their link and how many have not. A tap on a
-   number shows the names.
+   have opened their link and how many have not. Guests who
+   got an invitation and were removed from the list later
+   still count. A tap on a number shows the names.
 ===================================================== */
 
 const tidy = name => (name || "").trim().replace(/\s+/g, " ").slice(0, 60).toLowerCase();
@@ -35,6 +36,36 @@ function findVisitors(entries, renames) {
     return visitors;
 }
 
+// Guests from the log who are no longer in the guest list
+function findRemoved(guests, sent, renames, owners) {
+    const newNames = new Map(renames.map(([oldName, newName]) => [tidy(oldName), newName]));
+    const known = new Set(guests.map(guest => tidy(guest.name)));
+    const removed = [];
+
+    sent.forEach(([sentName, label]) => {
+        const passed = new Set();
+        let name = sentName;
+
+        // The name may have been changed after sending, also several times
+        while (!known.has(tidy(name)) && newNames.has(tidy(name)) && !passed.has(tidy(name))) {
+            passed.add(tidy(name));
+            name = newNames.get(tidy(name));
+        }
+
+        if (known.has(tidy(name))) return;
+
+        known.add(tidy(name));
+        removed.push({
+            name,
+            owner: Object.keys(owners).find(key => owners[key] === label) || "",
+            sent: true,
+            isRemoved: true
+        });
+    });
+
+    return removed;
+}
+
 // onName: called with the name in the log after a tap on a guest
 export function createOpenedList(area, owners, onName) {
     let groups = [];
@@ -48,7 +79,11 @@ export function createOpenedList(area, owners, onName) {
 
             if (isOpened) {
                 item.addEventListener("click", () => onName(visitor));
-            } else if (!guest.sent) {
+            }
+
+            if (guest.isRemoved) {
+                item.append(create("small", "", "dihapus dari daftar"));
+            } else if (!isOpened && !guest.sent) {
                 item.append(create("small", "", "belum dikirim"));
             }
 
@@ -98,9 +133,10 @@ export function createOpenedList(area, owners, onName) {
     }
 
     return {
-        show(guests, entries, renames) {
+        show(guests, entries, { renames, sent }) {
             const visitors = findVisitors(entries, renames);
-            const results = guests.map(guest => ({
+            const everyone = [...guests, ...findRemoved(guests, sent, renames, owners)];
+            const results = everyone.map(guest => ({
                 guest, visitor: visitors.get(tidy(guest.name))
             })).sort((one, two) =>
                 Number(Boolean(two.guest.sent)) - Number(Boolean(one.guest.sent)) ||

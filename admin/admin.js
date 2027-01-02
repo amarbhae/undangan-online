@@ -2895,14 +2895,14 @@ function getVisibleGuests() {
     }
 
     function renderLogStats() {
-        const archive = logArchive || { entries: [], renames: [] };
+        const archive = logArchive || { entries: [], renames: [], sent: [] };
         const all = [...logEntries, ...archive.entries];
 
         logStats?.show(filterLog(all));
-        logOpened?.show(allGuests, all, [
-            ...archive.renames,
-            ...(logArchiver?.findRenames(logEntries) || [])
-        ]);
+        logOpened?.show(allGuests, all, {
+            renames: [...archive.renames, ...logArchiver.findRenames(logEntries)],
+            sent: [...archive.sent, ...logArchiver.findSent(logEntries)]
+        });
     }
 
     async function loadLogArchive() {
