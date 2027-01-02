@@ -119,7 +119,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     // =====================================
 
     function createInvitationLink(name) {
-        return INVITATION_BASE_URL + "?to=" + encodeURIComponent(name);
+        // "+" instead of "%20": when a link is decoded on its way, a space
+        // would cut it off and only the first word of the name would be left
+        return INVITATION_BASE_URL + "?to=" +
+            encodeURIComponent(name).replace(/%20/g, "+");
     }
 
     // Invitation owners: value stored in Firestore and its label
