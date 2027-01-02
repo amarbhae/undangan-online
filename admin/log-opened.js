@@ -129,6 +129,7 @@ export function createOpenedList(area, owners, onName) {
     }
 
     function render() {
+        area.parentElement.hidden = !groups.length;
         area.replaceChildren(...groups.map(createRow));
     }
 

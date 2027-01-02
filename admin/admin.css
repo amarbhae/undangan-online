@@ -2481,9 +2481,6 @@ button.profile-avatar:focus-visible,
 .legend-item small { color: #756880; font-size: 13px; text-align: right; }
 
 /* Guests who opened their link, for each owner */
-.opened { margin-top: 26px; padding-top: 20px; border-top: 1px solid #eadff1; }
-.opened h3 { margin: 0 0 4px; color: #5f4380; font-size: 18px; }
-.opened > p { margin: 0 0 8px; color: #756880; font-size: 14px; }
 .opened-row { padding: 10px 0; }
 
 .opened-head {

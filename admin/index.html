@@ -870,6 +870,20 @@
                 ================================== -->
                 <section id="logSection" class="dashboard-section" hidden>
 
+                    <!-- Filled by log-opened.js -->
+                    <div class="content-card" id="logOpened" hidden>
+
+                        <div class="section-heading">
+                            <div>
+                                <h2>Tamu yang Sudah Membuka Link</h2>
+                                <p>Ketuk angkanya untuk melihat nama tamunya. Tamu yang sudah dikirimi lalu dihapus dari daftar tetap dihitung.</p>
+                            </div>
+                        </div>
+
+                        <div id="statsOpened"></div>
+
+                    </div>
+
                     <!-- Charts, filled by log-stats.js -->
                     <div class="content-card" id="logStats" hidden>
 
@@ -891,13 +905,6 @@
                                 <div id="statsRing" class="ring"></div>
                                 <div id="statsLegend" class="ring-legend" role="group" aria-label="Aktivitas menurut jenis"></div>
                             </div>
-                        </div>
-
-                        <!-- Filled by log-opened.js -->
-                        <div class="opened">
-                            <h3>Tamu yang Sudah Membuka Link</h3>
-                            <p>Ketuk angkanya untuk melihat nama tamunya. Tamu yang sudah dikirimi lalu dihapus dari daftar tetap dihitung.</p>
-                            <div id="statsOpened"></div>
                         </div>
 
                     </div>
