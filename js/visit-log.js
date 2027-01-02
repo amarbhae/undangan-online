@@ -244,7 +244,15 @@
         }
     }
 
-    noteActivity("Membuka halaman");
+    // Page 3 stays locked until a greeting has been sent. Only looking at
+    // the form does not count: it is noted when the page really opens.
+    if (document.body.classList.contains("menunggu-validasi")) {
+        document.addEventListener("mulaiMusikHalamanTiga", function () {
+            noteActivity("Membuka halaman");
+        }, { once: true });
+    } else {
+        noteActivity("Membuka halaman");
+    }
 
     document.addEventListener("click", function (event) {
         if (event.target.closest(".maps-card, .maps-button")) {
