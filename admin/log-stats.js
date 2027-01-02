@@ -71,13 +71,17 @@ function describePeriod(start, unit) {
     return `${shortDate.format(start)} sampai ${shortDate.format(last)}`;
 }
 
+// An entry from the archive stands for several
+const countOf = entry => entry.count || 1;
+const addUp = list => list.reduce((total, entry) => total + countOf(entry), 0);
+
 function countCategories(entries) {
     const counts = new Map(CATEGORIES.map(({ name }) => [name, 0]));
 
     entries.forEach(entry => {
         const name = getCategory(entry);
 
-        counts.set(name, counts.get(name) + 1);
+        counts.set(name, counts.get(name) + countOf(entry));
     });
 
     return counts;
@@ -126,7 +130,7 @@ export function createLogStats(parts, onChange) {
         for (let start = getStart(first, unit); start <= last; start = getNext(start, unit)) {
             const group = groups.get(start.getTime()) || [];
 
-            bars.push({ start, total: group.length, counts: countCategories(group) });
+            bars.push({ start, total: addUp(group), counts: countCategories(group) });
         }
 
         return bars.slice(-MAX_BARS);
@@ -197,6 +201,7 @@ export function createLogStats(parts, onChange) {
     function renderRing() {
         const shown = entries.filter(entry => matches(entry, "category"));
         const counts = countCategories(shown);
+        const total = addUp(shown);
         const ring = document.createElementNS(SVG, "svg");
         const used = CATEGORIES.filter(({ name }) => counts.get(name));
         const toggle = name => choose("category", focus.category === name ? null : name);
@@ -206,7 +211,7 @@ export function createLogStats(parts, onChange) {
         ring.setAttribute("aria-hidden", "true");
 
         used.forEach(({ name, color }) => {
-            const share = counts.get(name) / shown.length * 100;
+            const share = counts.get(name) / total * 100;
             const arc = document.createElementNS(SVG, "circle");
             const title = document.createElementNS(SVG, "title");
             const length = used.length > 1 ? Math.max(share - RING_GAP, 0.6) : 100;
@@ -229,7 +234,7 @@ export function createLogStats(parts, onChange) {
 
         middle.append(
             create("strong", "", number.format(
-                focus.category ? counts.get(focus.category) : shown.length
+                focus.category ? counts.get(focus.category) : total
             )),
             create("span", "", focus.category || "aktivitas")
         );
@@ -240,7 +245,7 @@ export function createLogStats(parts, onChange) {
             const button = create("button", "legend-item");
             const dot = create("i");
             const count = counts.get(name);
-            const share = shown.length ? Math.round(count / shown.length * 100) : 0;
+            const share = total ? Math.round(count / total * 100) : 0;
 
             dot.style.background = color;
             button.append(
@@ -281,7 +286,13 @@ export function createLogStats(parts, onChange) {
             return;
         }
 
-        const count = entries.filter(entry => matches(entry)).length;
+        const count = entries.filter(entry => !entry.isArchived && matches(entry)).length;
+
+        if (!count) {
+            parts.choices.append(create("span", "", "Rincian catatannya sudah dihapus, tinggal jumlahnya."));
+            return;
+        }
+
         const go = create("button", "focus-go", `Lihat ${number.format(count)} catatan ↓`);
 
         go.addEventListener("click", () => parts.log.scrollIntoView({
@@ -322,6 +333,7 @@ export function createLogStats(parts, onChange) {
     return {
         matches: entry => matches(entry),
         describe: () => [focus.period?.label, focus.category, focus.name].filter(Boolean),
+        showName: name => choose("name", name),
         chooseName: name => choose("name", focus.name === name ? null : name),
         show(list) {
             entries = list;

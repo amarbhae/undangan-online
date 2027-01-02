@@ -2480,6 +2480,73 @@ button.profile-avatar:focus-visible,
 .legend-item i { width: 12px; height: 12px; border-radius: 4px; }
 .legend-item small { color: #756880; font-size: 13px; text-align: right; }
 
+/* Guests who opened their link, for each owner */
+.opened { margin-top: 26px; padding-top: 20px; border-top: 1px solid #eadff1; }
+.opened h3 { margin: 0 0 4px; color: #5f4380; font-size: 18px; }
+.opened > p { margin: 0 0 8px; color: #756880; font-size: 14px; }
+.opened-row { padding: 10px 0; }
+
+.opened-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.opened-head strong { flex: 1; min-width: 0; color: #4c3468; font-size: 15px; }
+
+.opened-head button {
+    min-height: 38px;
+    margin: 0;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: #f3eff6;
+    color: #5c5166;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.opened-head .is-opened { background: #e3f4ea; color: #1f6b49; }
+.opened-head button[aria-expanded="true"] { border-color: currentColor; }
+
+.opened-bar {
+    overflow: hidden;
+    height: 9px;
+    margin-top: 7px;
+    border-radius: 5px;
+    background: #e6dfeb;
+}
+
+.opened-bar i { display: block; height: 100%; background: #2f9468; }
+
+.opened-names {
+    display: flex;
+    overflow-y: auto;
+    flex-wrap: wrap;
+    gap: 7px;
+    max-height: 260px;
+    margin-top: 10px;
+}
+
+.opened-name {
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid #ddd0e6;
+    border-radius: 16px;
+    background: #fff;
+    color: #4f4359;
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+button.opened-name { color: #5f4380; cursor: pointer; }
+.opened-name small { margin-left: 6px; color: #8a5a00; font-size: 12px; }
+
+.opened-head button:focus-visible,
+button.opened-name:focus-visible,
 .chart-bar:focus-visible,
 .legend-item:focus-visible,
 .log-pages button:focus-visible,

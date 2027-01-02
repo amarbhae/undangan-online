@@ -876,7 +876,7 @@
                         <div class="section-heading">
                             <div>
                                 <h2>Statistik Aktivitas</h2>
-                                <p>Dihitung dari semua log yang tercatat.</p>
+                                <p>Dihitung dari semua log, termasuk yang sudah dihapus.</p>
                             </div>
 
                             <div id="statsUnits" class="stats-units" role="group" aria-label="Kelompokkan per"></div>
@@ -891,6 +891,13 @@
                                 <div id="statsRing" class="ring"></div>
                                 <div id="statsLegend" class="ring-legend" role="group" aria-label="Aktivitas menurut jenis"></div>
                             </div>
+                        </div>
+
+                        <!-- Filled by log-opened.js -->
+                        <div class="opened">
+                            <h3>Tamu yang Sudah Membuka Link</h3>
+                            <p>Ketuk angkanya untuk melihat nama tamunya.</p>
+                            <div id="statsOpened"></div>
                         </div>
 
                     </div>

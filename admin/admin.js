@@ -416,6 +416,7 @@ function getVisibleGuests() {
 
             updateStatistics();
             setActiveView(activeView);
+            if (logOpened) renderLogStats();
 
         } catch (error) {
             console.error("Gagal memuat daftar tamu:", error);
@@ -2666,7 +2667,13 @@ function getVisibleGuests() {
     let logRecords = [];
     let logEntries = [];
     let logPage = 1;
+    let logArchiver = null;
     let logStats = null;
+    let logOpened = null;
+
+    // Numbers of entries that have been cleared; null: not read yet
+    const logArchiveRef = collection(db, "arsip_statistik");
+    let logArchive = null;
     let accountName = "Admin";
 
     function rememberAccountName(name) {
@@ -2883,8 +2890,32 @@ function getVisibleGuests() {
     // Changes of the search, the filter, or the charts start at page 1
     function showLogFromStart() {
         logPage = 1;
-        logStats?.show(filterLog(logEntries));
+        renderLogStats();
         renderLog();
+    }
+
+    function renderLogStats() {
+        const archive = logArchive || { entries: [], renames: [] };
+        const all = [...logEntries, ...archive.entries];
+
+        logStats?.show(filterLog(all));
+        logOpened?.show(allGuests, all, [
+            ...archive.renames,
+            ...(logArchiver?.findRenames(logEntries) || [])
+        ]);
+    }
+
+    async function loadLogArchive() {
+        if (logArchive) return;
+
+        try {
+            const snapshot = await getDocs(logArchiveRef);
+
+            logArchive = logArchiver.unpackEntries(snapshot.docs.map(item => item.data()));
+        } catch (error) {
+            // Older Firestore rules: the statistics only count the log
+            console.warn("The saved statistics could not be loaded:", error);
+        }
     }
 
     function getShownLog() {
@@ -2969,6 +3000,12 @@ function getVisibleGuests() {
         }
     }
 
+    function toLogRecord(item) {
+        const { createdAt, ...record } = item.data();
+
+        return { ...record, id: item.id, time: createdAt?.toDate?.().getTime() };
+    }
+
     // Reads from the newest entry back to "since", or everything
     async function readLogRecords(since) {
         const records = [];
@@ -2984,11 +3021,7 @@ function getVisibleGuests() {
                 limit(LOG_READ)
             ));
 
-            records.push(...snapshot.docs.map(item => {
-                const { createdAt, ...record } = item.data();
-
-                return { ...record, id: item.id, time: createdAt?.toDate?.().getTime() };
-            }));
+            records.push(...snapshot.docs.map(toLogRecord));
             last = snapshot.docs[snapshot.docs.length - 1];
 
             if (snapshot.docs.length < LOG_READ) return records;
@@ -3001,7 +3034,13 @@ function getVisibleGuests() {
         if (logStats) return;
 
         try {
-            const { createLogStats } = await import("./log-stats.js");
+            const [{ createLogStats }, { createOpenedList }, archiver] = await Promise.all([
+                import("./log-stats.js"),
+                import("./log-opened.js"),
+                import("./log-archive.js")
+            ]);
+
+            logArchiver = archiver;
 
             logStats = logStats || createLogStats({
                 card: document.getElementById("logStats"),
@@ -3011,12 +3050,21 @@ function getVisibleGuests() {
                 legend: document.getElementById("statsLegend"),
                 choices: document.getElementById("statsChoices"),
                 log: document.getElementById("logCard"),
-                keepOpen: () => logEntries.length > 0
+                keepOpen: () => logEntries.length + (logArchive?.entries.length || 0) > 0
             }, () => {
                 logPage = 1;
                 renderLog();
                 logList.scrollTop = 0;
             });
+
+            logOpened = logOpened || createOpenedList(
+                document.getElementById("statsOpened"),
+                OWNERS,
+                name => {
+                    logStats.showName(name);
+                    document.getElementById("logStats").scrollIntoView({ behavior: "smooth" });
+                }
+            );
         } catch (error) {
             // The log works without the charts
             console.warn("The statistics could not be loaded:", error);
@@ -3045,17 +3093,22 @@ function getVisibleGuests() {
                 records = [...fresh, ...records.filter(record => !known.has(record.id))];
 
                 // Cleared in the meantime on another device
-                if (count < records.filter(record => record.time).length) records = await readLogRecords();
+                if (count < records.filter(record => record.time).length) {
+                    logArchive = null;
+                    records = await readLogRecords();
+                }
             } else {
                 records = await readLogRecords();
             }
+
+            if (logStats) await loadLogArchive();
 
             // Logged out while loading
             if (currentRole !== "super") return false;
 
             logRecords = records;
             logEntries = records.map(readLogEntry);
-            logStats?.show(filterLog(logEntries));
+            renderLogStats();
             renderLog();
 
             return true;
@@ -3086,7 +3139,9 @@ function getVisibleGuests() {
         logDate.hidden = true;
         logDate.value = "";
         logPages.hidden = true;
+        logArchive = null;
         logStats?.reset();
+        logOpened?.reset();
     }
 
 
@@ -3215,16 +3270,27 @@ function getVisibleGuests() {
 
     logSearch.addEventListener("input", showLogFromStart);
     logFilter.addEventListener("change", showLogFromStart);
-    refreshLogButton.addEventListener("click", () => loadLog());
+    refreshLogButton.addEventListener("click", async () => {
+        // Another admin may have added guests
+        await Promise.all([loadGuests(), loadLog()]);
+    });
 
     clearLogButton.addEventListener("click", async () => {
-        if (!confirm("Hapus semua log aktivitas? Ini tidak bisa dibatalkan.")) return;
+        if (!confirm(
+            "Hapus semua log aktivitas? Rincian catatannya tidak bisa dikembalikan. " +
+            "Angka di statistik tetap disimpan."
+        )) return;
+
+        let message = "Semua log sudah dihapus. Angka statistik tetap ada.";
 
         clearLogButton.disabled = true;
         logMessage.textContent = "Menghapus...";
 
         try {
-            // A batch holds at most 500 changes
+            const { packEntries } = await import("./log-archive.js");
+
+            // A batch holds at most 500 changes. The numbers are saved in
+            // the same batch, so nothing is lost or counted twice.
             for (;;) {
                 const snapshot = await getDocs(query(logRef, limit(400)));
 
@@ -3232,18 +3298,25 @@ function getVisibleGuests() {
 
                 const batch = writeBatch(db);
 
+                batch.set(doc(logArchiveRef), packEntries(
+                    snapshot.docs.map(item => readLogEntry(toLogRecord(item)))
+                ));
                 snapshot.docs.forEach(item => {
                     batch.delete(doc(db, "log_aktivitas", item.id));
                 });
                 await batch.commit();
             }
-
-            clearLogView();
-            renderLog();
-            logMessage.textContent = "Semua log sudah dihapus.";
         } catch (error) {
             console.error("Failed to clear the log:", error);
-            logMessage.textContent = "Belum semua log terhapus. Coba lagi.";
+            message = error.code === "permission-denied"
+                ? "Log belum dihapus. Pasang dulu aturan Firestore yang baru, supaya statistik ikut tersimpan."
+                : "Belum semua log terhapus. Coba lagi.";
+        }
+
+        try {
+            clearLogView();
+            await loadLog();
+            logMessage.textContent = message;
         } finally {
             clearLogButton.disabled = false;
         }
