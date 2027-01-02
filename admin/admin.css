@@ -1894,6 +1894,19 @@ select.wishlist-status.completed { color: #146039; }
 .wishlist-card .wishlist-edit-message:empty { display: none; }
 
 
+/* ---------- Sent and unsent invitations, above the search ---------- */
+
+.sent-summary {
+    margin: 0 0 10px;
+    color: #756880;
+    font-size: 14px;
+}
+
+.sent-summary:empty { display: none; }
+.sent-summary .is-sent { color: #1f6f47; }
+.sent-summary .is-unsent { color: #8a5a00; }
+
+
 /* ---------- Profile icon and account page ---------- */
 
 .profile {

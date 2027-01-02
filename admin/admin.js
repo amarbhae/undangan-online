@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const guestList = document.getElementById("guestList");
     const guestSearch = document.getElementById("guestSearch");
+    const sentSummary = document.getElementById("sentSummary");
 
     const totalGuests = document.getElementById("totalGuests");
     const amarGuests = document.getElementById("amarGuests");
@@ -397,6 +398,7 @@ function getVisibleGuests() {
 
     async function loadGuests() {
         guestList.innerHTML = "<p>Memuat daftar tamu...</p>";
+        sentSummary.replaceChildren();
 
         try {
             const q = query(
@@ -422,8 +424,28 @@ function getVisibleGuests() {
         }
     }
 
+    // Counts the whole opened list, also while a name is being searched
+    function renderSentSummary() {
+        const guests = OWNERS[activeView]
+            ? allGuests.filter(guest => guest.owner === activeView)
+            : allGuests;
+        const sent = guests.filter(guest => guest.sent).length;
+
+        sentSummary.replaceChildren();
+
+        if (!guests.length) return;
+
+        sentSummary.append(
+            createText("span", `Terkirim ${sent}`, "is-sent"),
+            " · ",
+            createText("span", `Belum ${guests.length - sent}`, "is-unsent")
+        );
+    }
+
     function renderGuestList() {
         const guests = getVisibleGuests();
+
+        renderSentSummary();
 
         guestList.innerHTML = "";
 
@@ -3413,6 +3435,7 @@ function getVisibleGuests() {
             document.querySelector('.sidebar-link[data-menu="guest"]').click();
 
             allGuests = [];
+            sentSummary.replaceChildren();
             resetTotals();
             albumPhotos = [];
             wishlistItems = [];
