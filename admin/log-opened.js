@@ -6,7 +6,7 @@
    still count. A tap on a number shows the names.
 ===================================================== */
 
-const tidy = name => (name || "").trim().replace(/\s+/g, " ").slice(0, 60).toLowerCase();
+import { tidy } from "./log-archive.js";
 
 function create(tag, className, text) {
     const element = document.createElement(tag);
@@ -66,20 +66,35 @@ function findRemoved(guests, sent, renames, owners) {
     return removed;
 }
 
-// onName: called with the name in the log after a tap on a guest
+// All names a guest has had, as they are compared
+function findNames(name, renames) {
+    const names = new Set([tidy(name)]);
+
+    // A set also visits what is added while it is being read
+    names.forEach(known => {
+        renames.forEach(([oldName, newName]) => {
+            if (tidy(newName) === known) names.add(tidy(oldName));
+        });
+    });
+
+    return names;
+}
+
+// onName: called with the name of a guest and all names in the log
 export function createOpenedList(area, owners, onName) {
     let groups = [];
     let chosen = "";
+    let changes = [];
 
     function createNames(guests, isOpened) {
         const list = create("div", "opened-names");
 
-        guests.forEach(({ guest, visitor }) => {
-            const item = create(isOpened ? "button" : "span", "opened-name", guest.name);
+        guests.forEach(({ guest }) => {
+            const item = create("button", "opened-name", guest.name);
 
-            if (isOpened) {
-                item.addEventListener("click", () => onName(visitor));
-            }
+            item.addEventListener("click", () => {
+                onName(guest.name, findNames(guest.name, changes));
+            });
 
             if (guest.isRemoved) {
                 item.append(create("small", "", "dihapus dari daftar"));
@@ -136,6 +151,8 @@ export function createOpenedList(area, owners, onName) {
     return {
         show(guests, entries, { renames, sent }) {
             const visitors = findVisitors(entries, renames);
+
+            changes = renames;
             const everyone = [...guests, ...findRemoved(guests, sent, renames, owners)];
             const results = everyone.map(guest => ({
                 guest, visitor: visitors.get(tidy(guest.name))

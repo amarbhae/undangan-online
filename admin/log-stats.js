@@ -6,6 +6,7 @@
    and everything else then shows only what belongs to it.
 ===================================================== */
 
+import { isAbout, tidy } from "./log-archive.js";
 import { getCategory } from "./log-export.js";
 
 // The order is fixed, so a color always means the same activity
@@ -100,7 +101,7 @@ export function createLogStats(parts, onChange) {
         return (except === "period" || !period ||
                 (entry.time >= period.start && entry.time < period.end)) &&
             (except === "category" || !category || getCategory(entry) === category) &&
-            (!name || entry.name === name);
+            (!name || isAbout(entry, name.all));
     }
 
     function choose(key, value) {
@@ -266,7 +267,7 @@ export function createLogStats(parts, onChange) {
         const labels = {
             period: focus.period?.label,
             category: focus.category,
-            name: focus.name
+            name: focus.name?.label
         };
         const chosen = Object.keys(labels).filter(key => labels[key]);
 
@@ -289,7 +290,9 @@ export function createLogStats(parts, onChange) {
         const count = entries.filter(entry => !entry.isArchived && matches(entry)).length;
 
         if (!count) {
-            parts.choices.append(create("span", "", "Rincian catatannya sudah dihapus, tinggal jumlahnya."));
+            parts.choices.append(create("span", "", entries.some(entry => matches(entry))
+                ? "Rincian catatannya sudah dihapus, tinggal jumlahnya."
+                : "Belum ada catatan di log untuk pilihan ini."));
             return;
         }
 
@@ -332,9 +335,14 @@ export function createLogStats(parts, onChange) {
 
     return {
         matches: entry => matches(entry),
-        describe: () => [focus.period?.label, focus.category, focus.name].filter(Boolean),
-        showName: name => choose("name", name),
-        chooseName: name => choose("name", focus.name === name ? null : name),
+        describe: () => [focus.period?.label, focus.category, focus.name?.label].filter(Boolean),
+        // Only this person, without what was chosen before
+        showPerson(label, all) {
+            resetFocus();
+            choose("name", { label, all });
+        },
+        chooseName: label => choose("name",
+            focus.name?.label === label ? null : { label, all: new Set([tidy(label)]) }),
         show(list) {
             entries = list;
             render();

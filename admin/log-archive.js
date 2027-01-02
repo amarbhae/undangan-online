@@ -8,6 +8,26 @@
 const RENAME = /^Mengubah nama (.+) \(tamu[^)]*\) menjadi (.+)$/;
 const SENT = /^Mengirim undangan ke (.+) \(tamu ?([^)]*)\)$/;
 
+const ABOUT = /^(?:Mengirim undangan ke|Menambah|Menghapus|Mengubah nama) (.+) \(tamu[^)]*\)(?: menjadi (.+))?$/;
+
+// To compare names: the log keeps at most 60 letters of a name
+export const tidy = name =>
+    (name || "").trim().replace(/\s+/g, " ").slice(0, 60).toLowerCase();
+
+// The guests an admin did something with, like "Mengirim undangan ke ..."
+function findGuests(entry) {
+    if (entry.guests) return entry.guests;
+    if (entry.page !== "Halaman admin") return [];
+
+    return (entry.action.match(ABOUT) || []).slice(1).filter(Boolean);
+}
+
+// names: tidy names. True for what a person did and what was done for them
+export function isAbout(entry, names) {
+    return names.has(tidy(entry.name)) ||
+        findGuests(entry).some(name => names.has(tidy(name)));
+}
+
 function toDayText(time) {
     return [time.getFullYear(), time.getMonth() + 1, time.getDate()]
         .map(part => String(part).padStart(2, "0"))
@@ -53,7 +73,8 @@ export function packEntries(entries) {
             entry.name,
             entry.role,
             shortenAction(entry),
-            entry.page
+            entry.page,
+            findGuests(entry)
         ]);
 
         counts.set(key, (counts.get(key) || 0) + 1);
@@ -61,7 +82,11 @@ export function packEntries(entries) {
 
     return {
         data: JSON.stringify({
-            counts: [...counts].map(([key, count]) => [...JSON.parse(key), count]),
+            counts: [...counts].map(([key, count]) => {
+                const [day, name, role, action, page, guests] = JSON.parse(key);
+
+                return [day, name, role, action, page, count, guests];
+            }),
             renames: findRenames(entries),
             sent: findSent(entries)
         })
@@ -77,11 +102,11 @@ export function unpackEntries(documents) {
     documents.forEach(({ data }) => {
         const pack = JSON.parse(data);
 
-        pack.counts.forEach(([day, name, role, action, page, count]) => {
+        pack.counts.forEach(([day, name, role, action, page, count, guests = []]) => {
             const [year, month, date] = day.split("-").map(Number);
 
             entries.push({
-                name, role, action, page, count,
+                name, role, action, page, count, guests,
                 time: new Date(year, month - 1, date, 12),
                 isArchived: true
             });

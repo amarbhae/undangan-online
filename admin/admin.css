@@ -2532,14 +2532,15 @@ button.profile-avatar:focus-visible,
     border: 1px solid #ddd0e6;
     border-radius: 16px;
     background: #fff;
-    color: #4f4359;
+    color: #5f4380;
     font-family: inherit;
     font-size: 14px;
     text-align: left;
     overflow-wrap: anywhere;
+    cursor: pointer;
 }
 
-button.opened-name { color: #5f4380; cursor: pointer; }
+.opened-name:hover { background: #f8f3fc; }
 .opened-name small { margin-left: 6px; color: #8a5a00; font-size: 12px; }
 
 .opened-head button:focus-visible,

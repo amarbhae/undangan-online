@@ -3060,8 +3060,11 @@ function getVisibleGuests() {
             logOpened = logOpened || createOpenedList(
                 document.getElementById("statsOpened"),
                 OWNERS,
-                name => {
-                    logStats.showName(name);
+                (name, names) => {
+                    logSearch.value = "";
+                    logFilter.value = "";
+                    renderLogStats();
+                    logStats.showPerson(name, names);
                     document.getElementById("logStats").scrollIntoView({ behavior: "smooth" });
                 }
             );
