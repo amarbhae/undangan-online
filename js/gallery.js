@@ -18,6 +18,11 @@ const section = document.getElementById("galeri");
 const grid = document.getElementById("galleryGrid");
 const MAX_PHOTOS = 24;
 
+// Where the photos are kept in the browser, and for how long
+const PHOTO_CACHE = "amarMariamAlbum";
+const PHOTO_ADDRESS = "./album-tersimpan";
+const KEEP_PHOTOS = 30 * 60 * 1000;
+
 // From this number of photos the grid becomes a moving slideshow
 const SLIDESHOW_MINIMUM = 4;
 
@@ -167,15 +172,62 @@ function renderSlideshow() {
     }
 }
 
-async function loadGallery() {
+// The photos are the largest part of the daily Firebase quota. They are
+// kept in the browser for a while, so page 2 does not load them again.
+async function readSavedPhotos() {
+    try {
+        // The admin always sees the newest photos
+        if (localStorage.getItem("amarMariamAdminName")) return null;
+
+        const response = await (await caches.open(PHOTO_CACHE)).match(PHOTO_ADDRESS);
+
+        return response ? await response.json() : null;
+    } catch (error) {
+        return null;
+    }
+}
+
+async function savePhotos(list) {
+    try {
+        const content = JSON.stringify({ time: Date.now(), list });
+
+        await (await caches.open(PHOTO_CACHE)).put(PHOTO_ADDRESS, new Response(content));
+    } catch (error) {
+        // Without storage the photos are simply loaded again
+    }
+}
+
+async function getPhotos() {
+    const saved = await readSavedPhotos();
+
+    if (saved && Math.abs(Date.now() - saved.time) < KEEP_PHOTOS) return saved.list;
+
     try {
         const snapshot = await getDocs(
             query(collection(db, "album"), orderBy("createdAt", "desc"), limit(MAX_PHOTOS))
         );
+        const list = snapshot.docs.map((item) => {
+            const { title, description, imageData } = item.data();
 
-        photos = snapshot.docs
-            .map((item) => item.data())
-            .filter((item) => isImageData(item.imageData));
+            return { title, description, imageData };
+        });
+
+        // Without a connection Firestore answers with an empty list
+        if (snapshot.metadata?.fromCache) return list.length || !saved ? list : saved.list;
+
+        savePhotos(list);
+
+        return list;
+    } catch (error) {
+        if (saved) return saved.list;
+
+        throw error;
+    }
+}
+
+async function loadGallery() {
+    try {
+        photos = (await getPhotos()).filter((item) => isImageData(item.imageData));
 
         if (!photos.length) return;
 

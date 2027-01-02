@@ -515,6 +515,60 @@ if (invitationButton) {
 
 
 /* ========================================
+   GREETING BUTTON ON A SLOW CONNECTION
+   guestbook.js waits for the files of Firebase. A tap before
+   that is remembered instead of doing nothing.
+======================================== */
+
+const greetingButton = document.getElementById("toggleGuestbook");
+const greetingButtonText = document.getElementById("toggleGuestbookText");
+
+if (greetingButton && greetingButtonText) {
+    const usualText = greetingButtonText.textContent;
+    let greetingTimer = null;
+    let greetingFailed = false;
+
+    greetingButton.addEventListener("click", function () {
+        if (window.guestbookReady) return;
+
+        // Loading the page again is the only way to get the missing files
+        if (greetingFailed) {
+            const address = new URL(window.location.href);
+
+            address.searchParams.set("buka", "1");
+            address.hash = "guestbook";
+
+            history.replaceState(null, "", address);
+            window.location.reload();
+            return;
+        }
+
+        if (greetingTimer) return;
+
+        greetingButtonText.textContent = "MEMUAT, MOHON TUNGGU...";
+
+        greetingTimer = setTimeout(function () {
+            greetingFailed = true;
+            greetingButtonText.textContent = "GAGAL MEMUAT, KETUK UNTUK COBA LAGI";
+        }, 15000);
+    });
+
+    window.addEventListener("guestbookready", function () {
+        if (!greetingTimer) return;
+
+        clearTimeout(greetingTimer);
+        greetingButtonText.textContent = usualText;
+
+        // Do not move the page when the guest is already reading elsewhere
+        const place = greetingButton.getBoundingClientRect();
+        const isVisible = place.bottom > 0 && place.top < window.innerHeight;
+
+        if (!greetingFailed && isVisible) greetingButton.click();
+    });
+}
+
+
+/* ========================================
    DIGITAL CARD BUTTON
 ======================================== */
 

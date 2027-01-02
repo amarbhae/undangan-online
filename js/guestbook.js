@@ -24,6 +24,7 @@ const guestbookCollection = collection(db, "guestbook");
 
 // Prevent repeated submissions
 const SUBMIT_COOLDOWN = 10_000;
+const SLOW_AFTER = 10_000;
 let lastSubmitTime = 0;
 
 // Track whether this browser has submitted a message
@@ -193,6 +194,14 @@ if (form) {
 
         // Record the submission time to prevent repeated clicks
         lastSubmitTime = Date.now();
+        showNotice("Mengirim ucapan...");
+
+        // Firestore keeps trying by itself as long as the page is open
+        const slowTimer = setTimeout(function () {
+            showNotice(
+                "Koneksi sedang lambat. Mohon jangan tutup halaman ini, ucapan akan terkirim otomatis."
+            );
+        }, SLOW_AFTER);
 
         try {
             await addDoc(guestbookCollection, {
@@ -202,6 +211,7 @@ if (form) {
                 createdAt: serverTimestamp()
             });
 
+            clearTimeout(slowTimer);
             window.noteGreeting?.(name);
             form.reset();
 
@@ -216,6 +226,7 @@ if (form) {
             await loadMessages();
 
         } catch (error) {
+            clearTimeout(slowTimer);
             console.error("Failed to save the message:", error);
             showNotice("Ucapan gagal dikirim. Silakan coba lagi.");
             lastSubmitTime = 0;
@@ -297,3 +308,8 @@ if (toggleGuestbook && guestbookContent && toggleGuestbookText) {
         }
     }, { passive: true });
 }
+
+
+// Tells script.js that the button and the form work now
+window.guestbookReady = true;
+window.dispatchEvent(new Event("guestbookready"));
