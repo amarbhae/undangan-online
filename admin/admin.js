@@ -13,6 +13,7 @@ import {
     addDoc,
     getDoc,
     getDocs,
+    getCountFromServer,
     setDoc,
     query,
     orderBy,
@@ -2625,7 +2626,10 @@ function getVisibleGuests() {
     // Visits of guests are written by js/visit-log.js
     // =====================================
 
-    const LOG_PAGE = 100;
+    // Rows on one page, and entries in one request
+    const LOG_ROWS = 50;
+    const LOG_READ = 500;
+    const LOG_OVERLAP = 10 * 1000;
     const ADMIN_QUIET_TIME = 30 * 60 * 1000;
     const ADMIN_VISIT_KEY = "amarMariamAdminVisit";
 
@@ -2636,7 +2640,7 @@ function getVisibleGuests() {
     const logSearch = document.getElementById("logSearch");
     const logFilter = document.getElementById("logFilter");
     const refreshLogButton = document.getElementById("refreshLogButton");
-    const moreLogButton = document.getElementById("moreLogButton");
+    const logPages = document.getElementById("logPages");
     const clearLogButton = document.getElementById("clearLogButton");
 
     const logRef = collection(db, "log_aktivitas");
@@ -2658,8 +2662,11 @@ function getVisibleGuests() {
         "Mengunduh QRIS"
     ];
 
+    // As they are saved, and the same with phone names and real dates
+    let logRecords = [];
     let logEntries = [];
-    let lastLogDocument = null;
+    let logPage = 1;
+    let logStats = null;
     let accountName = "Admin";
 
     function rememberAccountName(name) {
@@ -2736,10 +2743,14 @@ function getVisibleGuests() {
         const text = document.createElement("div");
         const side = document.createElement("div");
 
-        text.append(
-            createText("strong", entry.name),
-            createText("small", entry.action)
-        );
+        // A tap on the name shows everything from this person
+        const name = document.createElement("strong");
+        const nameButton = createText("button", entry.name, "log-name");
+
+        nameButton.type = "button";
+        nameButton.addEventListener("click", () => logStats?.chooseName(entry.name));
+        name.append(nameButton);
+        text.append(name, createText("small", entry.action));
 
         // Entries from before this was noted have no device
         if (entry.device) text.append(createText("small", entry.device, "log-device"));
@@ -2844,14 +2855,12 @@ function getVisibleGuests() {
         return [label, ...rest].join(", ");
     }
 
-    function readLogEntry(item) {
-        const entry = item.data();
-
+    function readLogEntry(record) {
         return {
-            ...entry,
-            action: entry.action || "Membuka halaman",
-            device: nameDevice(entry.device),
-            time: entry.createdAt?.toDate?.()
+            ...record,
+            action: record.action || "Membuka halaman",
+            device: nameDevice(record.device),
+            time: record.time ? new Date(record.time) : undefined
         };
     }
 
@@ -2871,64 +2880,202 @@ function getVisibleGuests() {
         );
     }
 
+    // Changes of the search, the filter, or the charts start at page 1
+    function showLogFromStart() {
+        logPage = 1;
+        logStats?.show(filterLog(logEntries));
+        renderLog();
+    }
+
+    function getShownLog() {
+        const entries = filterLog(logEntries);
+
+        return logStats ? entries.filter(logStats.matches) : entries;
+    }
+
+    function createPageButton(label, page, name) {
+        const button = createText("button", label);
+
+        button.type = "button";
+        button.disabled = !page;
+        button.setAttribute("aria-label", name || `Halaman ${page}`);
+        button.addEventListener("click", () => {
+            logPage = page;
+            renderLog();
+            logList.scrollTop = 0;
+        });
+
+        return button;
+    }
+
+    // Lihat lainnya    ‹ 1 … 5 … 12 ›
+    // The next buttons are off when there is nothing further
+    function renderLogPages(total) {
+        const near = logPage <= 3 ? [2, 3]
+            : logPage >= total - 2 ? [total - 2, total - 1]
+                : [logPage];
+        const numbers = [...new Set([1, ...near, total])]
+            .filter(page => page >= 1 && page <= total)
+            .sort((one, two) => one - two);
+        const next = logPage < total ? logPage + 1 : 0;
+        const more = createPageButton("Lihat lainnya", next, "Lihat lainnya");
+        const list = document.createElement("div");
+        const buttons = [
+            createPageButton("‹", logPage > 1 ? logPage - 1 : 0, "Halaman sebelumnya")
+        ];
+
+        numbers.forEach((page, index) => {
+            const gap = page - (numbers[index - 1] || 0);
+
+            // One missing number is simply shown
+            if (gap === 2) buttons.push(createPageButton(page - 1, page - 1));
+            if (gap > 2) buttons.push(createText("span", "…"));
+
+            const button = createPageButton(page, page);
+
+            if (page === logPage) button.setAttribute("aria-current", "page");
+            buttons.push(button);
+        });
+
+        buttons.push(createPageButton("›", next, "Halaman berikutnya"));
+        more.className = "log-next";
+        list.className = "log-numbers";
+        list.append(...buttons);
+        logPages.replaceChildren(more, list);
+        logPages.hidden = !logEntries.length;
+    }
+
     function renderLog() {
-        const shown = filterLog(logEntries);
+        const shown = getShownLog();
+        const total = Math.max(1, Math.ceil(shown.length / LOG_ROWS));
         const guests = new Set(
-            logEntries.filter(entry => entry.role === "tamu").map(entry => entry.name)
+            shown.filter(entry => entry.role === "tamu").map(entry => entry.name)
         );
 
+        logPage = Math.min(logPage, total);
         logSummary.textContent = logEntries.length
-            ? `${guests.size} nama tamu dalam ${logEntries.length} catatan terbaru.`
+            ? `${guests.size} nama tamu dalam ${shown.length} catatan. ` +
+                `Halaman ${logPage} dari ${total}.`
             : "Belum ada catatan.";
 
-        logList.replaceChildren(...createLogRows(shown));
+        logList.replaceChildren(...createLogRows(
+            shown.slice((logPage - 1) * LOG_ROWS, logPage * LOG_ROWS)
+        ));
         logList.querySelectorAll(".log-row small:not(.log-device)").forEach(text => collapseText(text, 2));
+        renderLogPages(total);
 
         if (logEntries.length && !shown.length) {
             logList.append(createText("p", "Tidak ada yang cocok."));
         }
     }
 
-    async function loadLog(more = false) {
-        refreshLogButton.disabled = true;
-        moreLogButton.disabled = true;
-        logMessage.textContent = more ? "Memuat..." : "";
-        if (!more) logSummary.textContent = "Memuat log...";
+    // Reads from the newest entry back to "since", or everything
+    async function readLogRecords(since) {
+        const records = [];
+        const rules = since ? [where("createdAt", ">", new Date(since))] : [];
+        let last = null;
+
+        for (;;) {
+            const snapshot = await getDocs(query(
+                logRef,
+                ...rules,
+                orderBy("createdAt", "desc"),
+                ...(last ? [startAfter(last)] : []),
+                limit(LOG_READ)
+            ));
+
+            records.push(...snapshot.docs.map(item => {
+                const { createdAt, ...record } = item.data();
+
+                return { ...record, id: item.id, time: createdAt?.toDate?.().getTime() };
+            }));
+            last = snapshot.docs[snapshot.docs.length - 1];
+
+            if (snapshot.docs.length < LOG_READ) return records;
+
+            logSummary.textContent = `Memuat log... ${records.length}`;
+        }
+    }
+
+    async function loadLogStats() {
+        if (logStats) return;
 
         try {
-            const order = [orderBy("createdAt", "desc")];
+            const { createLogStats } = await import("./log-stats.js");
 
-            if (more && lastLogDocument) order.push(startAfter(lastLogDocument));
+            logStats = logStats || createLogStats({
+                card: document.getElementById("logStats"),
+                units: document.getElementById("statsUnits"),
+                bars: document.getElementById("statsBars"),
+                ring: document.getElementById("statsRing"),
+                legend: document.getElementById("statsLegend"),
+                choices: document.getElementById("statsChoices"),
+                log: document.getElementById("logCard"),
+                keepOpen: () => logEntries.length > 0
+            }, () => {
+                logPage = 1;
+                renderLog();
+                logList.scrollTop = 0;
+            });
+        } catch (error) {
+            // The log works without the charts
+            console.warn("The statistics could not be loaded:", error);
+        }
+    }
 
-            const [snapshot] = await Promise.all([
-                getDocs(query(logRef, ...order, limit(LOG_PAGE))),
-                loadPhoneNames()
-            ]);
-            const entries = snapshot.docs.map(readLogEntry);
+    // Resolves to true when the newest log is ready
+    async function loadLog() {
+        refreshLogButton.disabled = true;
+        logMessage.textContent = "";
+        logSummary.textContent = "Memuat log...";
+
+        try {
+            await Promise.all([loadPhoneNames(), loadLogStats()]);
+
+            // Entries never change, so a refresh only reads the new ones.
+            // Those that had no server time yet are read again.
+            let records = logRecords.filter(record => record.time);
+
+            if (records.length) {
+                // A little overlap, in case two phones wrote at the same time
+                const fresh = await readLogRecords(records[0].time - LOG_OVERLAP);
+                const known = new Set(fresh.map(record => record.id));
+                const count = (await getCountFromServer(logRef)).data().count;
+
+                records = [...fresh, ...records.filter(record => !known.has(record.id))];
+
+                // Cleared in the meantime on another device
+                if (count < records.filter(record => record.time).length) records = await readLogRecords();
+            } else {
+                records = await readLogRecords();
+            }
 
             // Logged out while loading
-            if (currentRole !== "super") return;
+            if (currentRole !== "super") return false;
 
-            logEntries = more ? [...logEntries, ...entries] : entries;
-            lastLogDocument = snapshot.docs[snapshot.docs.length - 1] || lastLogDocument;
-            moreLogButton.hidden = snapshot.docs.length < LOG_PAGE;
-            logMessage.textContent = "";
+            logRecords = records;
+            logEntries = records.map(readLogEntry);
+            logStats?.show(filterLog(logEntries));
             renderLog();
+
+            return true;
         } catch (error) {
             console.error("Failed to load the log:", error);
             logSummary.textContent = "Log belum bisa dimuat.";
             logMessage.textContent = error.code === "permission-denied"
                 ? "Akses ditolak. Pasang dulu aturan Firestore yang baru."
                 : "Periksa koneksi, lalu tekan Refresh.";
+
+            return false;
         } finally {
             refreshLogButton.disabled = false;
-            moreLogButton.disabled = false;
         }
     }
 
     function clearLogView() {
+        logRecords = [];
         logEntries = [];
-        lastLogDocument = null;
+        logPage = 1;
         logSearch.value = "";
         logFilter.value = "";
         logList.replaceChildren();
@@ -2938,7 +3085,8 @@ function getVisibleGuests() {
         logPeriod.value = "all";
         logDate.hidden = true;
         logDate.value = "";
-        moreLogButton.hidden = true;
+        logPages.hidden = true;
+        logStats?.reset();
     }
 
 
@@ -2982,35 +3130,12 @@ function getVisibleGuests() {
         return day;
     }
 
-    // Reads everything from the chosen period, not only what is on the screen
+    // Everything from the chosen period, with the newest entries
     async function readLogPeriod(day) {
-        const entries = [];
-        const rules = [];
-        let last = null;
+        if (!await loadLog()) throw new Error("The log could not be read");
+        if (!day) return logEntries;
 
-        await loadPhoneNames();
-
-        if (day) {
-            const nextDay = new Date(day);
-
-            nextDay.setDate(nextDay.getDate() + 1);
-            rules.push(where("createdAt", ">=", day), where("createdAt", "<", nextDay));
-        }
-
-        for (;;) {
-            const snapshot = await getDocs(query(
-                logRef,
-                ...rules,
-                orderBy("createdAt", "desc"),
-                ...(last ? [startAfter(last)] : []),
-                limit(500)
-            ));
-
-            entries.push(...snapshot.docs.map(readLogEntry));
-            last = snapshot.docs[snapshot.docs.length - 1];
-
-            if (snapshot.docs.length < 500) return entries;
-        }
+        return logEntries.filter(entry => entry.time?.toDateString() === day.toDateString());
     }
 
     async function exportLog(print) {
@@ -3032,7 +3157,9 @@ function getVisibleGuests() {
             ]);
 
             // Oldest first, easier to read on paper
-            const entries = filterLog(all).filter(entry => entry.time).reverse();
+            const entries = filterLog(all)
+                .filter(entry => entry.time && (!logStats || logStats.matches(entry)))
+                .reverse();
 
             if (currentRole !== "super") return;
 
@@ -3043,7 +3170,8 @@ function getVisibleGuests() {
 
             const filters = [
                 logFilter.value && logFilter.selectedOptions[0].textContent,
-                logSearch.value.trim() && `pencarian "${logSearch.value.trim()}"`
+                logSearch.value.trim() && `pencarian "${logSearch.value.trim()}"`,
+                ...(logStats?.describe() || [])
             ].filter(Boolean).join(", ");
             const note = `Periode: ${day ? logFullDate.format(day) : "semua hari"}. ` +
                 `Jumlah: ${entries.length} catatan.` +
@@ -3085,10 +3213,9 @@ function getVisibleGuests() {
     printLogButton.addEventListener("click", () => exportLog(true));
     exportLogButton.addEventListener("click", () => exportLog(false));
 
-    logSearch.addEventListener("input", renderLog);
-    logFilter.addEventListener("change", renderLog);
+    logSearch.addEventListener("input", showLogFromStart);
+    logFilter.addEventListener("change", showLogFromStart);
     refreshLogButton.addEventListener("click", () => loadLog());
-    moreLogButton.addEventListener("click", () => loadLog(true));
 
     clearLogButton.addEventListener("click", async () => {
         if (!confirm("Hapus semua log aktivitas? Ini tidak bisa dibatalkan.")) return;
