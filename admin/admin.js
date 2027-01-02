@@ -2,6 +2,7 @@
 import {
     signInWithEmailAndPassword,
     onAuthStateChanged,
+    sendPasswordResetEmail,
     signOut,
     setPersistence,
     browserSessionPersistence
@@ -43,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const loginMessage = document.getElementById("loginMessage");
     const logoutButton = document.getElementById("logoutButton");
 
-    const sidebarLinks = document.querySelectorAll(".sidebar-link[data-menu]");
+    const sidebarLinks = document.querySelectorAll("[data-menu]");
     const pageTitle = document.getElementById("pageTitle");
     const pageDescription = document.getElementById("pageDescription");
 
@@ -789,6 +790,7 @@ function getVisibleGuests() {
             prayerSection.hidden = menu !== "prayer";
             greetingSection.hidden = menu !== "greeting";
             settingsSection.hidden = menu !== "settings";
+            accountSection.hidden = menu !== "account";
             logSection.hidden = menu !== "log";
             coupleSection.hidden = menu !== "couple";
 
@@ -799,10 +801,8 @@ function getVisibleGuests() {
 
             // Greetings are always reloaded so new ones appear
             if (menu === "greeting") loadGreetings();
-            if (menu === "settings") {
-                loadSettings();
-                if (currentRole === "super") loadAdmins();
-            }
+            if (menu === "settings") loadSettings();
+            if (menu === "account" && currentRole === "super") loadAdmins();
             if (menu === "couple") loadCouplePhotos();
             if (menu === "log") {
                 loadSettings();
@@ -845,6 +845,12 @@ function getVisibleGuests() {
                 pageTitle.textContent = "Pengaturan";
                 pageDescription.textContent =
                     "Atur tampilan undangan untuk semua tamu.";
+
+            } else if (menu === "account") {
+
+                pageTitle.textContent = "Pengaturan Akun";
+                pageDescription.textContent =
+                    "Lihat dan atur akun admin.";
 
             } else if (menu === "couple") {
 
@@ -2232,6 +2238,7 @@ function getVisibleGuests() {
 
     // Used until the super admin chooses another name
     const MAIN_ADMIN_NAME = "Mariam";
+    const SUPER_ADMIN_NAME = "Super Admin";
 
     let currentRole = null;
 
@@ -2243,9 +2250,27 @@ function getVisibleGuests() {
     const addAdminButton = document.getElementById("addAdminButton");
     const adminMessage = document.getElementById("adminMessage");
 
+    function createSuperAccount(name) {
+        return {
+            role: "super",
+            name: name && name !== SUPER_ADMIN_NAME
+                ? `${name} (${SUPER_ADMIN_NAME})`
+                : SUPER_ADMIN_NAME
+        };
+    }
+
     // The role and name of an account, or null when it has no access
     async function getAccount(user) {
-        if (user.uid === SUPER_ADMIN_UID) return { role: "super", name: "Super Admin" };
+        if (user.uid === SUPER_ADMIN_UID) {
+            try {
+                const saved = await getDoc(doc(db, "admin", user.uid));
+
+                return createSuperAccount(saved.data()?.name);
+            } catch (error) {
+                // The name is only for display
+                return createSuperAccount();
+            }
+        }
 
         // The main admin always has access; only the name can be changed
         const isMain = user.uid === MAIN_ADMIN_UID;
@@ -2272,6 +2297,9 @@ function getVisibleGuests() {
 
         document.querySelectorAll("[data-super-only]").forEach(element => {
             element.hidden = role !== "super";
+        });
+        document.querySelectorAll("[data-admin-only]").forEach(element => {
+            element.hidden = role !== "admin";
         });
 
         roleLabel.textContent = role === "super" ? "Super Admin" : "Admin";
@@ -2369,13 +2397,16 @@ function getVisibleGuests() {
             );
             const mainName = names.get(MAIN_ADMIN_UID) || MAIN_ADMIN_NAME;
 
+            const superName = names.get(SUPER_ADMIN_UID) || SUPER_ADMIN_NAME;
+
             names.delete(MAIN_ADMIN_UID);
+            names.delete(SUPER_ADMIN_UID);
 
             // Logged out while loading
             if (currentRole !== "super") return;
 
             adminList.replaceChildren(
-                createAdminRow(SUPER_ADMIN_UID, "Super Admin", "super"),
+                createAdminRow(SUPER_ADMIN_UID, superName, "super"),
                 createAdminRow(MAIN_ADMIN_UID, mainName, "main"),
                 ...[...names].map(([id, name]) => createAdminRow(id, name, "added"))
             );
@@ -2437,6 +2468,137 @@ function getVisibleGuests() {
 
 
     // =====================================
+    // 19B-2. PROFILE ICON AND OWN ACCOUNT
+    // =====================================
+
+    const accountSection = document.getElementById("accountSection");
+    const accountMessage = document.getElementById("accountMessage");
+    const ownNameButton = document.getElementById("ownNameButton");
+    const profile = document.getElementById("profile");
+    const profileButton = document.getElementById("profileButton");
+    const profileMenu = document.getElementById("profileMenu");
+
+    // "Siti Mariam" becomes "SM", "Mariam" becomes "M"
+    function getInitials(name) {
+        const words = name.split(/\s+/).filter(word => /^[\p{L}\p{N}]/u.test(word));
+        const chosen = words.length > 1 ? [words[0], words.at(-1)] : words;
+
+        return chosen.map(word => [...word][0]).join("").toUpperCase() || "A";
+    }
+
+    // Fills every place that shows the account, or empties it after logout
+    function showAccount(account, user) {
+        // The role is shown separately, not behind the name
+        const name = account ? account.name.replace(/ \((Super )?Admin\)$/, "") : "";
+        const since = user?.metadata?.lastSignInTime;
+        const values = {
+            name,
+            initials: account ? getInitials(name) : "",
+            email: user?.email || "",
+            role: account ? (account.role === "super" ? "Super Admin" : "Admin") : "",
+            since: since
+                ? new Date(since).toLocaleString("id-ID", {
+                    weekday: "long", day: "numeric", month: "long",
+                    hour: "2-digit", minute: "2-digit"
+                })
+                : "-"
+        };
+
+        document.querySelectorAll("[data-account]").forEach(element => {
+            element.textContent = values[element.dataset.account];
+        });
+    }
+
+    function openProfileMenu(open) {
+        profileMenu.hidden = !open;
+        profileButton.setAttribute("aria-expanded", open);
+    }
+
+    profileButton.addEventListener("click", () => {
+        openProfileMenu(profileMenu.hidden);
+    });
+
+    // Every choice closes the menu, and so does a tap outside
+    profileMenu.addEventListener("click", event => {
+        if (event.target.closest("button")) openProfileMenu(false);
+    });
+
+    document.addEventListener("pointerdown", event => {
+        if (!profileMenu.hidden && !profile.contains(event.target)) openProfileMenu(false);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || profileMenu.hidden) return;
+
+        openProfileMenu(false);
+        profileButton.focus();
+    });
+
+    // Firebase sends a link; the owner of the e-mail chooses the password
+    async function sendPasswordLink() {
+        const email = currentUser?.email;
+
+        if (!email) return;
+        if (!confirm(`Kirim link ganti password ke ${email}?`)) return;
+
+        document.querySelector('[data-menu="account"]').click();
+        accountMessage.textContent = "Mengirim...";
+
+        try {
+            // The e-mail and its page are in Indonesian
+            auth.languageCode = "id";
+            await sendPasswordResetEmail(auth, email);
+            noteAdminAction("Meminta link ganti password");
+            accountMessage.textContent =
+                `Link sudah dikirim ke ${email}. Periksa juga folder Spam.`;
+        } catch (error) {
+            console.error("Failed to send the password link:", error);
+            accountMessage.textContent = error.code === "auth/too-many-requests"
+                ? "Terlalu sering mencoba. Tunggu beberapa saat, lalu coba lagi."
+                : "Link belum terkirim. Periksa koneksi, lalu coba lagi.";
+        }
+    }
+
+    document.querySelectorAll("[data-reset-password]").forEach(button => {
+        button.addEventListener("click", sendPasswordLink);
+    });
+
+    // Only the super admin may change names, also in the Firestore rules
+    ownNameButton.addEventListener("click", async () => {
+        const user = currentUser;
+        const oldName = document.querySelector('[data-account="name"]').textContent;
+        const name = prompt("Nama Anda:", oldName)?.trim().slice(0, 40);
+
+        if (name === undefined || name === oldName) return;
+
+        if (!name) {
+            accountMessage.textContent = "Nama tidak boleh kosong.";
+            return;
+        }
+
+        ownNameButton.disabled = true;
+        accountMessage.textContent = "Menyimpan...";
+
+        try {
+            await setDoc(doc(db, "admin", user.uid), { name }, { merge: true });
+
+            const account = createSuperAccount(name);
+
+            await noteAdminAction(`Mengubah nama admin ${oldName} menjadi ${name}`);
+            rememberAccountName(account.name);
+            showAccount(account, user);
+            accountMessage.textContent = `Nama Anda sekarang ${name}.`;
+            await loadAdmins();
+        } catch (error) {
+            console.error("Failed to change the own name:", error);
+            accountMessage.textContent = saveErrorMessage(error);
+        } finally {
+            ownNameButton.disabled = false;
+        }
+    });
+
+
+    // =====================================
     // 19C. ACTIVITY LOG
     // Visits of guests are written by js/visit-log.js
     // =====================================
@@ -2478,13 +2640,21 @@ function getVisibleGuests() {
     let lastLogDocument = null;
     let accountName = "Admin";
 
-    async function noteAdminVisit(name) {
+    function rememberAccountName(name) {
         accountName = name;
 
         try {
             // The invitation pages mark visits from this browser as admin
             localStorage.setItem("amarMariamAdminName", name);
+        } catch (error) {
+            // Without browser storage the visits count as a guest
+        }
+    }
 
+    async function noteAdminVisit(name) {
+        rememberAccountName(name);
+
+        try {
             const last = JSON.parse(localStorage.getItem(ADMIN_VISIT_KEY)) || {};
 
             if (last.name === name && Date.now() - last.time < ADMIN_QUIET_TIME) return;
@@ -3213,6 +3383,7 @@ function getVisibleGuests() {
             }
 
             showRole(account.role);
+            showAccount(account, user);
             loginArea.hidden = true;
             dashboardArea.hidden = false;
 
@@ -3231,6 +3402,9 @@ function getVisibleGuests() {
 
             // The next account may not be allowed to see the settings
             showRole(null);
+            showAccount(null);
+            openProfileMenu(false);
+            accountMessage.textContent = "";
             adminList.replaceChildren();
             adminMessage.textContent = "";
             clearLogView();

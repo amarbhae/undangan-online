@@ -199,21 +199,6 @@ button[type="submit"]:hover,
     background: #F0E8F2;
 }
 
-.logout-button {
-    padding: 11px 18px;
-    background: #EF6B78;
-    color: white;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: bold;
-    flex-shrink: 0;
-}
-
-.logout-button:hover {
-    background: #D94F65;
-}
-
-
 /* =========================================
 5. DASHBOARD LAYOUT & DRAWER
 ========================================= */
@@ -1051,11 +1036,6 @@ button[type="submit"]:hover,
         font-size: 10px;
     }
 
-    .logout-button {
-        padding: 9px 11px;
-        font-size: 10px;
-    }
-
     .statistics {
         gap: 9px;
     }
@@ -1487,7 +1467,6 @@ select.wishlist-status.completed { color: #146039; }
 
     .dashboard-header h1 { font-size: 28px; }
     .header-title p { font-size: 13px; }
-    .logout-button { min-height: 40px; font-size: 13px; }
     .stat-card p { font-size: 12px; }
     .stat-card h2 { font-size: 30px; }
     .guest-name-button { font-size: 14px; }
@@ -1538,7 +1517,6 @@ select.wishlist-status.completed { color: #146039; }
     color: #6f5190;
 }
 
-.header-actions .logout-button { min-height: 44px; }
 
 
 /* ---------- Manage greetings ---------- */
@@ -1914,6 +1892,157 @@ select.wishlist-status.completed { color: #146039; }
 
 .wishlist-card .wishlist-edit-message { margin: 0; }
 .wishlist-card .wishlist-edit-message:empty { display: none; }
+
+
+/* ---------- Profile icon and account page ---------- */
+
+.profile {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profile-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #a985c4, #6f5190);
+    box-shadow: 0 3px 12px rgba(95, 67, 128, 0.28);
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+}
+
+button.profile-avatar:hover,
+button.profile-avatar[aria-expanded="true"] {
+    background: linear-gradient(140deg, #9a72b8, #5f4380);
+}
+
+button.profile-avatar:focus-visible,
+.profile-item:focus-visible {
+    outline: 3px solid #b08bc9;
+    outline-offset: 2px;
+}
+
+.profile-avatar.is-large { width: 68px; height: 68px; font-size: 25px; }
+
+.profile-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    width: min(300px, calc(100vw - 30px));
+    padding: 8px;
+    border: 1px solid #e8dfe9;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 14px 40px rgba(83, 65, 96, 0.24);
+    animation: profileIn 0.18s ease-out;
+}
+
+.profile-menu[hidden] { display: none; }
+
+@keyframes profileIn {
+    from { opacity: 0; transform: translateY(-8px); }
+}
+
+.profile-owner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 10px 10px 14px;
+    border-bottom: 1px solid #efe6f1;
+}
+
+.profile-owner > div { min-width: 0; }
+.profile-owner strong { display: block; font-size: 16px; color: #5f4380; }
+
+.profile-owner small {
+    display: block;
+    font-size: 13px;
+    color: #756880;
+    overflow-wrap: anywhere;
+}
+
+.profile-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    box-shadow: none;
+    color: #5b4a68;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: normal;
+    text-align: left;
+    cursor: pointer;
+}
+
+.profile-item:hover { background: #f5eefb; transform: none; }
+.profile-item.is-logout { color: #b02a3b; }
+.profile-item.is-logout:hover { background: #fde8ea; }
+
+.profile-item svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.account-summary h2 {
+    margin: 0;
+    color: #5f4380;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.account-details { margin: 18px 0; }
+
+.account-details > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid #efe6f1;
+    font-size: 15px;
+}
+
+.account-details dt { color: #756880; }
+.account-details dd { margin: 0; color: #3f3150; overflow-wrap: anywhere; }
+
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-actions button { margin: 0; }
+
+/* On a phone the button to the invitation has its own line */
+@media (max-width: 700px) {
+    .header-actions { order: 1; }
+}
 
 
 /* ---------- Prayer notes: same cards as the wishlist ---------- */

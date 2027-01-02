@@ -252,20 +252,54 @@
                     </div>
 
                     <div class="header-actions">
-    <button
-        type="button"
-        id="logoutButton"
-        class="logout-button"
-    >
-        Keluar
-    </button>
-<a
-    href="../index.html"
-    class="back-invitation-sidebar"
->
-    ↗ Kembali ke Undangan
-</a>
-</div>
+                        <a
+                            href="../index.html"
+                            class="back-invitation-sidebar"
+                        >
+                            ↗ Kembali ke Undangan
+                        </a>
+                    </div>
+
+                    <!-- PROFILE ICON WITH THE ACCOUNT MENU -->
+                    <div class="profile" id="profile">
+                        <button
+                            type="button"
+                            id="profileButton"
+                            class="profile-avatar"
+                            aria-label="Buka menu akun"
+                            aria-expanded="false"
+                            aria-controls="profileMenu"
+                        >
+                            <span data-account="initials"></span>
+                        </button>
+
+                        <div id="profileMenu" class="profile-menu" hidden>
+                            <div class="profile-owner">
+                                <span class="profile-avatar" data-account="initials" aria-hidden="true"></span>
+
+                                <div>
+                                    <strong data-account="name"></strong>
+                                    <small data-account="email"></small>
+                                    <span class="admin-kind" data-account="role"></span>
+                                </div>
+                            </div>
+
+                            <button type="button" class="profile-item" data-menu="account">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+                                Pengaturan Akun
+                            </button>
+
+                            <button type="button" class="profile-item" data-reset-password>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+                                Ganti Password
+                            </button>
+
+                            <button type="button" id="logoutButton" class="profile-item is-logout">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8M10 12h11m-4-4 4 4-4 4"/></svg>
+                                Keluar
+                            </button>
+                        </div>
+                    </div>
                 </header>
 
 
@@ -1009,6 +1043,53 @@
                         >
                             Lihat pratinjau gulungan ↗
                         </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =================================
+                    ACCOUNT PAGE, OPENED FROM THE PROFILE ICON
+                ================================== -->
+                <section
+                    id="accountSection"
+                    class="dashboard-section"
+                    hidden
+                >
+
+                    <div class="content-card">
+
+                        <div class="account-summary">
+                            <span class="profile-avatar is-large" data-account="initials" aria-hidden="true"></span>
+
+                            <div>
+                                <h2 data-account="name"></h2>
+                                <span class="admin-kind" data-account="role"></span>
+                            </div>
+                        </div>
+
+                        <dl class="account-details">
+                            <div>
+                                <dt>Email</dt>
+                                <dd data-account="email"></dd>
+                            </div>
+                            <div>
+                                <dt>Masuk sejak</dt>
+                                <dd data-account="since"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="account-actions">
+                            <button type="button" id="ownNameButton" class="log-button" data-super-only hidden>✎ Ubah Nama</button>
+                            <button type="button" class="log-button" data-reset-password>Ganti Password</button>
+                        </div>
+
+                        <p id="accountMessage" class="setting-message" role="status"></p>
+
+                        <p class="setting-help" data-admin-only hidden>
+                            Nama akun hanya bisa diubah oleh super admin.
+                        </p>
 
                     </div>
 
